@@ -22,6 +22,7 @@ const count = host.querySelector(".mt-count");
 try { if (localStorage.getItem(KEY) === "closed") details.open = false; } catch (e) {}
 details.addEventListener("toggle", () => {
   try { localStorage.setItem(KEY, details.open ? "open" : "closed"); } catch (e) {}
+  remember();
 });
 
 /** The board's lists for this module and their live cards, in board order. */
@@ -76,7 +77,20 @@ function render() {
   requestAnimationFrame(() => { scheduled = false; draw(); });
 }
 
+/** Remember the block's height (or that it is hidden) for the inline script in build.py. */
+function remember() {
+  try {
+    if (host.hidden) localStorage.removeItem(KEY + ":h");
+    else localStorage.setItem(KEY + ":h", String(host.offsetHeight));
+  } catch (e) {}
+}
+
 function draw() {
+  draw1();
+  if (view()) { host.style.minHeight = ""; remember(); }
+}
+
+function draw1() {
   const v = view();
   if (!v) {
     // Nothing on this device yet: say so only once a sync has had its chance.

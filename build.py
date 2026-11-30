@@ -319,6 +319,10 @@ def head_tags():
     name = html.escape(site_title())
     return (f'<link rel="stylesheet" href="{asset("tokens.css")}">\n<link rel="stylesheet" href="{asset("fonts.css")}">\n'
             f'<link rel="stylesheet" href="{asset("sidebar.css")}">\n'
+            # The two text faces start loading with the page, so they are usually there for the first
+            # paint instead of swapping in afterwards and moving everything (font-display: swap).
+            '<link rel="preload" href="/assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>\n'
+            '<link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>\n'
             + ZOOM_STYLE +
             '<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">\n'
             '<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">\n'
@@ -514,8 +518,9 @@ def progress_bar(module):
     totals = sheet_totals(module, module["chapters"])
     if not totals:
         return ""
-    return (f'<div class="pg" data-pages="{html.escape(json.dumps(totals))}" hidden>'
-            '<span class="pg-track"><span class="pg-fill"></span></span><span class="pg-txt"></span></div>')
+    # pg-wait keeps its space (not `hidden`) until hub.js fills in the numbers, so nothing below jumps.
+    return (f'<div class="pg pg-wait" data-pages="{html.escape(json.dumps(totals))}">'
+            '<span class="pg-track"><span class="pg-fill"></span></span><span class="pg-txt">&nbsp;</span></div>')
 
 
 def render_card(module):
@@ -579,6 +584,11 @@ def module_tasks(module):
             f'<section id="module-tasks" class="mod-tasks" data-module="{e(module["slug"])}" data-code="{e(module["code"])}" data-no-save hidden>'
             f'<details open><summary><span class="mt-title">Tasks</span><span class="mt-count"></span>{icon("chevron-down")}</summary>'
             '<div class="mt-body"></div></details></section>\n'
+            # Shown at its last height before module.mjs loads (it keeps that height up to date), so
+            # the chapters below don't jump down once the tasks arrive.
+            '<script>try{var s=document.getElementById("module-tasks"),k="cahier-module-tasks:"+s.dataset.module,'
+            'h=localStorage.getItem(k+":h");if(localStorage.getItem(k)==="closed")s.firstChild.open=false;'
+            'if(h){s.hidden=false;s.style.minHeight=h+"px"}}catch(e){}</script>\n'
             f'<script type="module" src="{asset("tasks/module.mjs")}"></script>\n')
 
 

@@ -79,8 +79,8 @@
     document.querySelectorAll("[data-pages]").forEach(function (el) {
       var pages = JSON.parse(el.getAttribute("data-pages")), n = 0, of = 0;
       Object.keys(pages).forEach(function (k) { var s = sheet(data, k, pages[k]); n += s[0]; of += s[1]; });
-      if (!of) return;
-      el.hidden = false;
+      if (!of) { el.hidden = true; return; }
+      el.classList.remove("pg-wait");
       el.querySelector(".pg-fill").style.width = (100 * n / of) + "%";
       el.querySelector(".pg-txt").textContent = n + " / " + of + " done";
     });
