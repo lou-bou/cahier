@@ -5,7 +5,7 @@ body.tasks-page .page-in{max-width:none}
 body.tasks-page .page{padding-bottom:var(--space-6)}
 #tasks{--col:272px;--card-gap:6px;position:relative}
 #tasks .i{width:18px;height:18px;flex-shrink:0}
-#tasks button{font:inherit;color:inherit}
+#tasks button:not(.btn){font:inherit;color:inherit}
 
 /* head */
 .tk-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-3)}
