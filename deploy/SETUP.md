@@ -35,7 +35,7 @@ The server pushes uploads, so it needs a key with write access to this repo only
 ssh-keygen -t ed25519 -N "" -C thinkpad-studysite -f ~/.ssh/studysite_deploy && cat ~/.ssh/studysite_deploy.pub
 ```
 
-GitHub → `lou-bou/study-hub` → Settings → Deploy keys → Add deploy key: paste it, tick **Allow write
+GitHub → `lou-bou/cahier` → Settings → Deploy keys → Add deploy key: paste it, tick **Allow write
 access**. Deploy keys can't be edited later; to change access, delete and re-add the same key.
 No passphrase (`-N ""`): cron and systemd can't type one.
 
@@ -45,7 +45,7 @@ No passphrase (`-N ""`): cron and systemd can't type one.
 sudo mkdir -p /srv/studysite && sudo chown $USER:$USER /srv/studysite
 ```
 ```bash
-GIT_SSH_COMMAND="ssh -i ~/.ssh/studysite_deploy -o IdentitiesOnly=yes" git clone git@github.com:lou-bou/study-hub.git /srv/studysite
+GIT_SSH_COMMAND="ssh -i ~/.ssh/studysite_deploy -o IdentitiesOnly=yes" git clone git@github.com:lou-bou/cahier.git /srv/studysite
 ```
 ```bash
 cd /srv/studysite && git config core.sshCommand "ssh -i ~/.ssh/studysite_deploy -o IdentitiesOnly=yes" && python3 build.py
