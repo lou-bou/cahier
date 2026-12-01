@@ -1,5 +1,7 @@
-/* Cahier Tasks: the board, ported from Tack's board, card face, card panel and date picker
- * (lou-bou/tack web/src). One board; its lists are the modules. Plain DOM, no framework. */
+/* Cahier Tasks: the boards, ported from Tack's board, card face, card panel and date picker
+ * (lou-bou/tack web/src). /tasks/ lists the boards; /tasks/?board=<id> opens one, and
+ * /tasks/?card=<id> opens a card on its own board. The first board is the main one: its lists are
+ * the modules, and course pages show its cards. The others are extra. Plain DOM, no framework. */
 import {
   DEFAULT_DUE_TIME, DEFAULT_START_TIME, PRIORITIES, PRIORITY_LABELS, addDays, byPosition, dropPosition,
   dueState, formatChip, formatDate, formatDateValue, formatMonth, formatTimestamp, isPlanned, monthStart,
@@ -16,6 +18,8 @@ const store = new TaskStore();
 
 const ui = {
   now: Date.now(),
+  board: new URLSearchParams(location.search).get("board"),  // null: the list of boards
+  renaming: false,        // the open board's name and emoji are being edited
   composing: null,        // list id with the add-card box open
   draft: "",
   editingList: null,      // list id whose name is being edited
@@ -33,10 +37,42 @@ setInterval(() => { ui.now = Date.now(); render(); }, 60000);
 
 // ---- data helpers (Tack lib/boards.ts, data/actions.ts) --------------------------------------
 
+const liveBoards = () => [...store.rows.boards.values()].filter((b) => !b.deletedAt).sort(byPosition);
+const mainBoard = () => liveBoards()[0] || null;
+const boardTitle = (b) => (b.emoji ? `${b.emoji} ${b.name}` : b.name);
+
+/** A card link without a board (Nook, course pages) opens the card's own board. */
+function resolveBoard() {
+  if (ui.board || !ui.panel) return;
+  const card = store.rows.cards.get(ui.panel);
+  if (!card) return;
+  ui.board = card.boardId;
+  const url = new URL(location.href);
+  url.searchParams.set("board", card.boardId);
+  history.replaceState(history.state, "", url);
+  dispatchEvent(new Event("cahier-boards"));
+}
+
+/** Opens a board, or the list of boards with null. */
+function go(boardId) {
+  ui.board = boardId;
+  ui.panel = null;
+  ui.picking = null;
+  ui.renaming = false;
+  ui.menu = null;
+  ui.selecting = false;
+  ui.selected.clear();
+  const url = new URL(location.href);
+  url.search = boardId ? `?board=${encodeURIComponent(boardId)}` : "";
+  history.pushState({}, "", url);
+  dispatchEvent(new Event("cahier-boards"));  // the sidebar marks the open board
+  render();
+  scrollTo(0, 0);
+}
+
 function boardView() {
-  const boards = [...store.rows.boards.values()].filter((b) => !b.deletedAt).sort(byPosition);
-  const board = boards[0];
-  if (!board) return null;
+  const board = ui.board ? store.rows.boards.get(ui.board) : null;
+  if (!board || board.deletedAt) return null;
   const lists = [...store.rows.lists.values()].filter((l) => l.boardId === board.id && !l.deletedAt).sort(byPosition);
   const byList = new Map(lists.map((l) => [l.id, []]));
   for (const c of store.rows.cards.values()) {
@@ -64,9 +100,19 @@ function createBoard() {
     last = { id: "", position: pos };
   }
 }
+/** An extra board, after the others, with one list to start from. */
+function createExtraBoard(name) {
+  const id = newId();
+  const boards = [...store.rows.boards.values()];
+  store.insert("boards", id, { name, emoji: null, color: "blue", showCompleted: false, position: positionAtEnd(boards.sort(byPosition)), ...stamp() });
+  store.insert("lists", newId(), { boardId: id, name: "To do", module: null, position: positionAtEnd([]), ...stamp() });
+  return id;
+}
 function createList(boardId, name) {
   const lists = [...store.rows.lists.values()].filter((l) => l.boardId === boardId).sort(byPosition);
-  const m = MODULES.find((x) => x.code.toLowerCase() === name.toLowerCase() || x.slug === name.toLowerCase());
+  // Only the main board's lists stand for modules.
+  const isMain = (mainBoard() || {}).id === boardId;
+  const m = isMain && MODULES.find((x) => x.code.toLowerCase() === name.toLowerCase() || x.slug === name.toLowerCase());
   store.insert("lists", newId(), { boardId, name, module: m ? m.slug : null, position: positionAtEnd(lists), ...stamp() });
 }
 function createCard(boardId, listId, title) {
@@ -262,11 +308,71 @@ root.replaceChildren(boardHost, panelHost);
 let held = false;
 root.addEventListener("focusout", () => { if (held) { held = false; render(); } });
 
+/** The board's emoji and name, edited in place; Enter saves, Escape cancels. */
+function renameForm(board) {
+  const emoji = h("input", { class: "tk-input tk-board-input tk-emoji-input", "aria-label": "Emoji", placeholder: "🙂", value: board.emoji || "", maxlength: "8" });
+  const name = h("input", { class: "tk-input tk-board-input", "aria-label": "Board name", value: board.name, enterkeyhint: "done" });
+  const save = () => {
+    const n = name.value.trim(), e = emoji.value.trim();
+    ui.renaming = false;
+    if (form.contains(document.activeElement)) document.activeElement.blur();
+    const fields = {};
+    if (n && n !== board.name) fields.name = n;
+    if ((e || null) !== (board.emoji || null)) fields.emoji = e || null;
+    if (Object.keys(fields).length) store.update("boards", board.id, fields); else render();
+  };
+  const form = h("form", { class: "tk-rename", onsubmit: (ev) => { ev.preventDefault(); save(); } }, emoji, name,
+    h("button", { type: "submit", class: "btn sm" }, "Save"),
+    h("button", { type: "button", class: "icon-btn", "aria-label": "Cancel", onclick: () => { ui.renaming = false; render(); } }, icon("x")));
+  form.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ui.renaming = false; render(); } });
+  requestAnimationFrame(() => { if (!form.contains(document.activeElement)) { name.focus(); name.select(); } });
+  return form;
+}
+
+/** /tasks/: every board, the main one first, and a field to add one. */
+function overview(loaded) {
+  const boards = liveBoards();
+  const head = h("header", { class: "tk-head" }, h("h1", {}, "Boards"), syncPill());
+  if (!boards.length) {
+    return [head, h("div", { class: "tk-empty" },
+      loaded
+        ? [h("p", {}, store.meta.status === "online" ? "No board yet." : "No board on this device yet."),
+          store.meta.status === "online" ? h("button", { type: "button", class: "btn", onclick: createBoard }, "Create the main board, one list per module") : null]
+        : h("p", {}, "Loading…"))];
+  }
+  const openCount = new Map();
+  for (const c of store.rows.cards.values()) {
+    if (c.deletedAt || c.completed) continue;
+    const l = store.rows.lists.get(c.listId);
+    if (!l || l.deletedAt) continue;
+    openCount.set(c.boardId, (openCount.get(c.boardId) || 0) + 1);
+  }
+  const input = h("input", { class: "tk-input tk-board-input", "aria-label": "New board name", placeholder: "New board", enterkeyhint: "done" });
+  const add = (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    input.value = "";
+    input.blur();
+    go(createExtraBoard(name));
+  };
+  const tiles = boards.map((b, i) => {
+    const n = openCount.get(b.id) || 0;
+    return h("li", {}, h("a", { class: "tk-tile", href: `/tasks/?board=${encodeURIComponent(b.id)}`,
+      onclick: (e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); go(b.id); } } },
+      h("span", { class: "tk-tile-name", dir: "auto" }, boardTitle(b)),
+      h("span", { class: "tk-tile-meta" }, n === 1 ? "1 open task" : `${n} open tasks`, i === 0 ? " · Main, linked to your courses" : "")));
+  });
+  tiles.push(h("li", {}, h("form", { class: "tk-tile tk-tile-new", onsubmit: add }, input,
+    h("button", { type: "submit", class: "btn sm" }, icon("plus"), "Add board"))));
+  return [head, h("ul", { class: "tk-tiles" }, tiles)];
+}
+
 function draw() {
   const view = boardView();
   const active = document.activeElement;
   const typing = active && boardHost.contains(active) &&
-    (active.matches(".tk-add-list input") || (active.matches(".tk-name-input") && ui.editingList !== null));
+    (active.matches(".tk-add-list input, .tk-board-input") || (active.matches(".tk-name-input") && ui.editingList !== null));
   if (typing) { held = true; drawPanel(view); return; }
   const scroller = boardHost.querySelector(".tk-lists");
   const keep = {
@@ -274,26 +380,52 @@ function draw() {
     cols: new Map([...boardHost.querySelectorAll("[data-list-cards]")].map((u) => [u.dataset.listCards, u.scrollTop])),
   };
 
-  if (!view) {
-    boardHost.replaceChildren(h("div", { class: "tk-empty" },
-      store.firstSync || store.meta.status !== "connecting"
-        ? [h("p", {}, store.meta.status === "online" ? "No task board yet." : "No task board on this device yet."),
-          store.meta.status === "online" ? h("button", { type: "button", class: "btn", onclick: createBoard }, "Create the board, one list per module") : null]
-        : h("p", {}, "Loading…")));
+  resolveBoard();
+  const loaded = store.firstSync || store.meta.status !== "connecting";
+  if (!ui.board) {
+    if (ui.panel && !loaded) { boardHost.replaceChildren(h("div", { class: "tk-empty" }, h("p", {}, "Loading…"))); return; }
+    boardHost.replaceChildren(...overview(loaded));
     panelHost.replaceChildren();
+    root.classList.remove("with-panel");
     return;
   }
+  if (!view) {
+    boardHost.replaceChildren(h("div", { class: "tk-empty" },
+      h("p", {}, loaded ? "This board doesn't exist or was deleted." : "Loading…"),
+      loaded ? h("button", { type: "button", class: "btn", onclick: () => go(null) }, "See all boards") : null));
+    panelHost.replaceChildren();
+    root.classList.remove("with-panel");
+    return;
+  }
+  const isMain = (mainBoard() || {}).id === view.board.id;
 
   const anySelectedPlanned = [...ui.selected].some((id) => (store.rows.cards.get(id) || {}).plannedFor);
   const head = h("header", { class: "tk-head" },
-    h("h1", {}, view.board.emoji ? `${view.board.emoji} ${view.board.name}` : view.board.name),
+    h("a", { class: "tk-back", href: "/tasks/", onclick: (e) => { e.preventDefault(); go(null); } }, icon("left"), "Boards"),
+    ui.renaming ? renameForm(view.board) : h("h1", {}, boardTitle(view.board)),
+    isMain ? h("span", { class: "tk-tag", title: "Its lists are your modules; course pages show its tasks" }, "Main") : null,
     syncPill(),
     h("div", { class: "tk-actions" },
       h("button", { type: "button", class: "tk-toggle", "aria-pressed": String(ui.selecting), title: "Select cards",
         onclick: () => { ui.selecting = !ui.selecting; ui.selected.clear(); render(); } }, icon("select"), h("span", { class: "tk-toggle-label" }, "Select")),
       h("button", { type: "button", class: "tk-toggle", "aria-pressed": String(view.board.showCompleted), title: "Show completed",
         onclick: () => store.update("boards", view.board.id, { showCompleted: !view.board.showCompleted }) },
-        icon(view.board.showCompleted ? "eye" : "eyeOff"), h("span", { class: "tk-toggle-label" }, "Show completed"))));
+        icon(view.board.showCompleted ? "eye" : "eyeOff"), h("span", { class: "tk-toggle-label" }, "Show completed")),
+      h("div", { class: "tk-head-menu" },
+        h("button", { type: "button", class: "tk-toggle", "aria-label": "Board menu", title: "Board menu", "aria-expanded": String(ui.menu === "board"),
+          onclick: (e) => { e.stopPropagation(); ui.menu = ui.menu === "board" ? null : "board"; render(); } }, icon("more")),
+        ui.menu === "board" ? h("div", { class: "tk-menu", role: "menu" },
+          h("button", { type: "button", role: "menuitem", onclick: () => { ui.menu = null; ui.renaming = true; render(); } }, icon("pencil"), "Rename"),
+          isMain ? null : h("button", {
+            type: "button", role: "menuitem", class: "danger",
+            onclick: () => {
+              const id = view.board.id;
+              ui.menu = null;
+              store.update("boards", id, { deletedAt: new Date().toISOString() });
+              go(null);
+              toast("Board deleted", "Undo", () => store.update("boards", id, { deletedAt: null }));
+            },
+          }, icon("trash"), "Delete board")) : null)));
 
   const strip = h("nav", { class: "tk-strip", "aria-label": "Lists" },
     view.lists.map(({ list }, i) => h("button", { type: "button", "data-strip": list.id,
@@ -371,11 +503,20 @@ function closePanel(push = true) {
   render();
   requestAnimationFrame(() => { const b = root.querySelector(`[data-card="${CSS.escape(id || "")}"] .tk-title`); if (b) b.focus({ preventScroll: true }); });
 }
-addEventListener("popstate", () => { ui.panel = new URLSearchParams(location.search).get("card"); ui.picking = null; render(); });
+addEventListener("popstate", () => {
+  const q = new URLSearchParams(location.search);
+  ui.panel = q.get("card");
+  ui.board = q.get("board");
+  ui.picking = null;
+  ui.renaming = false;
+  dispatchEvent(new Event("cahier-boards"));
+  render();
+});
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (ui.picking) { ui.picking = null; render(); return; }
   if (ui.menu) { ui.menu = null; render(); return; }
+  if (ui.renaming) { ui.renaming = false; render(); return; }
   if (ui.panel) closePanel();
 });
 document.addEventListener("click", (e) => { if (ui.menu && !e.target.closest(".tk-menu")) { ui.menu = null; render(); } });

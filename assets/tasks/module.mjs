@@ -1,5 +1,5 @@
-/* Cahier Tasks on a course page: the cards of the board list linked to this module (its `module`
- * field), in board order, ticked the same way as on the board. It reads the same device copy as
+/* Cahier Tasks on a course page: the cards of the main board's list linked to this module (its `module`
+ * field; the main board is the first one, extra boards never show here), in board order, ticked the same way as on the board. It reads the same device copy as
  * /tasks/ (store.mjs), so it works offline and syncs like the board. A <details> hides it; the choice
  * is remembered per course. */
 import { byPosition, isPlanned } from "./core.mjs";
@@ -107,7 +107,7 @@ function draw1() {
     v.cards.length
       ? h("ul", { class: "mt-list" }, v.cards.map((c) => row(c, v.board.showCompleted, unsent)))
       : h("p", { class: "none" }, `No open tasks for ${code}.`),
-    h("a", { class: "mt-board", href: "/tasks/" }, "Open the Tasks board"));
+    h("a", { class: "mt-board", href: `/tasks/?board=${encodeURIComponent(v.board.id)}` }, "Open the board"));
 }
 
 store.subscribe(render);

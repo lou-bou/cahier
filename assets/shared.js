@@ -38,6 +38,63 @@
   });
   document.addEventListener("DOMContentLoaded", syncSide);
 
+  // ---- sidebar sections (My courses, Boards): each folds, remembered on this device. Set here in
+  // <head> as html[data-side-fold="courses boards"], so a folded one never flashes open. ---------
+  var FOLD = "cahier-side-fold", folded = [];
+  try { folded = JSON.parse(localStorage.getItem(FOLD) || "[]"); } catch (e) {}
+  if (!Array.isArray(folded)) folded = [];
+  function applyFold() {
+    if (folded.length) root.setAttribute("data-side-fold", folded.join(" ")); else root.removeAttribute("data-side-fold");
+    document.querySelectorAll("#cahier-side .nav-fold").forEach(function (b) {
+      b.setAttribute("aria-expanded", folded.indexOf(b.getAttribute("data-fold")) < 0 ? "true" : "false");
+    });
+  }
+  applyFold();
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("#cahier-side .nav-fold") : null;
+    if (!b) return;
+    var key = b.getAttribute("data-fold"), at = folded.indexOf(key);
+    if (at < 0) folded.push(key); else folded.splice(at, 1);
+    try { localStorage.setItem(FOLD, JSON.stringify(folded)); } catch (err) {}
+    applyFold();
+  });
+
+  // The Boards section lists this device's copy of the boards (assets/tasks/store.mjs writes
+  // `cahier-boards` whenever they change), the main one first; hidden until there is one.
+  function drawBoards() {
+    var host = document.querySelector("#cahier-side .nav-boards");
+    if (!host) return;
+    var boards = [];
+    try { boards = JSON.parse(localStorage.getItem("cahier-boards") || "[]"); } catch (e) {}
+    if (!Array.isArray(boards)) boards = [];
+    host.closest(".nav-group").hidden = !boards.length;
+    var open = location.pathname === "/tasks/" ? new URLSearchParams(location.search).get("board") : null;
+    host.textContent = "";
+    boards.forEach(function (b) {
+      var a = document.createElement("a");
+      a.className = "nav-item nav-board" + (b.id === open ? " on" : "");
+      a.href = "/tasks/?board=" + encodeURIComponent(b.id);
+      if (b.id === open) a.setAttribute("aria-current", "page");
+      var em = document.createElement("span");
+      em.className = "nav-emoji";
+      em.setAttribute("aria-hidden", "true");
+      em.textContent = b.emoji || "";
+      var name = document.createElement("span");
+      name.className = "nav-name";
+      name.dir = "auto";
+      name.textContent = b.name;
+      a.appendChild(em);
+      a.appendChild(name);
+      host.appendChild(a);
+    });
+    // "Boards" at the top is the list of boards; it isn't marked while one board is open.
+    var top = document.querySelector('#cahier-side > a.nav-item[href="/tasks/"]');
+    if (top && location.pathname === "/tasks/") top.classList.toggle("on", !open);
+  }
+  document.addEventListener("DOMContentLoaded", function () { applyFold(); drawBoards(); });
+  window.addEventListener("cahier-boards", drawBoards);
+  window.addEventListener("storage", function (e) { if (e.key === "cahier-boards") drawBoards(); });
+
   // ---- offline note: muted, never blocks reading ----------------------
   var note = document.createElement("div");
   note.textContent = "Offline · progress saved on this device";

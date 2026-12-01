@@ -6,7 +6,7 @@
  * never waits for the network. The queue goes to POST /api/tasks/sync when there is a
  * connection; then GET /api/tasks/sync?since=<seq> brings back what changed elsewhere (other
  * devices, or Nook ticking a task). The server decides conflicts, field by field, by clock. */
-import { HlcClock, PROTOCOL_VERSION } from "./core.mjs";
+import { HlcClock, PROTOCOL_VERSION, byPosition } from "./core.mjs";
 
 const DB_NAME = "cahier-tasks";
 const TABLES = ["boards", "lists", "cards"];
@@ -122,6 +122,19 @@ export class TaskStore {
 
   emit() {
     for (const fn of this.listeners) fn();
+    this.publishBoards();
+  }
+
+  /** The live boards, main first, for the sidebar on every page (shared.js reads `cahier-boards`). */
+  publishBoards() {
+    const boards = [...this.rows.boards.values()].filter((b) => !b.deletedAt).sort(byPosition)
+      .map((b) => ({ id: b.id, name: b.name, emoji: b.emoji || "" }));
+    if (!boards.length && !this.firstSync) return;  // nothing loaded yet: keep the last list
+    const text = JSON.stringify(boards);
+    if (text === this.published) return;
+    this.published = text;
+    try { localStorage.setItem("cahier-boards", text); } catch (e) {}
+    dispatchEvent(new Event("cahier-boards"));
   }
 
   // ---- edits (Tack store.ts) -----------------------------------------------------------------

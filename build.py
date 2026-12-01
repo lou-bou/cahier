@@ -47,6 +47,7 @@ ICONS = {
     "chevron-down": '<path d="m6 9 6 6 6-6"/>',
     "download": '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
     "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+    "square-kanban": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
     "square-check": '<path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5"/><path d="m9 11 3 3L22 4"/>',
 }
 
@@ -688,7 +689,7 @@ def render_viewer():
 
 
 MAIN_NAV = (("/", "house", "Home", "home"), ("/search/", "search", "Search", "search"),
-            ("/tasks/", "square-check", "Tasks", "tasks"))
+            ("/tasks/", "square-kanban", "Boards", "tasks"))
 
 
 def sidebar(nav, page="home", module=None, current=None, theme_id="theme-toggle"):
@@ -699,10 +700,17 @@ def sidebar(nav, page="home", module=None, current=None, theme_id="theme-toggle"
     item = lambda href, body, on: f'<a class="nav-item{" on" if on else ""}" href="{e(href)}">{body}</a>'
     manage = "/upload/" + (f"?module={active}" if active else "")
     side = "".join(item(h, icon(i) + n, page == k) for h, i, n, k in MAIN_NAV)
+
+    def group(key, label, body):
+        # Folded or not: shared.js keeps the choice in `cahier-side-fold` and sets it in <head>.
+        return (f'<div class="nav-group" data-group="{key}"><button type="button" class="nav-label nav-fold" '
+                f'data-fold="{key}" aria-expanded="true">{label}{icon("chevron-down")}</button>'
+                f'<div class="nav-group-body">{body}</div></div>')
+
+    courses = ""
     if nav:
-        side += '<div class="nav-label">My courses</div>'
         for m in nav:
-            side += item(f'/{m["slug"]}/', f'<span class="nav-code">{e(m["code"])}</span>'
+            courses += item(f'/{m["slug"]}/', f'<span class="nav-code">{e(m["code"])}</span>'
                          f'<span class="nav-name">{e(m["title"] or m["code"])}</span>', m["slug"] == active)
             if m["slug"] == active:
                 links = ""
@@ -714,7 +722,11 @@ def sidebar(nav, page="home", module=None, current=None, theme_id="theme-toggle"
                         links += (f'<a class="nav-pg{" on" if here else ""}" href="/{e(m["slug"])}/{e(c["slug"])}/{e(p["file"])}"'
                                   + (' aria-current="page"' if here else "") + f'>{e(name)}</a>')
                 if links:
-                    side += f'<div class="nav-sub">{links}</div>'
+                    courses += f'<div class="nav-sub">{links}</div>'
+        side += group("courses", "My courses", courses)
+    # Filled by shared.js from this device's copy of the boards (assets/tasks/store.mjs).
+    side += group("boards", "Boards", '<div class="nav-boards"></div>').replace(
+        'class="nav-group"', 'class="nav-group" hidden', 1)
     return (f'<button id="cahier-side-btn" type="button" data-no-save aria-controls="cahier-side" '
             f'aria-label="Collapse sidebar" title="Collapse sidebar">{icon("panel-left", "")}</button>\n'
             f'<aside id="cahier-side" data-no-save>'

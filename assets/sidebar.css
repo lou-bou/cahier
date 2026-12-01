@@ -20,6 +20,16 @@
   #cahier-side .nav-code{flex-shrink:0;width:4.6em;font:400 var(--text-xs) var(--font-mono)}
   #cahier-side .nav-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #cahier-side .nav-label{margin:var(--space-4) var(--space-3) var(--space-1);font:600 var(--text-xs) var(--font-body);color:var(--text-muted)}
+  #cahier-side .nav-fold{display:flex;align-items:center;justify-content:space-between;width:100%;margin:var(--space-4) 0 var(--space-1);padding:4px var(--space-3);border:0;border-radius:var(--radius-sm);background:none;text-align:left;cursor:pointer}
+  #cahier-side .nav-fold .i{width:16px;height:16px;transition:transform var(--dur-fast) var(--ease-out)}
+  #cahier-side .nav-fold[aria-expanded=false] .i{transform:rotate(-90deg)}
+  html[data-side-fold~=courses] #cahier-side [data-group=courses] .nav-group-body,
+  html[data-side-fold~=boards] #cahier-side [data-group=boards] .nav-group-body{display:none}
+  html[data-side-fold~=courses] #cahier-side [data-fold=courses] .i,
+  html[data-side-fold~=boards] #cahier-side [data-fold=boards] .i{transform:rotate(-90deg)}
+  #cahier-side .nav-group[hidden]{display:none}
+  #cahier-side .nav-emoji{flex-shrink:0;width:1.5em;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  #cahier-side .nav-emoji:empty::before{content:"";display:block;width:6px;height:6px;margin:auto;border-radius:50%;background:var(--text-muted)}
   #cahier-side .nav-sub{margin:0 0 var(--space-2) var(--space-5);padding-left:var(--space-2);border-left:1px solid var(--border);display:grid;gap:1px}
   #cahier-side .nav-sub a{display:block;padding:4px var(--space-2);color:var(--text-muted);font:400 var(--text-xs)/1.3 var(--font-body);text-decoration:none;border-radius:var(--radius-sm)}
   #cahier-side .nav-sub a.nav-ch{color:var(--text);margin-top:var(--space-1)}
@@ -33,7 +43,7 @@
 }
 @media screen and (min-width:701px) and (hover:hover){
   #cahier-side-btn:hover{background:var(--surface-2);color:var(--text)}
-  #cahier-side .nav-item:hover,#cahier-side .nav-sub a:hover{background:var(--surface-2);color:var(--text)}
+  #cahier-side .nav-item:hover,#cahier-side .nav-sub a:hover,#cahier-side .nav-fold:hover{background:var(--surface-2);color:var(--text)}
 }
 /* animated only while toggling, so opening a page never slides */
 @media screen and (min-width:701px) and (prefers-reduced-motion:no-preference){

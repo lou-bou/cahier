@@ -94,6 +94,25 @@ class Sync(unittest.TestCase):
         with self.assertRaises(tasks.SyncError):
             tasks.patch_task(self.db, "missing", {"done": True}, "https://s", NOON)
 
+    def test_an_extra_board_is_grouped_by_board_and_list(self):
+        board = {"name": "Thesis", "emoji": None, "color": "blue", "showCompleted": False, "position": "a1",
+                 "createdAt": T, "updatedAt": T, "deletedAt": None}
+        lst = {"boardId": "b2", "name": "To do", "position": "a0", "module": None,
+               "createdAt": T, "updatedAt": T, "deletedAt": None}
+        crd = {"boardId": "b2", "listId": "l2", "position": "a0", "title": "Outline", "description": "",
+               "start": None, "due": dv("2026-11-20"), "priority": "none", "completed": False,
+               "completedAt": None, "plannedFor": None, "createdAt": T, "updatedAt": T, "deletedAt": None}
+        tasks.apply_changes(self.db, [
+            {"table": "boards", "id": "b2", "fields": board, "clocks": {k: H for k in board}},
+            {"table": "lists", "id": "l2", "fields": lst, "clocks": {k: H for k in lst}},
+            {"table": "cards", "id": "c2", "fields": crd, "clocks": {k: H for k in crd}},
+        ], NOON)
+        items = tasks.feed(self.db, "2026-11-20T00:00:00+01:00", "2026-11-21T00:00:00+01:00", "https://s", NOON)
+        self.assertEqual(sorted((i["id"], i["group"], i["group_order"]) for i in items),
+                         [("c", "THOR", 0), ("c2", "Thesis · To do", 1)])
+        self.assertEqual(tasks.patch_task(self.db, "c2", {"done": True}, "https://s", NOON)["group"], "Thesis · To do")
+        self.assertEqual(tasks.live_board(self.db)["id"], "b")
+
     def test_server_write_beats_a_phone_clock_running_ahead(self):
         # Stored clocks are at most 5 minutes ahead (clamp_hlc); a PATCH right after must still win.
         wall = int(time.time() * 1000)

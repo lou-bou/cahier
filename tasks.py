@@ -429,7 +429,7 @@ def iso_value(value):
 
 
 def live_board(conn):
-    """The Tasks tab shows one board: the first live one."""
+    """The main board: the first live one. Its lists are the modules; other boards are extra."""
     rows = select(conn, "boards", "WHERE deletedAt IS NULL ORDER BY position, id")
     return rows[0] if rows else None
 
@@ -446,7 +446,12 @@ def live_cards(conn):
     return out
 
 
-def feed_item(card, lst, base_url, now_ms, group_order=None):
+def group_name(lst, board, main_id):
+    """A main-board task is grouped by its list (the module); another board's by board and list."""
+    return lst["name"] if board["id"] == main_id else f'{board["name"]} · {lst["name"]}'
+
+
+def feed_item(card, lst, base_url, now_ms, group_order=None, group=None):
     due, start = card.get("due"), card.get("start")
     return {
         "id": card["id"],
@@ -455,7 +460,7 @@ def feed_item(card, lst, base_url, now_ms, group_order=None):
         "has_time": bool(due and due["time"]),
         "scheduled_for": card.get("plannedFor"),
         "done": card["completed"],
-        "group": lst["name"],
+        "group": group or lst["name"],
         "source": SOURCE_KEY,
         "url": f"{base_url}/tasks/?card={card['id']}",
         # Optional fields: what Tack's Today and Calendar need beyond the required ones.
@@ -477,8 +482,14 @@ def feed(conn, start_text, end_text, base_url, now_ms):
         raise SyncError(400, {"error": "to must be after from"})
     items = []
     rows = live_cards(conn)
-    order = {lst_id: i for i, lst_id in enumerate(
-        lid for lid, _ in sorted({(l["id"], (l["position"], l["id"])) for _, l, _ in rows}, key=lambda x: x[1]))}
+    main = live_board(conn)
+    main_id = main["id"] if main else None
+    # Groups in board order (the main board first), then each board's list order.
+    boards = sorted({b["id"]: b for _, _, b in rows}.values(), key=lambda b: (b["position"], b["id"]))
+    rank = {b["id"]: i for i, b in enumerate(boards)}
+    lists = {lst["id"]: lst for _, lst, _ in rows}
+    order = {lid: i for i, lid in enumerate(sorted(
+        lists, key=lambda lid: (rank[lists[lid]["boardId"]], lists[lid]["position"], lid)))}
     for card, lst, board in rows:
         if card["completed"] and not board["showCompleted"]:
             continue
@@ -488,7 +499,7 @@ def feed(conn, start_text, end_text, base_url, now_ms):
             span_from = start["date"] if start and not start_after_due(start, due) else due["date"]
             in_window = span_from <= last and first <= due["date"]
         if in_window or today_reason(card, now_ms):
-            items.append(feed_item(card, lst, base_url, now_ms, order[lst["id"]]))
+            items.append(feed_item(card, lst, base_url, now_ms, order[lst["id"]], group_name(lst, board, main_id)))
     items.sort(key=lambda i: (i["due"] is None, i["due"] or "", i["title"]))
     return items
 
@@ -502,7 +513,7 @@ def patch_task(conn, task_id, body, base_url, now_ms):
     if unknown:
         raise SyncError(400, {"error": f"unknown field: {sorted(unknown)[0]}"})
     card = read_row(conn, "cards", task_id)
-    live = {c["id"]: (c, lst) for c, lst, _ in live_cards(conn)}
+    live = {c["id"]: (c, lst, board) for c, lst, board in live_cards(conn)}
     if not card or task_id not in live:
         raise SyncError(404, {"error": "task not found"})
     fields = {}
@@ -525,7 +536,9 @@ def patch_task(conn, task_id, body, base_url, now_ms):
         apply_changes(conn, [{"table": "cards", "id": task_id, "fields": fields,
                               "clocks": {f: clock for f in fields}}], now_ms)
     card = read_row(conn, "cards", task_id)
-    return feed_item(card, live[task_id][1], base_url, now_ms)
+    main = live_board(conn)
+    _, lst, board = live[task_id]
+    return feed_item(card, lst, base_url, now_ms, group=group_name(lst, board, main["id"] if main else None))
 
 
 def iso_now(now_ms):
