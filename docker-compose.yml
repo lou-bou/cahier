@@ -1,0 +1,21 @@
+name: studysite
+services:
+  api:
+    build: .
+    image: studysite-api
+    container_name: studysite-api
+    restart: unless-stopped
+    # Same uid as deploy/ingest.py on the host, which shares data/ with the API.
+    user: "${STUDYSITE_UID:-1000}:${STUDYSITE_GID:-1000}"
+    environment:
+      TASKS_PUBLIC_URL: https://cahier.boussaid.me
+    ports:
+      - "127.0.0.1:${STUDYSITE_PORT:-8011}:8001"
+    volumes:
+      - ./data:/data
+      - ./modules:/app/modules:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
