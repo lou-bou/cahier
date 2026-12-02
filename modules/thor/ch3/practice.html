@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THOR · Ch 3 · Practice</title>
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+/* page-specific styles (figures, palettes) go here, using the tokens above */
+
+/* Gantt charts */
+.g-task{fill:var(--fig-soft);stroke:var(--fig);stroke-width:1.5}
+.g-hi{fill:var(--surface);stroke:var(--wrong);stroke-width:2.6}
+.g-set{fill:var(--surface-2);stroke:var(--text-muted);stroke-width:1;stroke-dasharray:3 2}
+.g-idle{fill:none;stroke:var(--text-muted);stroke-width:1;stroke-dasharray:2 3}
+.g-t{fill:var(--text);font:600 12px var(--font-mono)}
+.g-st{fill:var(--text-muted);font:500 10px var(--font-mono)}
+.g-m{fill:var(--text-muted);font:600 12px var(--font-mono)}
+.g-n{fill:var(--text-muted);font:11px var(--font-mono)}
+.g-ax{stroke:var(--text-muted);stroke-width:1}
+.g-rel{stroke:var(--wrong);stroke-width:1.2;stroke-dasharray:3 3}
+.g-relh{fill:var(--wrong)}
+.g-rl{fill:var(--wrong);font:600 10.5px var(--font-mono)}
+.sb{font-size:.72em;baseline-shift:sub}
+/* graphs */
+.gr-e{stroke:var(--text-muted);stroke-width:1.3;fill:none}
+.gr-eh{fill:var(--text-muted)}
+.gr-on{stroke:var(--wrong);stroke-width:2.6}
+.gr-onh{fill:var(--wrong)}
+.gr-lb{fill:var(--surface)}
+.gr-w{fill:var(--text-muted);font:600 12px var(--font-mono)}
+.gr-won{fill:var(--wrong);font:700 13px var(--font-mono)}
+.gr-n{fill:var(--surface);stroke:var(--text);stroke-width:1.5}
+.gr-nt{fill:var(--text);font:600 14px var(--font-mono)}
+.gr-sub{fill:var(--text-muted);font:500 11px var(--font-mono)}
+.gr-sub.hot{fill:var(--fig);font-weight:700}
+/* reductions diagram */
+.rb{fill:var(--surface);stroke:var(--text);stroke-width:1.3}
+.rb-easy{fill:var(--surface);stroke:var(--correct);stroke-width:2.4}
+.rb-hard{fill:var(--surface);stroke:var(--wrong);stroke-width:2.4}
+.rb-t{fill:var(--text);font:italic 15px var(--font-math)}
+.rb-s{fill:var(--text-muted);font:500 11px var(--font-mono)}
+/* hero machine */
+.hm{fill:var(--fig);stroke:none}
+.hm-t{fill:var(--surface);font:700 15px var(--font-display)}
+.hm-s{fill:var(--surface);font:500 10px var(--font-mono)}
+/* pseudo-code */
+pre.algo{font:400 .86rem/1.55 var(--font-mono);background:var(--surface-2);color:var(--text);border-radius:var(--radius-md);padding:12px 16px;margin:14px 0 0;overflow-x:auto;max-width:78ch}
+pre.algo b{color:var(--fig);font-weight:600}
+pre.algo .cm{color:var(--text-muted)}
+pre.algo .fx{color:var(--wrong);font-weight:600}
+.figpair svg+svg{margin-top:10px}
+.figpair .lbl{font:600 .78rem var(--font-mono);color:var(--text-muted);margin:10px 0 2px;text-align:center}
+.legend-k{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.k-task{background:var(--fig-soft);border:1.5px solid var(--fig)}
+.k-hi{background:var(--surface);border:2px solid var(--wrong)}
+.k-set{background:var(--surface-2);border:1px dashed var(--text-muted)}
+.k-idle{border:1px dashed var(--text-muted)}
+/* search tree */
+.tr-l{stroke:var(--text-muted);stroke-width:1.2}
+.tr-l.on{stroke:var(--correct);stroke-width:2.4}
+.tr-l.miss{stroke:var(--wrong);stroke-dasharray:4 3}
+.tr-n{fill:var(--fig-soft);stroke:var(--fig);stroke-width:1.5}
+.tr-n.dead{fill:var(--surface-2);stroke:var(--text-muted)}
+.tr-n.full{fill:var(--surface);stroke:var(--correct);stroke-width:3}
+.tr-n.miss{fill:var(--surface);stroke:var(--wrong);stroke-dasharray:3 2}
+.tr-t{fill:var(--text);font:600 11px var(--font-mono)}
+.tr-t.miss{fill:var(--wrong)}
+.tr-c{fill:var(--text-muted);font:10.5px var(--font-mono)}
+/* key answers */
+.th-ans{font-weight:700;color:var(--text);border-bottom:2px solid var(--correct);font-variant-numeric:tabular-nums}
+.th-gap{margin:8px 0 0}
+.th-box{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
+.th-box>.tag{color:var(--text)}
+.th-box p{margin:6px 0 0;max-width:var(--measure)}
+/* live figures */
+.lv-n{fill:var(--surface);stroke:var(--text);stroke-width:1.5}
+.lv-n.av{stroke:var(--fig);stroke-width:3}
+.lv-n.on{fill:var(--fig);stroke:var(--fig)}
+.lv-n.done{fill:var(--fig-soft);stroke:var(--fig)}
+.lv-n.path{fill:var(--fig-soft);stroke:var(--fig);stroke-width:2}
+.lv-n.ok{fill:var(--surface);stroke:var(--correct);stroke-width:3.2}
+.lv-nt{fill:var(--text);font:600 12px var(--font-mono)}
+.lv-nt.on{fill:var(--surface)}
+.lv-sub{fill:var(--text-muted);font:500 11px var(--font-mono)}
+.lv-sub.hot{fill:var(--fig);font-weight:700}
+.lv-e{stroke:var(--text-muted);stroke-width:1.4}
+.lv-e.dead{stroke:var(--border)}
+.lv-eh{fill:var(--text-muted)}
+.lv-eh.dead{fill:var(--border)}
+.lv-cur{fill:var(--fig);stroke:var(--fig);stroke-width:1.5}
+.lv-ct{fill:var(--surface);font:600 12px var(--font-mono)}
+.lv-del{stroke:var(--text-muted);stroke-width:2;stroke-dasharray:4 3}
+.lv-del.hot{stroke:var(--wrong);stroke-width:2.6}
+.lv-dot{fill:var(--text-muted)} .lv-dot.hot{fill:var(--wrong)}
+.lv-dl{fill:var(--text-muted);font:500 10.5px var(--font-mono)} .lv-dl.hot{fill:var(--wrong);font-weight:700}
+.lv-now{stroke:var(--fig);stroke-width:1.4;stroke-dasharray:4 3}
+.lv-now.bad{stroke:var(--wrong)}
+.lv-nowt{fill:var(--fig);font:600 11px var(--font-mono)}
+.lv-nowt.bad{fill:var(--wrong)}
+.lv-blk{fill:var(--fig);font:700 12px var(--font-mono)}
+
+/* algorithm, then line-by-line walkthrough */
+.th-algo{margin-top:var(--space-5)}
+.th-algo>.tag{color:var(--text)}
+.th-algo pre.algo{margin-top:var(--space-2);max-width:none;white-space:pre}
+.th-n{color:var(--text-muted);user-select:none}
+.th-walk{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.th-walk>.tag{color:var(--text)}
+.th-walk ol{list-style:none;margin:10px 0 0;padding:0}
+.th-walk li{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-3);padding:9px 0;border-top:1px solid var(--border);align-items:baseline}
+.th-ln{font:600 var(--text-xs) var(--font-mono);color:var(--fig)}
+.th-code{font-family:var(--font-mono);font-size:.82rem;line-height:1.5;background:none;padding:0;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.th-code b{color:var(--fig);font-weight:600}
+.th-what{font-size:var(--text-sm);color:var(--text)}
+.th-note{margin:var(--space-3) 0 0;padding-top:var(--space-3);border-top:1px solid var(--border);font-size:var(--text-sm);color:var(--text-muted)}
+/* runs of the algorithm on the example */
+.th-run{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:var(--text-sm)}
+.th-run li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:var(--space-2);align-items:baseline}
+.th-lref{font:600 var(--text-xs) var(--font-mono);color:var(--fig)}
+@media (max-width:820px){.th-walk li{grid-template-columns:3.2em minmax(0,1fr)}.th-walk .th-what{grid-column:2}.th-run li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+
+<header class="hero solo" id="top">
+  <div>
+    <div class="eyebrow">THOR · Chapter 3 · Practice</div>
+    <h1>Scheduling on parallel machines: practice</h1>
+    <p class="lead">31 short problems. Apply the rules from the lesson, type your answer and press Check. Open the solution when you are done. <span class="fr">(Ordonnancement sur machines parallèles, exercices)</span></p>
+    <div class="prog" aria-live="polite"><span id="prog-txt">0 / 31 done</span><span class="track"><span class="fill" id="prog-bar"></span></span></div>
+  </div>
+</header>
+<nav class="toc" aria-label="Contents">
+  <div class="part"><h3>Problem sets</h3><ul>
+    <li><a href="#set-A"><span class="n">A</span><span>Which method?</span></a></li>
+    <li><a href="#set-B"><span class="n">B</span><span>McNaughton</span></a></li>
+    <li><a href="#set-C"><span class="n">C</span><span>List scheduling</span></a></li>
+    <li><a href="#set-D"><span class="n">D</span><span>Hu’s algorithm</span></a></li>
+    <li><a href="#set-E"><span class="n">E</span><span>Mean completion time</span></a></li>
+    <li><a href="#set-F"><span class="n">F</span><span>Lateness with arrival dates</span></a></li>
+    <li><a href="#set-G"><span class="n">G</span><span>Counting late tasks</span></a></li>
+    <li><a href="#set-H"><span class="n">H</span><span>Models and traps</span></a></li>
+  </ul></div>
+</nav>
+<section class="sec" id="set-A">
+  <div class="sec-h"><span class="num">A</span><h2>Which method? <span class="fr">(quelle méthode)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Pick the method that solves the problem exactly. Six quick ones.</p>
+  <article class="prob" id="p-A1">
+    <div class="ph"><span class="pid">A1</span><span class="pt">Which method for P|pmtn|C<sub>max</sub>?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A1"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="2" data-q="q-A1-1"><label class="opt"><input type="radio" name="q-A1-1" id="q-A1-1a" value="0"><span>Hu: at each time unit run the available tasks of highest level</span></label><label class="opt"><input type="radio" name="q-A1-1" id="q-A1-1b" value="1"><span>SPT list: shortest first, each task to the first machine that is free</span></label><label class="opt"><input type="radio" name="q-A1-1" id="q-A1-1c" value="2"><span>McNaughton: fill machines up to C*, cut the task that overflows</span></label><label class="opt"><input type="radio" name="q-A1-1" id="q-A1-1d" value="3"><span>EDD with swaps: keep on-time tasks, throw out the lightest late one</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p><b>McNaughton.</b> Cutting is allowed (pmtn), so the machines can be kept full: C* = max(longest, total / m).</p></div></details>
+  </article>
+  <article class="prob" id="p-A2">
+    <div class="ph"><span class="pid">A2</span><span class="pt">Which method for P||<span class="ov">C</span> (mean completion time, no cutting)?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A2"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="0" data-q="q-A2-1"><label class="opt"><input type="radio" name="q-A2-1" id="q-A2-1a" value="0"><span>Shortest duration first, then list scheduling on the free machine</span></label><label class="opt"><input type="radio" name="q-A2-1" id="q-A2-1b" value="1"><span>Sort by decreasing weight, one task per machine and per time unit</span></label><label class="opt"><input type="radio" name="q-A2-1" id="q-A2-1c" value="2"><span>Fill each machine up to C* and cut the task that does not fit</span></label><label class="opt"><input type="radio" name="q-A2-1" id="q-A2-1d" value="3"><span>At each time, run the most urgent tasks among those that have arrived</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p><b>SPT list.</b> Shortest first; the longest tasks end up in the cheap last slots (section 5).</p></div></details>
+  </article>
+  <article class="prob" id="p-A3">
+    <div class="ph"><span class="pid">A3</span><span class="pt">Which method for P|p<sub>i</sub>=1|<span class="ov">C</span><sub>w</sub>?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A3"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="3" data-q="q-A3-1"><label class="opt"><input type="radio" name="q-A3-1" id="q-A3-1a" value="0"><span>Smallest p<sub>i</sub> / w<sub>i</sub> first, then give each task to the first free machine</span></label><label class="opt"><input type="radio" name="q-A3-1" id="q-A3-1b" value="1"><span>Highest level first among the tasks whose predecessors are all finished</span></label><label class="opt"><input type="radio" name="q-A3-1" id="q-A3-1c" value="2"><span>Fill machine 1 up to C*, then machine 2, cutting the task that overflows</span></label><label class="opt"><input type="radio" name="q-A3-1" id="q-A3-1d" value="3"><span>Heaviest first: task i at time ⌊(i−1)/m⌋, machine ((i−1) mod m)+1</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p><b>Heaviest first</b> (Theorem 2, exchange argument). With unit tasks, p/w ordering is the same as decreasing w.</p></div></details>
+  </article>
+  <article class="prob" id="p-A4">
+    <div class="ph"><span class="pid">A4</span><span class="pt">Which method for P|in-tree, p<sub>i</sub>=1|C<sub>max</sub>?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A4"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="1" data-q="q-A4-1"><label class="opt"><input type="radio" name="q-A4-1" id="q-A4-1a" value="0"><span>McNaughton: fill machines up to C* and cut the task that overflows</span></label><label class="opt"><input type="radio" name="q-A4-1" id="q-A4-1b" value="1"><span>Hu: highest level first among the tasks that are available</span></label><label class="opt"><input type="radio" name="q-A4-1" id="q-A4-1c" value="2"><span>Earliest due date first among the tasks that have already arrived</span></label><label class="opt"><input type="radio" name="q-A4-1" id="q-A4-1d" value="3"><span>Sort by increasing p<sub>i</sub>, then give each to the first free machine</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p><b>Hu.</b> Level = number of tasks on the way to the final task; at each time unit take the m available tasks with the highest levels.</p></div></details>
+  </article>
+  <article class="prob" id="p-A5">
+    <div class="ph"><span class="pid">A5</span><span class="pt">Which method for P|p<sub>i</sub>=1, r<sub>i</sub>|L<sub>max</sub>?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A5"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="3" data-q="q-A5-1"><label class="opt"><input type="radio" name="q-A5-1" id="q-A5-1a" value="0"><span>Run the tasks in increasing order of release date, whatever the due dates</span></label><label class="opt"><input type="radio" name="q-A5-1" id="q-A5-1b" value="1"><span>Run the heaviest tasks first and send the lightest late tasks to the end</span></label><label class="opt"><input type="radio" name="q-A5-1" id="q-A5-1c" value="2"><span>Sort by increasing duration and use the first machine that is free</span></label><label class="opt"><input type="radio" name="q-A5-1" id="q-A5-1d" value="3"><span>At each time, run the most urgent of the tasks that have arrived</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p><b>EDD among arrived tasks.</b> Sorting by release date alone is a trap (Example 5).</p></div></details>
+  </article>
+  <article class="prob" id="p-A6">
+    <div class="ph"><span class="pid">A6</span><span class="pt">Which method for P|p<sub>i</sub>=1|<span class="ov">U</span><sub>w</sub>?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A6"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="0" data-q="q-A6-1"><label class="opt"><input type="radio" name="q-A6-1" id="q-A6-1a" value="0"><span>EDD order, drop the lightest kept task when one would be late</span></label><label class="opt"><input type="radio" name="q-A6-1" id="q-A6-1b" value="1"><span>Highest level first among the tasks whose predecessors are finished</span></label><label class="opt"><input type="radio" name="q-A6-1" id="q-A6-1c" value="2"><span>Heaviest task first, one task per machine at each time unit</span></label><label class="opt"><input type="radio" name="q-A6-1" id="q-A6-1d" value="3"><span>Fill machines up to C* and cut the task that does not fit</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p><b>EDD + throw out the lightest</b> (Theorem 3). Thrown-out tasks go at the end, late.</p></div></details>
+  </article>
+</section>
+<section class="sec" id="set-B">
+  <div class="sec-h"><span class="num">B</span><h2>McNaughton <span class="fr">(ordonnancement préemptif)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Cutting allowed. Numbers checked by program.</p>
+  <article class="prob" id="p-B1">
+    <div class="ph"><span class="pid">B1</span><span class="pt">Optimal length with cutting</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B1"><span>done</span></label></div>
+    <div class="pq"><p>7 tasks, p = (6, 5, 4, 3, 3, 2, 1), 3 identical machines, cutting allowed. What is C*?</p><div class="scalars"><label class="sc"><span>C*</span><input type="text" id="q-B1-1" data-num="8" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Total work = 24, 24 / 3 = 8; longest task = 6. C* = max(6, 8) = <b>8</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-B2">
+    <div class="ph"><span class="pid">B2</span><span class="pt">Which tasks get cut?</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B2"><span>done</span></label></div>
+    <div class="pq"><p>Same 7 tasks, list in the order T<sub>1</sub>…T<sub>7</sub>, McNaughton’s algorithm. Which tasks are cut in two? Type the task numbers in increasing order, separated by commas.</p><div class="scalars"><label class="sc"><span>cut tasks</span><input type="text" id="q-B2-1" data-seq="2,4" aria-label="answer 1" style="max-width:140px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>M<sub>1</sub>: T<sub>1</sub> 0–6, then T<sub>2</sub> has 6 + 5 = 11 &gt; 8: cut, 2 units on M<sub>1</sub> (6–8), 3 on M<sub>2</sub> (0–3). T<sub>3</sub> on M<sub>2</sub> 3–7. T<sub>4</sub>: 7 + 3 = 10 &gt; 8: cut, 1 unit on M<sub>2</sub> (7–8), 2 on M<sub>3</sub> (0–2). T<sub>5</sub> 2–5, T<sub>6</sub> 5–7, T<sub>7</sub> 7–8 on M<sub>3</sub>. Cut: <b>T<sub>2</sub> and T<sub>4</sub></b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-B3">
+    <div class="ph"><span class="pid">B3</span><span class="pt">When the longest task decides</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-B3"><span>done</span></label></div>
+    <div class="pq"><p>5 tasks, p = (9, 2, 2, 2, 1), 2 machines, cutting allowed. What is C*?</p><div class="scalars"><label class="sc"><span>C*</span><input type="text" id="q-B3-1" data-num="9" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Total / m = 16 / 2 = 8, but T<sub>1</sub> alone needs 9 and cannot run on two machines at once. C* = max(9, 8) = <b>9</b>. (Trap: answering 8.)</p></div></details>
+  </article>
+</section>
+<section class="sec" id="set-C">
+  <div class="sec-h"><span class="num">C</span><h2>List scheduling <span class="fr">(ordonnancement par liste)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">No cutting. The list changes everything.</p>
+  <article class="prob" id="p-C1">
+    <div class="ph"><span class="pid">C1</span><span class="pt">List scheduling, natural list</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-C1"><span>done</span></label></div>
+    <div class="pq"><p>List L = (T<sub>1</sub>, T<sub>2</sub>, T<sub>3</sub>, T<sub>4</sub>, T<sub>5</sub>, T<sub>6</sub>). What is C<sub>max</sub>?</p><div class="scalars"><label class="sc"><span>C<sub>max</sub></span><input type="text" id="q-C1-1" data-num="14" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div><div class="aid"><b>Data</b> 6 tasks, 2 machines. A task goes to the machine that is free first (tie: lowest number).<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>p</th><td>4</td><td>5</td><td>2</td><td>5</td><td>2</td><td>6</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>T<sub>1</sub> → M<sub>1</sub> 0–4. T<sub>2</sub> → M<sub>2</sub> 0–5. M<sub>1</sub> free first (4): T<sub>3</sub> 4–6. Then M<sub>2</sub> (5): T<sub>4</sub> 5–10. Then M<sub>1</sub> (6): T<sub>5</sub> 6–8. Then M<sub>1</sub> (8): T<sub>6</sub> 8–14. C<sub>max</sub> = <b>14</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-C2">
+    <div class="ph"><span class="pid">C2</span><span class="pt">Same tasks, another list</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-C2"><span>done</span></label></div>
+    <div class="pq"><p>Now the list L′ = (T<sub>6</sub>, T<sub>2</sub>, T<sub>4</sub>, T<sub>1</sub>, T<sub>3</sub>, T<sub>5</sub>) (longest first). What is C<sub>max</sub>?</p><div class="scalars"><label class="sc"><span>C<sub>max</sub></span><input type="text" id="q-C2-1" data-num="12" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div><div class="aid"><b>Data</b> 6 tasks, 2 machines. A task goes to the machine that is free first (tie: lowest number).<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>p</th><td>4</td><td>5</td><td>2</td><td>5</td><td>2</td><td>6</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>T<sub>6</sub> → M<sub>1</sub> 0–6. T<sub>2</sub> → M<sub>2</sub> 0–5. M<sub>2</sub> (5): T<sub>4</sub> 5–10. M<sub>1</sub> (6): T<sub>1</sub> 6–10. Both free at 10: T<sub>3</sub> → M<sub>1</sub> 10–12; T<sub>5</sub> → M<sub>2</sub> 10–12. C<sub>max</sub> = <b>12</b>: a better list.</p></div></details>
+  </article>
+  <article class="prob" id="p-C3">
+    <div class="ph"><span class="pid">C3</span><span class="pt">Is 12 optimal?</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-C3"><span>done</span></label></div>
+    <div class="pq"><p>For these 6 tasks on 2 machines, what is the lower bound max( longest task , ⌈total / m⌉ )? Compare it with your answers C1 and C2.</p><div class="scalars"><label class="sc"><span>lower bound</span><input type="text" id="q-C3-1" data-num="12" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div><div class="aid"><b>Data</b> 6 tasks, 2 machines. A task goes to the machine that is free first (tie: lowest number).<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>p</th><td>4</td><td>5</td><td>2</td><td>5</td><td>2</td><td>6</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Total = 4+5+2+5+2+6 = 24, 24 / 2 = 12; longest = 6. Bound = <b>12</b>. L′ reaches 12, so it is optimal; L gives 14, which is 2 above.</p></div></details>
+  </article>
+  <article class="prob" id="p-C4">
+    <div class="ph"><span class="pid">C4</span><span class="pt">More machines, better result?</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-C4"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="2" data-q="q-C4-1"><label class="opt"><input type="radio" name="q-C4-1" id="q-C4-1a" value="0"><span>Always: each extra machine can only lower or keep the C<sub>max</sub> of any list</span></label><label class="opt"><input type="radio" name="q-C4-1" id="q-C4-1b" value="1"><span>Yes for SPT, no for every other list, as shown by Example 2 in the course</span></label><label class="opt"><input type="radio" name="q-C4-1" id="q-C4-1c" value="2"><span>Not always: with the wrong list, a 4th machine raised C<sub>max</sub> from 12 to 15</span></label><label class="opt"><input type="radio" name="q-C4-1" id="q-C4-1d" value="3"><span>Only when the number of machines divides the number of tasks exactly, in which case it helps</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Example 2, case c: same list idea, 4 machines, C<sub>max</sub> = 15 &gt; 12. List scheduling gives no guarantee; the list must fit the machines.</p></div></details>
+  </article>
+</section>
+<section class="sec" id="set-D">
+  <div class="sec-h"><span class="num">D</span><h2>Hu’s algorithm <span class="fr">(graphe de précédence)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Unit tasks, in-tree.</p>
+  <article class="prob" id="p-D1">
+    <div class="ph"><span class="pid">D1</span><span class="pt">Levels</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D1"><span>done</span></label></div>
+    <div class="pq"><p>Level = number of tasks on the longest path from the task to T<sub>9</sub>, itself included. Give the levels:</p><div class="scalars"><label class="sc"><span>level T<sub>1</sub></span><input type="text" id="q-D1-1" data-num="4" inputmode="decimal" aria-label="answer 1" style="max-width:60px"></label><label class="sc"><span>level T<sub>5</sub></span><input type="text" id="q-D1-2" data-num="3" inputmode="decimal" aria-label="answer 2" style="max-width:60px"></label><label class="sc"><span>level T<sub>8</sub></span><input type="text" id="q-D1-3" data-num="2" inputmode="decimal" aria-label="answer 3" style="max-width:60px"></label></div></div><div class="aid"><b>Graph</b> (arrow = “must finish before”), all p<sub>i</sub> = 1, 2 machines: T1→T5, T2→T5, T3→T6, T4→T6, T5→T7, T6→T7, T7→T9, T8→T9. T9 is the final task.</div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>T<sub>9</sub> = 1. T<sub>7</sub> = 2 and T<sub>8</sub> = 2 (both lead to T<sub>9</sub>). T<sub>5</sub> = 1 + level(T<sub>7</sub>) = <b>3</b>. T<sub>1</sub> = 1 + 3 = <b>4</b>. T<sub>8</sub> = <b>2</b>: it has no predecessor, but its level only counts what is after it.</p></div></details>
+  </article>
+  <article class="prob" id="p-D2">
+    <div class="ph"><span class="pid">D2</span><span class="pt">Makespan with Hu</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D2"><span>done</span></label></div>
+    <div class="pq"><p>Run Hu’s algorithm on 2 machines. What is C<sub>max</sub>?</p><div class="scalars"><label class="sc"><span>C<sub>max</sub></span><input type="text" id="q-D2-1" data-num="5" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div><div class="aid"><b>Graph</b> (arrow = “must finish before”), all p<sub>i</sub> = 1, 2 machines: T1→T5, T2→T5, T3→T6, T4→T6, T5→T7, T6→T7, T7→T9, T8→T9. T9 is the final task.</div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>t=0: available T<sub>1</sub>, T<sub>2</sub>, T<sub>3</sub>, T<sub>4</sub>, T<sub>8</sub> → T<sub>1</sub>, T<sub>2</sub> (level 4). t=1: T<sub>3</sub>, T<sub>4</sub>. t=2: T<sub>5</sub>, T<sub>6</sub> (level 3). t=3: T<sub>7</sub>, T<sub>8</sub>. t=4: T<sub>9</sub>. C<sub>max</sub> = <b>5</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-D3">
+    <div class="ph"><span class="pid">D3</span><span class="pt">Who runs at time 2?</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-D3"><span>done</span></label></div>
+    <div class="pq"><p>Which two tasks does Hu’s algorithm run during the time unit [2, 3)? Task numbers in increasing order, separated by commas.</p><div class="scalars"><label class="sc"><span>tasks</span><input type="text" id="q-D3-1" data-seq="5,6" aria-label="answer 1" style="max-width:140px"></label></div></div><div class="aid"><b>Graph</b> (arrow = “must finish before”), all p<sub>i</sub> = 1, 2 machines: T1→T5, T2→T5, T3→T6, T4→T6, T5→T7, T6→T7, T7→T9, T8→T9. T9 is the final task.</div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>After T<sub>1</sub>–T<sub>4</sub> are done, T<sub>5</sub> and T<sub>6</sub> are available together with T<sub>8</sub> (level 2). The two highest levels are T<sub>5</sub> and T<sub>6</sub> (level 3): <b>5, 6</b>. T<sub>8</sub> waits.</p></div></details>
+  </article>
+</section>
+<section class="sec" id="set-E">
+  <div class="sec-h"><span class="num">E</span><h2>Mean completion time <span class="fr">(temps de fin moyen)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">SPT and weights.</p>
+  <article class="prob" id="p-E1">
+    <div class="ph"><span class="pid">E1</span><span class="pt">SPT on two machines</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-E1"><span>done</span></label></div>
+    <div class="pq"><p>6 tasks, p = (2, 3, 4, 5, 7, 8), 2 machines, no cutting. Sum of completion times with SPT?</p><div class="scalars"><label class="sc"><span>Σ C</span><input type="text" id="q-E1-1" data-num="48" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Already sorted. T<sub>1</sub> M<sub>1</sub> 0–2 (C=2); T<sub>2</sub> M<sub>2</sub> 0–3 (3); T<sub>3</sub> M<sub>1</sub> 2–6 (6); T<sub>4</sub> M<sub>2</sub> 3–8 (8); T<sub>5</sub> M<sub>1</sub> 6–13 (13); T<sub>6</sub> M<sub>2</sub> 8–16 (16). Sum = 2+3+6+8+13+16 = <b>48</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-E2">
+    <div class="ph"><span class="pid">E2</span><span class="pt">Heaviest first</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-E2"><span>done</span></label></div>
+    <div class="pq"><p>6 unit tasks, weights w = (5, 1, 4, 2, 3, 6), 2 machines. Compute Σ w<sub>i</sub>C<sub>i</sub> with the heaviest-first rule.</p><div class="scalars"><label class="sc"><span>Σ wC</span><input type="text" id="q-E2-1" data-num="34" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Order by weight: T<sub>6</sub> (6), T<sub>1</sub> (5), T<sub>3</sub> (4), T<sub>5</sub> (3), T<sub>4</sub> (2), T<sub>2</sub> (1). Two per time unit: C = 1, 1, 2, 2, 3, 3. Σ wC = 6+5+8+6+6+3 = <b>34</b>. (Σ w = 21, so the weighted mean is 34/21 ≈ 1.62.)</p></div></details>
+  </article>
+  <article class="prob" id="p-E3">
+    <div class="ph"><span class="pid">E3</span><span class="pt">Where does the 8th task go?</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-E3"><span>done</span></label></div>
+    <div class="pq"><p>Unit tasks sorted by decreasing weight, 3 machines. The 8th task of the sorted list starts at which time, and on which machine number?</p><div class="scalars"><label class="sc"><span>start time</span><input type="text" id="q-E3-1" data-num="2" inputmode="decimal" aria-label="answer 1" style="max-width:60px"></label><label class="sc"><span>machine M</span><input type="text" id="q-E3-2" data-num="2" inputmode="decimal" aria-label="answer 2" style="max-width:60px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>i = 8: time ⌊(8−1)/3⌋ = ⌊2.33⌋ = <b>2</b>; machine (7 mod 3) + 1 = 1 + 1 = <b>2</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-E4">
+    <div class="ph"><span class="pid">E4</span><span class="pt">The p / w list (heuristic)</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-E4"><span>done</span></label></div>
+    <div class="pq"><p>p = (4, 2, 6, 3), w = (2, 2, 3, 1). Sort the tasks by increasing p<sub>i</sub> / w<sub>i</sub> (tie: lower task number first). Type the task numbers in that order, separated by commas.</p><div class="scalars"><label class="sc"><span>order</span><input type="text" id="q-E4-1" data-seq="2,1,3,4" aria-label="answer 1" style="max-width:140px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>p / w = 2, 1, 2, 3. T<sub>2</sub> (1) first; T<sub>1</sub> and T<sub>3</sub> tie at 2, T<sub>1</sub> first; T<sub>4</sub> (3) last: <b>2, 1, 3, 4</b>. Then list scheduling. (A heuristic: the problem is NP-hard.)</p></div></details>
+  </article>
+</section>
+<section class="sec" id="set-F">
+  <div class="sec-h"><span class="num">F</span><h2>Lateness with arrival dates <span class="fr">(retard maximal)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Unit tasks with release dates.</p>
+  <article class="prob" id="p-F1">
+    <div class="ph"><span class="pid">F1</span><span class="pt">Who runs at time 1?</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-F1"><span>done</span></label></div>
+    <div class="pq"><p>Apply the rule “at each time, the most urgent of the arrived tasks”. Which two tasks run in [1, 2)? Increasing order, comma separated.</p><div class="scalars"><label class="sc"><span>tasks</span><input type="text" id="q-F1-1" data-seq="1,6" aria-label="answer 1" style="max-width:140px"></label></div></div><div class="aid"><b>Data</b> 6 tasks, all p<sub>i</sub> = 1, 2 machines.<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>r (arrives)</th><td>1</td><td>1</td><td>0</td><td>2</td><td>0</td><td>1</td></tr><tr><th>d (due)</th><td>3</td><td>4</td><td>1</td><td>3</td><td>3</td><td>2</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>t=0: arrived T<sub>3</sub> (d=1), T<sub>5</sub> (d=3): both run. t=1: arrived and waiting T<sub>1</sub> (3), T<sub>2</sub> (4), T<sub>6</sub> (2). Most urgent two: T<sub>6</sub> and T<sub>1</sub>: <b>1, 6</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-F2">
+    <div class="ph"><span class="pid">F2</span><span class="pt">Maximum lateness</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-F2"><span>done</span></label></div>
+    <div class="pq"><p>Finish the run. What is L<sub>max</sub>?</p><div class="scalars"><label class="sc"><span>L<sub>max</sub></span><input type="text" id="q-F2-1" data-num="0" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div><div class="aid"><b>Data</b> 6 tasks, all p<sub>i</sub> = 1, 2 machines.<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>r (arrives)</th><td>1</td><td>1</td><td>0</td><td>2</td><td>0</td><td>1</td></tr><tr><th>d (due)</th><td>3</td><td>4</td><td>1</td><td>3</td><td>3</td><td>2</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>t=2: waiting T<sub>2</sub> (d=4), T<sub>4</sub> (d=3, just arrived): both run. C = (2, 3, 1, 3, 1, 2), L = C − d = (−1, −1, 0, 0, −2, 0). L<sub>max</sub> = <b>0</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-F3">
+    <div class="ph"><span class="pid">F3</span><span class="pt">The trap: serve by arrival</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-F3"><span>done</span></label></div>
+    <div class="pq"><p>Instead, serve tasks in order of arrival (ties: lower number first), two machines. What L<sub>max</sub> do you get?</p><div class="scalars"><label class="sc"><span>L<sub>max</sub></span><input type="text" id="q-F3-1" data-num="1" inputmode="decimal" aria-label="answer 1" style="max-width:90px"></label></div></div><div class="aid"><b>Data</b> 6 tasks, all p<sub>i</sub> = 1, 2 machines.<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>r (arrives)</th><td>1</td><td>1</td><td>0</td><td>2</td><td>0</td><td>1</td></tr><tr><th>d (due)</th><td>3</td><td>4</td><td>1</td><td>3</td><td>3</td><td>2</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Order: T<sub>3</sub>, T<sub>5</sub> (r=0); T<sub>1</sub>, T<sub>2</sub>, T<sub>6</sub> (r=1); T<sub>4</sub> (r=2). Times: T<sub>3</sub>, T<sub>5</sub> at 0; T<sub>1</sub>, T<sub>2</sub> at 1; T<sub>6</sub>, T<sub>4</sub> at 2. T<sub>6</sub> ends at 3 with d = 2: lateness <b>1</b>. Worse than the urgent-first rule (0).</p></div></details>
+  </article>
+</section>
+<section class="sec" id="set-G">
+  <div class="sec-h"><span class="num">G</span><h2>Counting late tasks <span class="fr">(tâches en retard)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Unit tasks, weights.</p>
+  <article class="prob" id="p-G1">
+    <div class="ph"><span class="pid">G1</span><span class="pt">Which task is thrown out?</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-G1"><span>done</span></label></div>
+    <div class="pq"><p>EDD order is T<sub>1</sub>, …, T<sub>6</sub>. Apply the rule of section 9. Which task is thrown out (and runs late at the end)?</p><div class="scalars"><label class="sc"><span>task T</span><input type="text" id="q-G1-1" data-num="3" inputmode="decimal" aria-label="answer 1" style="max-width:60px"></label></div></div><div class="aid"><b>Data</b> 6 unit tasks, 2 machines.<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>w</th><td>3</td><td>5</td><td>2</td><td>4</td><td>6</td><td>1</td></tr><tr><th>d</th><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>T<sub>1</sub>, T<sub>2</sub> fill time 0 (ends 1 ≤ 1). T<sub>3</sub>, T<sub>4</sub> fill time 1 (ends 2 ≤ 2). T<sub>5</sub> (d=2, w=6): next slot ends at 3 &gt; 2, late. Lightest kept task: T<sub>3</sub> (w=2 &lt; 6). Swap: T<sub>5</sub> takes its slot. T<sub>6</sub> (d=3): next slot is time 2, ends 3 ≤ 3: kept. Thrown out: <b>T<sub>3</sub></b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-G2">
+    <div class="ph"><span class="pid">G2</span><span class="pt">Weight of the late tasks</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-G2"><span>done</span></label></div>
+    <div class="pq"><p>What is the total weight of the late tasks?</p><div class="scalars"><label class="sc"><span>Σ w U</span><input type="text" id="q-G2-1" data-num="2" inputmode="decimal" aria-label="answer 1" style="max-width:60px"></label></div></div><div class="aid"><b>Data</b> 6 unit tasks, 2 machines.<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>w</th><td>3</td><td>5</td><td>2</td><td>4</td><td>6</td><td>1</td></tr><tr><th>d</th><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Only T<sub>3</sub> is late: weight <b>2</b>. (Trying every choice of on-time set confirms 2 is the minimum.)</p></div></details>
+  </article>
+  <article class="prob" id="p-G3">
+    <div class="ph"><span class="pid">G3</span><span class="pt">The mean <span class="ov">U</span><sub>w</sub></span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-G3"><span>done</span></label></div>
+    <div class="pq"><p>Give <span class="ov">U</span><sub>w</sub> = Σ w<sub>i</sub>U<sub>i</sub> / Σ w<sub>i</sub> with two decimals.</p><div class="scalars"><label class="sc"><span>U<sub>w</sub></span><input type="text" id="q-G3-1" data-num="0.10" inputmode="decimal" aria-label="answer 1" style="max-width:80px"></label></div></div><div class="aid"><b>Data</b> 6 unit tasks, 2 machines.<br><table class="t grid center mono"><tr><th>task</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th></tr><tr><th>w</th><td>3</td><td>5</td><td>2</td><td>4</td><td>6</td><td>1</td></tr><tr><th>d</th><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td></tr></table></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Σ w = 3+5+2+4+6+1 = 21, so U<sub>w</sub> = 2 / 21 ≈ <b>0.10</b> (0.095).</p></div></details>
+  </article>
+</section>
+<section class="sec" id="set-H">
+  <div class="sec-h"><span class="num">H</span><h2>Models and traps <span class="fr">(modèles et pièges)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Reading the models, and spotting the course’s slips.</p>
+  <article class="prob" id="p-H1">
+    <div class="ph"><span class="pid">H1</span><span class="pt">Reading the P||C<sub>max</sub> model</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-H1"><span>done</span></label></div>
+    <div class="pq"><p>5 tasks p = (4, 3, 3, 2, 2), 2 machines. A feasible choice sets x<sub>ij</sub> = 1 for: T<sub>1</sub>, T<sub>4</sub> on M<sub>1</sub>; T<sub>2</sub>, T<sub>3</sub>, T<sub>5</sub> on M<sub>2</sub>. The constraints Σ<sub>i</sub> p<sub>i</sub>x<sub>ij</sub> ≤ y then say y ≥ both loads. What is the smallest y that works?</p><div class="scalars"><label class="sc"><span>y</span><input type="text" id="q-H1-1" data-num="8" inputmode="decimal" aria-label="answer 1" style="max-width:60px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>M<sub>1</sub>: 4 + 2 = 6. M<sub>2</sub>: 3 + 3 + 2 = 8. y ≥ 6 and y ≥ 8, so y = <b>8</b>.</p></div></details>
+  </article>
+  <article class="prob" id="p-H2">
+    <div class="ph"><span class="pid">H2</span><span class="pt">Big-M in action</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-H2"><span>done</span></label></div>
+    <div class="pq"><p>Model of 1|r<sub>i</sub>|L<sub>max</sub> with M = 10. Tasks T<sub>1</sub> (p=3) and T<sub>2</sub> (p=2). Suppose x<sub>12</sub> = 0 (T<sub>2</sub> comes first) and T<sub>2</sub> starts at t<sub>2</sub> = 1. Constraint (4) reads t<sub>2</sub> + p<sub>2</sub> ≤ t<sub>1</sub> + M·x<sub>12</sub>. What is the earliest possible start t<sub>1</sub>?</p><div class="scalars"><label class="sc"><span>t<sub>1</sub></span><input type="text" id="q-H2-1" data-num="3" inputmode="decimal" aria-label="answer 1" style="max-width:60px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>x<sub>12</sub> = 0, so M·x<sub>12</sub> = 0 and (4) is <i>on</i>: 1 + 2 ≤ t<sub>1</sub>, so t<sub>1</sub> ≥ <b>3</b>. (Constraint (3) is then off: 3 ≤ t<sub>2</sub> + M·1 is always true.)</p></div></details>
+  </article>
+  <article class="prob" id="p-H3">
+    <div class="ph"><span class="pid">H3</span><span class="pt">Lateness and completion time</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-H3"><span>done</span></label></div>
+    <div class="pq"><p>A schedule has Σ C<sub>i</sub> = 40, and the due dates add up to Σ d<sub>i</sub> = 55. What is Σ L<sub>i</sub>?</p><div class="scalars"><label class="sc"><span>Σ L</span><input type="text" id="q-H3-1" data-num="-15" inputmode="decimal" aria-label="answer 1" style="max-width:70px"></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>L<sub>i</sub> = C<sub>i</sub> − d<sub>i</sub>, so Σ L = 40 − 55 = <b>−15</b>. The due dates never change, so the best schedule for Σ C is also the best for Σ L.</p></div></details>
+  </article>
+  <article class="prob" id="p-H4">
+    <div class="ph"><span class="pid">H4</span><span class="pt">Spot the NP-hard problem</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-H4"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="1" data-q="q-H4-1"><label class="opt"><input type="radio" name="q-H4-1" id="q-H4-1a" value="0"><span>P|pmtn|C<sub>max</sub>: identical machines, cutting allowed, minimise the makespan</span></label><label class="opt"><input type="radio" name="q-H4-1" id="q-H4-1b" value="1"><span>P2||C<sub>max</sub>: two machines, no cutting, minimise the makespan</span></label><label class="opt"><input type="radio" name="q-H4-1" id="q-H4-1c" value="2"><span>P||C̄: identical machines, no cutting, mean completion time (shortest first)</span></label><label class="opt"><input type="radio" name="q-H4-1" id="q-H4-1d" value="3"><span>P|p<sub>i</sub>=1|C̄<sub>w</sub>: unit tasks with weights, heaviest first (sorting only)</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>Theorem 1: P2||C<sub>max</sub> is NP-hard. The other three have exact methods (sections 2, 5, 6).</p></div></details>
+  </article>
+  <article class="prob" id="p-H5">
+    <div class="ph"><span class="pid">H5</span><span class="pt">A trap in the course: Example 6</span><span class="lvl lc">Careful</span><label class="done"><input type="checkbox" id="done-H5"><span>done</span></label></div>
+    <div class="pq"><div class="mc" data-ans="3" data-q="q-H5-1"><label class="opt"><input type="radio" name="q-H5-1" id="q-H5-1a" value="0"><span>Completion times (1, 3, 1, 2, 2) as printed, since T<sub>1</sub> was swapped out first</span></label><label class="opt"><input type="radio" name="q-H5-1" id="q-H5-1b" value="1"><span>Completion times (3, 1, 1, 2, 2): T<sub>5</sub> ends at 2 and T<sub>3</sub> ends at 1</span></label><label class="opt"><input type="radio" name="q-H5-1" id="q-H5-1c" value="2"><span>Completion times (1, 1, 2, 2, 3): the thrown-out task is T<sub>5</sub> at the end</span></label><label class="opt"><input type="radio" name="q-H5-1" id="q-H5-1d" value="3"><span>C = (3, 1, 2, 2, 1): the printed row was copied from Example 5, T1 is late</span></label></div></div>
+    <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+    <details><summary>Show solution</summary><div class="sol"><p>In the final schedule of Example 6, M<sub>1</sub> runs T<sub>5</sub> (0–1), T<sub>3</sub> (1–2), T<sub>1</sub> (2–3); M<sub>2</sub> runs T<sub>2</sub> (0–1), T<sub>4</sub> (1–2). So C = (3, 1, 2, 2, 1), and only T<sub>1</sub> is late (3 &gt; 1).</p></div></details>
+  </article>
+</section>
+<footer class="foot">Answers were computed by program; optimal values checked by trying every schedule.</footer>
+</div>
+<script>
+/* auto-check */
+(function(){
+  function nval(s){return parseFloat(String(s).trim().replace(',','.'));}
+  function sq(s){return (String(s).match(/\d+/g)||[]).join(',');}
+  function mark(el,ok){el.classList.remove('ok','bad');if(ok!==null)el.classList.add(ok?'ok':'bad');}
+  function check(p,quiet){
+    var n=0,good=0,any=false;
+    p.querySelectorAll('input[data-num],input[data-seq]').forEach(function(i){
+      n++;var v=i.value.trim();if(v)any=true;var ok;
+      if(i.dataset.num!==undefined) ok=v!==''&&Math.abs(nval(v)-parseFloat(i.dataset.num))<0.006;
+      else ok=sq(v)===i.dataset.seq;
+      if(ok)good++;mark(i,v===''&&quiet?null:ok);
+    });
+    p.querySelectorAll('.mc').forEach(function(m){
+      n++;var c=m.querySelector('input:checked');if(c)any=true;
+      m.querySelectorAll('label.opt').forEach(function(l){l.classList.remove('ok','bad');});
+      if(c){var ok=c.value===m.dataset.ans;c.closest('label').classList.add(ok?'ok':'bad');if(ok)good++;}
+    });
+    var fb=p.querySelector('.fb');
+    if(quiet&&!any){fb.textContent='';fb.className='fb';p.classList.remove('ok','bad');return;}
+    fb.textContent=good+' / '+n+' correct';fb.className='fb '+(good===n?'ok':'bad');
+    p.classList.remove('ok','bad');p.classList.add(good===n?'ok':'bad');
+  }
+  function reset(p){
+    p.querySelectorAll('input[data-num],input[data-seq]').forEach(function(i){i.value='';mark(i,null);i.dispatchEvent(new Event('input',{bubbles:true}));});
+    p.querySelectorAll('.mc input').forEach(function(r){if(r.checked){r.checked=false;r.dispatchEvent(new Event('change',{bubbles:true}));}});
+    p.querySelectorAll('label.opt').forEach(function(l){l.classList.remove('ok','bad');});
+    var fb=p.querySelector('.fb');fb.textContent='';fb.className='fb';p.classList.remove('ok','bad');
+  }
+  document.querySelectorAll('article.prob').forEach(function(p){
+    p.querySelector('[data-act=check]').addEventListener('click',function(){check(p,false);});
+    p.querySelector('[data-act=reset]').addEventListener('click',function(){reset(p);});
+  });
+  document.addEventListener('studyhub:restored',function(){document.querySelectorAll('article.prob').forEach(function(p){check(p,true);});});
+})();
+</script>
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>
