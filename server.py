@@ -36,6 +36,15 @@ INBOX = os.path.join(DATA, "inbox")          # complete jobs, picked up by deplo
 INBOX_TMP = os.path.join(DATA, "inbox-tmp")  # jobs still being received
 DONE = os.path.join(DATA, "uploads")         # processed jobs with their result.json
 MAX_UPLOAD = {"lesson": 5 << 20, "practice": 5 << 20, "cours": 50 << 20, "td": 50 << 20}
+# Disk guard (2026-12-04): uploads are refused (507) when the data disk would keep less free space
+# than min(MIN_FREE, MIN_FREE_FRACTION of its size).
+MIN_FREE = 10 << 30
+MIN_FREE_FRACTION = 0.1
+
+
+def disk_has_room(path, incoming):
+    du = shutil.disk_usage(path)
+    return du.free - incoming >= min(MIN_FREE, du.total * MIN_FREE_FRACTION)
 JOB_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{6}$")
 
 
@@ -279,6 +288,8 @@ class Handler(BaseHTTPRequestHandler):
             chapter = add.check_slug(q.get("chapter"), "chapter")
         except add.AddError as e:
             raise ApiError(400, str(e))
+        if not disk_has_room(DATA, MAX_UPLOAD[kind]):
+            raise ApiError(507, "the server's disk is almost full; upload refused")
         name = os.path.basename(q.get("name") or "")
         ext = ".html" if kind in ("lesson", "practice") else ".pdf"
         if not name.lower().endswith(ext) or len(name) > 200:
