@@ -53,6 +53,11 @@ body.tasks-page .page{padding-bottom:var(--space-6)}
 .tk-cards>li{padding-bottom:var(--card-gap)}
 .tk-cards>li.leaving{animation:tk-collapse 250ms var(--ease-out) 200ms forwards;overflow:hidden}
 .tk-placeholder>.tk-card{opacity:.35;border-style:dashed}
+.tk-column.tk-placeholder{opacity:.35;outline:1px dashed var(--text-muted);outline-offset:-1px}
+.tk-col-head{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tk-col-head .tk-name{cursor:pointer}
+html.tk-dragging,html.tk-dragging *{cursor:grabbing!important}
+.tk-column.tk-ghost{overflow:hidden}
 .tk-add{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 var(--space-2);border:0;border-radius:var(--radius-sm);background:none;color:var(--text-muted);cursor:pointer;font-size:var(--text-sm)}
 .tk-add-list{flex:0 0 var(--col)}
 .tk-add-list input{width:100%}

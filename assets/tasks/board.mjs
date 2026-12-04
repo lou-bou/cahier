@@ -21,6 +21,8 @@ const ui = {
   board: new URLSearchParams(location.search).get("board"),  // null: the list of boards
   renaming: false,        // the open board's name and emoji are being edited
   composing: null,        // list id with the add-card box open
+  focusComposer: false,   // give the add-card box focus on the next draw (opened, or it had focus)
+  focusRename: false,     // same for the board's rename form, only when it opens
   draft: "",
   editingList: null,      // list id whose name is being edited
   panel: new URLSearchParams(location.search).get("card"),
@@ -269,9 +271,19 @@ function listColumn(view, { list, cards }) {
       h("div", { class: "tk-compose-actions" },
         h("button", { type: "submit", class: "btn sm" }, "Add"),
         h("button", { type: "button", class: "icon-btn", "aria-label": "Close", onclick: () => { ui.composing = null; ui.draft = ""; render(); } }, icon("x"))));
-    requestAnimationFrame(() => { if (document.activeElement !== field) field.focus(); });
+    if (ui.focusComposer) {
+      // Another draw may replace this field before the frame: focus whichever one is live then.
+      requestAnimationFrame(() => {
+        if (!ui.focusComposer) return;
+        ui.focusComposer = false;
+        const f = root.querySelector(".tk-compose-field");
+        if (!f || document.activeElement === f) return;
+        f.focus({ preventScroll: true });
+        f.setSelectionRange(f.value.length, f.value.length);
+      });
+    }
   } else {
-    footer = h("button", { type: "button", class: "tk-add", onclick: () => { ui.composing = list.id; ui.draft = ""; render(); } }, icon("plus"), "Add card");
+    footer = h("button", { type: "button", class: "tk-add", onclick: () => { ui.composing = list.id; ui.draft = ""; ui.focusComposer = true; render(); } }, icon("plus"), "Add card");
   }
 
   return h("section", { class: "tk-column", "aria-label": list.name, "data-list": list.id },
@@ -325,7 +337,10 @@ function renameForm(board) {
     h("button", { type: "submit", class: "btn sm" }, "Save"),
     h("button", { type: "button", class: "icon-btn", "aria-label": "Cancel", onclick: () => { ui.renaming = false; render(); } }, icon("x")));
   form.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ui.renaming = false; render(); } });
-  requestAnimationFrame(() => { if (!form.contains(document.activeElement)) { name.focus(); name.select(); } });
+  if (ui.focusRename) {
+    ui.focusRename = false;
+    requestAnimationFrame(() => { if (!form.contains(document.activeElement)) { name.focus(); name.select(); } });
+  }
   return form;
 }
 
@@ -369,11 +384,14 @@ function overview(loaded) {
 }
 
 function draw() {
+  if (drag) return;  // the drop renders again
   const view = boardView();
   const active = document.activeElement;
   const typing = active && boardHost.contains(active) &&
     (active.matches(".tk-add-list input, .tk-board-input") || (active.matches(".tk-name-input") && ui.editingList !== null));
   if (typing) { held = true; drawPanel(view); return; }
+  // The add-card box is rebuilt by every draw: it gets focus back only if it had it.
+  if (active && active.matches(".tk-compose-field")) ui.focusComposer = true;
   const scroller = boardHost.querySelector(".tk-lists");
   const keep = {
     left: scroller ? scroller.scrollLeft : 0,
@@ -415,7 +433,7 @@ function draw() {
         h("button", { type: "button", class: "tk-toggle", "aria-label": "Board menu", title: "Board menu", "aria-expanded": String(ui.menu === "board"),
           onclick: (e) => { e.stopPropagation(); ui.menu = ui.menu === "board" ? null : "board"; render(); } }, icon("more")),
         ui.menu === "board" ? h("div", { class: "tk-menu", role: "menu" },
-          h("button", { type: "button", role: "menuitem", onclick: () => { ui.menu = null; ui.renaming = true; render(); } }, icon("pencil"), "Rename"),
+          h("button", { type: "button", role: "menuitem", onclick: () => { ui.menu = null; ui.renaming = true; ui.focusRename = true; render(); } }, icon("pencil"), "Rename"),
           isMain ? null : h("button", {
             type: "button", role: "menuitem", class: "danger",
             onclick: () => {
@@ -674,47 +692,63 @@ function datePicker(card) {
       value ? h("button", { type: "button", class: "pbtn danger", onclick: () => { save(null); ui.picking = null; render(); } }, icon("x"), "Clear date") : null));
 }
 
-// ---- drag and drop (Tack lib/boardDrag.ts, simplified to cards) ------------------------------
-// Mouse: drag after a few pixels. Touch: long-press (~250 ms) lifts the card; near the screen
-// edge it pages to the next list; dropping on a name in the list strip puts it at that list's end.
+// ---- drag and drop (Tack lib/boardDrag.ts, cards and lists) ----------------------------------
+// Mouse: drag after a few pixels. Touch: long-press (~250 ms) lifts it; near the screen edge it
+// pages to the next list. A card dropped on a name in the list strip goes to that list's end.
+// A list is dragged by its header. The page is zoomed on wide screens (html zoom), so the ghost's
+// lengths are divided by it: pointer and rect coordinates are screen px, its styles are not.
 
 let drag = null;
 let swallowClick = false;
+const pageZoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
 
 root.addEventListener("pointerdown", (e) => {
-  const cardEl = e.target.closest(".tk-card");
-  if (!cardEl || ui.selecting || e.button !== 0 || e.target.closest(".tk-check") || cardEl.closest(".tk-panel")) return;
-  const id = cardEl.dataset.card;
+  if (ui.selecting || e.button !== 0) return;
+  let el = e.target.closest(".tk-card");
+  let kind = "card";
+  if (el) {
+    if (e.target.closest(".tk-check") || el.closest(".tk-panel") || !el.closest("[data-list-cards]")) return;
+  } else {
+    const head = e.target.closest(".tk-col-head");
+    if (!head || e.target.closest(".tk-menu-btn, .tk-menu, input")) return;
+    el = head.closest(".tk-column");
+    kind = "list";
+  }
+  const id = kind === "card" ? el.dataset.card : el.dataset.list;
   const start = { x: e.clientX, y: e.clientY };
-  const pending = { id, cardEl, start, pointerId: e.pointerId, touch: e.pointerType !== "mouse", timer: null };
-  if (pending.touch) pending.timer = setTimeout(() => lift(pending, start.x, start.y), 250);
-  const onMove = (ev) => {
-    if (drag) return;
-    const moved = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
-    if (pending.touch) { if (moved > 8) cancel(); }
-    else if (moved > 6) lift(pending, ev.clientX, ev.clientY);
-  };
+  const pending = { kind, id, el, start, touch: e.pointerType !== "mouse", timer: null };
   const cancel = () => {
     clearTimeout(pending.timer);
     removeEventListener("pointermove", onMove);
     removeEventListener("pointerup", cancel);
     removeEventListener("pointercancel", cancel);
   };
+  const onMove = (ev) => {
+    if (drag) return;
+    const moved = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
+    if (pending.touch) { if (moved > 8) cancel(); }
+    else if (moved > 6) { cancel(); lift(pending, ev.clientX, ev.clientY); }
+  };
+  if (pending.touch) pending.timer = setTimeout(() => { cancel(); lift(pending, start.x, start.y); }, 250);
   addEventListener("pointermove", onMove);
   addEventListener("pointerup", cancel);
   addEventListener("pointercancel", cancel);
 });
 
 function lift(pending, x, y) {
-  clearTimeout(pending.timer);
-  const rect = pending.cardEl.getBoundingClientRect();
-  const ghost = pending.cardEl.cloneNode(true);
+  if (drag || !pending.el.isConnected) return;
+  const z = pageZoom();
+  const rect = pending.el.getBoundingClientRect();
+  const ghost = pending.el.cloneNode(true);
   ghost.classList.add("tk-ghost");
-  ghost.style.width = `${rect.width}px`;
-  document.body.append(ghost);
-  const slot = pending.cardEl.closest("li");
+  ghost.removeAttribute("data-list");
+  ghost.style.width = `${rect.width / z}px`;
+  if (pending.kind === "list") ghost.style.height = `${Math.min(rect.height, innerHeight * 0.7) / z}px`;
+  root.append(ghost);  // inside #tasks, so it keeps the board's styles
+  const slot = pending.kind === "card" ? pending.el.closest("li") : pending.el;
   slot.classList.add("tk-placeholder");
-  drag = { id: pending.id, ghost, slot, dx: x - rect.left, dy: y - rect.top, lastPage: 0, stripTarget: null };
+  drag = { kind: pending.kind, id: pending.id, ghost, slot, z, dx: pending.start.x - rect.left, dy: pending.start.y - rect.top, lastPage: 0, stripTarget: null };
+  document.documentElement.classList.add("tk-dragging");
   if (navigator.vibrate) navigator.vibrate(10);
   moveGhost(x, y);
   addEventListener("pointermove", onDragMove);
@@ -725,39 +759,55 @@ function lift(pending, x, y) {
 const stopScroll = (e) => { if (drag) e.preventDefault(); };
 
 function moveGhost(x, y) {
-  drag.ghost.style.transform = `translate(${x - drag.dx}px, ${y - drag.dy}px) rotate(2deg) scale(1.03)`;
+  const { z } = drag;
+  drag.ghost.style.transform = `translate(${(x - drag.dx) / z}px, ${(y - drag.dy) / z}px) rotate(2deg) scale(1.03)`;
 }
 
 function onDragMove(e) {
   if (!drag) return;
   moveGhost(e.clientX, e.clientY);
-  const under = document.elementsFromPoint(e.clientX, e.clientY).filter((el) => !drag.ghost.contains(el));
-  const strip = under.map((el) => el.closest && el.closest("[data-strip]")).find(Boolean);
-  for (const b of root.querySelectorAll("[data-strip]")) b.classList.toggle("drop", b === strip);
-  drag.stripTarget = strip ? strip.dataset.strip : null;
-  const column = under.map((el) => el.closest && el.closest(".tk-column")).find(Boolean);
-  if (column && !strip) {
-    const ul = column.querySelector(".tk-cards");
-    const items = [...ul.children].filter((li) => li !== drag.slot);
-    const before = items.find((li) => { const r = li.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
-    if (before) ul.insertBefore(drag.slot, before); else ul.append(drag.slot);
-  }
-  // Phones page a whole list at a time from the screen edge.
   const scroller = root.querySelector(".tk-lists");
-  if (matchMedia("(max-width:700px)").matches && Date.now() - drag.lastPage > 700) {
-    const edge = 28;
-    const dir = e.clientX < edge ? -1 : e.clientX > innerWidth - edge ? 1 : 0;
-    if (dir) {
+  if (drag.kind === "list") {
+    const cols = [...scroller.querySelectorAll(".tk-column")].filter((c) => c !== drag.slot);
+    const before = cols.find((c) => { const r = c.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+    const target = before || scroller.querySelector(".tk-add-list");
+    if (target && drag.slot.nextElementSibling !== target) scroller.insertBefore(drag.slot, target);
+  } else {
+    const under = document.elementsFromPoint(e.clientX, e.clientY).filter((el) => !drag.ghost.contains(el));
+    const strip = under.map((el) => el.closest && el.closest("[data-strip]")).find(Boolean);
+    for (const b of root.querySelectorAll("[data-strip]")) b.classList.toggle("drop", b === strip);
+    drag.stripTarget = strip ? strip.dataset.strip : null;
+    const column = under.map((el) => el.closest && el.closest(".tk-column")).find(Boolean);
+    if (column && !strip) {
+      const ul = column.querySelector(".tk-cards");
+      const items = [...ul.children].filter((li) => li !== drag.slot);
+      const before = items.find((li) => { const r = li.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+      if (before) { if (drag.slot.nextElementSibling !== before) ul.insertBefore(drag.slot, before); }
+      else if (ul.lastElementChild !== drag.slot) ul.append(drag.slot);
+    }
+  }
+  // Near the edge the lists scroll: a whole list at a time on phones, smoothly on desktop.
+  const edge = matchMedia("(max-width:700px)").matches ? 28 : 60;
+  const r = scroller.getBoundingClientRect();
+  const dir = e.clientX < Math.max(r.left, 0) + edge ? -1 : e.clientX > Math.min(r.right, innerWidth) - edge ? 1 : 0;
+  if (!dir) return;
+  if (edge === 28) {
+    if (Date.now() - drag.lastPage > 700) {
       drag.lastPage = Date.now();
       scroller.scrollBy({ left: dir * scroller.clientWidth * 0.88, behavior: "smooth" });
     }
+  } else {
+    scroller.scrollLeft += dir * 12;
   }
 }
 
 function endDrag() {
   removeEventListener("pointermove", onDragMove);
+  removeEventListener("pointercancel", onCancel);
+  removeEventListener("pointerup", onDrop);
   removeEventListener("touchmove", stopScroll);
   for (const b of root.querySelectorAll("[data-strip].drop")) b.classList.remove("drop");
+  document.documentElement.classList.remove("tk-dragging");
   drag.ghost.remove();
   drag.slot.classList.remove("tk-placeholder");
   swallowClick = true;
@@ -765,11 +815,21 @@ function endDrag() {
 }
 function onCancel() { if (!drag) return; endDrag(); drag = null; render(); }
 
+function dropList(id, slot) {
+  const list = store.rows.lists.get(id);
+  if (!list) return;
+  const lists = [...store.rows.lists.values()].filter((l) => l.boardId === list.boardId && !l.deletedAt).sort(byPosition);
+  const order = [...slot.parentElement.querySelectorAll(":scope > .tk-column")].map((c) => c.dataset.list);
+  if (JSON.stringify(order) === JSON.stringify(lists.map((l) => l.id))) return;
+  store.update("lists", id, { position: dropPosition(lists.filter((l) => l.id !== id), order, id) });
+}
+
 function onDrop() {
   if (!drag) return;
-  const { id, slot, stripTarget } = drag;
+  const { kind, id, slot, stripTarget } = drag;
   endDrag();
   drag = null;
+  if (kind === "list") { dropList(id, slot); return render(); }
   const card = store.rows.cards.get(id);
   if (!card) return render();
   if (stripTarget) {
@@ -796,6 +856,15 @@ function onDrop() {
   render();
 }
 root.addEventListener("click", (e) => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+// An empty add-card box closes when you press anywhere else.
+document.addEventListener("pointerdown", (e) => {
+  if (!ui.composing || ui.draft.trim() || drag) return;
+  if (e.target.closest && e.target.closest(".tk-composer, .tk-add")) return;
+  ui.composing = null;
+  ui.focusComposer = false;
+  render();
+}, true);
 
 // ---- start -----------------------------------------------------------------------------------
 
