@@ -2,7 +2,8 @@
 # /api here. deploy/ingest.py stays on the host (it needs git and the deploy key).
 FROM python:3.13-slim
 # Africa/Algiers dates need the time zone database.
-RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -rf /var/lib/apt/lists/*
+# tzdata, plus Debian security fixes newer than the base image (refreshed monthly by the server's ~/maint/monthly-rebuild.sh)
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY server.py add.py tasks.py ./
 # modules/ (read by add.check_*) and data/ are mounted at run time, see docker-compose.yml.
