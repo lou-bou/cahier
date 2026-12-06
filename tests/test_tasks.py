@@ -94,6 +94,13 @@ class Sync(unittest.TestCase):
         with self.assertRaises(tasks.SyncError):
             tasks.patch_task(self.db, "missing", {"done": True}, "https://s", NOON)
 
+    def test_a_card_without_due_date_comes_on_its_plan_day(self):
+        tasks.apply_changes(self.db, [{"table": "cards", "id": "c", "fields": {"due": None, "plannedFor": "2026-11-25"},
+                                       "clocks": {"due": "1790000000009:0000:x", "plannedFor": "1790000000009:0000:x"}}], NOON)
+        week = tasks.feed(self.db, "2026-11-23T00:00:00+01:00", "2026-11-30T00:00:00+01:00", "https://s", NOON)
+        self.assertEqual([(i["id"], i["scheduled_for"]) for i in week], [("c", "2026-11-25")])
+        self.assertEqual(tasks.feed(self.db, "2026-11-26T00:00:00+01:00", "2026-11-30T00:00:00+01:00", "https://s", NOON), [])
+
     def test_an_extra_board_is_grouped_by_board_and_list(self):
         board = {"name": "Thesis", "emoji": None, "color": "blue", "showCompleted": False, "position": "a1",
                  "createdAt": T, "updatedAt": T, "deletedAt": None}

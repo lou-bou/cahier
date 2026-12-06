@@ -498,6 +498,9 @@ def feed(conn, start_text, end_text, base_url, now_ms):
         if due:
             span_from = start["date"] if start and not start_after_due(start, due) else due["date"]
             in_window = span_from <= last and first <= due["date"]
+        elif card.get("plannedFor"):
+            # No due date: Nook's calendar shows it on the day it's planned for.
+            in_window = first <= card["plannedFor"] <= last
         if in_window or today_reason(card, now_ms):
             items.append(feed_item(card, lst, base_url, now_ms, order[lst["id"]], group_name(lst, board, main_id)))
     items.sort(key=lambda i: (i["due"] is None, i["due"] or "", i["title"]))
