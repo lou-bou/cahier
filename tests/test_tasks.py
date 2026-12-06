@@ -100,6 +100,11 @@ class Sync(unittest.TestCase):
         week = tasks.feed(self.db, "2026-11-23T00:00:00+01:00", "2026-11-30T00:00:00+01:00", "https://s", NOON)
         self.assertEqual([(i["id"], i["scheduled_for"]) for i in week], [("c", "2026-11-25")])
         self.assertEqual(tasks.feed(self.db, "2026-11-26T00:00:00+01:00", "2026-11-30T00:00:00+01:00", "https://s", NOON), [])
+        # A start date wins over the plan day.
+        tasks.apply_changes(self.db, [{"table": "cards", "id": "c", "fields": {"start": dv("2026-11-27", "16:00")},
+                                       "clocks": {"start": "1790000000010:0000:x"}}], NOON)
+        items = tasks.feed(self.db, "2026-11-26T00:00:00+01:00", "2026-11-30T00:00:00+01:00", "https://s", NOON)
+        self.assertEqual([(i["id"], i["start"]) for i in items], [("c", "2026-11-27T16:00:00+01:00")])
 
     def test_an_extra_board_is_grouped_by_board_and_list(self):
         board = {"name": "Thesis", "emoji": None, "color": "blue", "showCompleted": False, "position": "a1",
