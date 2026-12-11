@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VT · All chapters · Practice</title>
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (VT all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. */
+.vt text{font-family:var(--font-body)}
+.vt .t{fill:var(--text);font-size:12px;font-weight:500}
+.vt .tb{fill:var(--text);font-size:13px;font-weight:700}
+.vt .tm{fill:var(--text-muted);font-size:11px}
+.vt .sm{font-size:10px}
+.vt .mid{text-anchor:middle}
+.vt .end{text-anchor:end}
+.vt .dk{fill:var(--brand-ink)}
+.vt .figt{fill:var(--fig)}
+.vt .okt{fill:var(--correct)}
+.vt .badt{fill:var(--wrong)}
+.vt .box{fill:var(--surface-2);stroke:var(--border)}
+.vt .pane{fill:var(--surface);stroke:var(--border)}
+.vt .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.vt .c1{fill:var(--c1)} .vt .c2{fill:var(--c2)} .vt .c3{fill:var(--c3)} .vt .c4{fill:var(--c4)}
+.vt .now{stroke:var(--wrong);stroke-width:2.6}
+.vt .ln{stroke:var(--text-muted);stroke-width:1.3;fill:none}
+.vt .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.vt .dash{stroke-dasharray:5 4}
+.vt .hd{fill:var(--fig)}
+.vt .hdm{fill:var(--text-muted)}
+.vt .barf{fill:var(--fig)}
+.vt .barn{fill:var(--text-muted);opacity:.35}
+.vt .okf{fill:var(--correct)}
+.vt .badf{fill:var(--wrong)}
+.vt .dim{opacity:.3}
+.vt .tok{fill:var(--wrong)}
+.vt .node{fill:var(--surface);stroke:var(--text-muted);stroke-width:1.6}
+.vt .nodecur{stroke:var(--wrong);stroke-width:3.4}
+.vt .far{fill:var(--c2)}
+.vt .ctr{fill:var(--c3)}
+.vt .ed{stroke:var(--text-muted);stroke-width:1.6}
+.vt .ed.on{stroke:var(--fig);stroke-width:2.6}
+.vt .cell{fill:var(--surface);stroke:var(--border)}
+.vt .tmb{fill:var(--text-muted);font-size:11px;font-weight:600}
+.vt g,.vt rect,.vt circle{transition:opacity var(--dur-med) var(--ease-out)}
+.vt-ex{margin-top:var(--space-4);background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:var(--text-sm)}
+.vt-ex>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.vt-ex p{margin:var(--space-1) 0 0}
+.vt-steps{margin:10px 0 0;padding-left:1.4em;display:grid;gap:var(--space-2)}
+.vt-steps li>b:first-child{color:var(--text)}
+.calc .scroll table.t{background:transparent}
+.vt-tf{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.vt-tf label.opt{padding:5px 14px}
+.vt-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin-top:10px}
+.vt-row>span{flex:1 1 20em;min-width:0}
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero" id="top">
+  <div>
+    <div class="eyebrow">VT · All chapters · Practice</div>
+    <h1>Practise every chapter</h1>
+    <p class="lead">Sort, quiz, true or false, graph questions and a few open cases covering the whole module. <span class="fr">(Veille technologique)</span></p>
+    <div class="prog" aria-live="polite"><span id="prog-txt">0 / 0 done</span><span class="track"><span class="fill" id="prog-bar"></span></span></div>
+  </div>
+  <figure class="herofig"><svg class="vt" viewBox="0 0 300 150" role="img" aria-label="Kinds of exercise: sort and quiz, graphs, write and plan"><rect x="10" y="14" width="130" height="46" rx="8" class="c1"/><text x="75" y="33.5" class="t dk mid">sort and quiz</text><text x="75" y="48.5" class="t dk mid"><tspan class="sm">A, B, C</tspan></text><rect x="160" y="14" width="130" height="46" rx="8" class="c3"/><text x="225" y="33.5" class="t dk mid">graphs</text><text x="225" y="48.5" class="t dk mid"><tspan class="sm">D</tspan></text><rect x="85" y="84" width="130" height="46" rx="8" class="c4"/><text x="150" y="103.5" class="t dk mid">write and plan</text><text x="150" y="118.5" class="t dk mid"><tspan class="sm">E</tspan></text></svg><figcaption>Mostly recognising and applying; the only calculations are small graph counts.</figcaption></figure>
+</header>
+<nav class="toc" aria-label="Contents"><div class="part"><h3>Sets</h3><ul><li><a href="#a"><span class="n">A</span><span>Sort and match</span></a></li><li><a href="#b"><span class="n">B</span><span>Quiz</span></a></li><li><a href="#c"><span class="n">C</span><span>True or false</span></a></li><li><a href="#d"><span class="n">D</span><span>Graphs</span></a></li><li><a href="#e"><span class="n">E</span><span>Open questions</span></a></li></ul></div></nav>
+
+<section class="sec" id="a">
+  <div class="sec-h"><span class="num">A</span><h2>Sort and match <span class="fr">(classer)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Four sets of dropdowns. Check gives feedback on each line.</p>
+<article class="prob" id="p-A1">
+  <div class="ph"><span class="pid">A1</span><span class="pt">Which type of veille?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A1"><span>done</span></label></div>
+  <div class="pq"><p>Which type of veille is each company doing?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A1-1">A bank checks every new data-protection law passed this year</label></td><td><select id="q-A1-1" data-ans="4"><option value="">choose…</option><option value="0">Competitive</option><option value="1">Commercial</option><option value="2">Marketing</option><option value="3">E-reputation</option><option value="4">Legal</option><option value="5">Technological</option><option value="6">Strategic</option></select></td></tr><tr><td><label for="q-A1-2">A phone maker follows its rivals’ job offers and price lists</label></td><td><select id="q-A1-2" data-ans="0"><option value="">choose…</option><option value="0">Competitive</option><option value="1">Commercial</option><option value="2">Marketing</option><option value="3">E-reputation</option><option value="4">Legal</option><option value="5">Technological</option><option value="6">Strategic</option></select></td></tr><tr><td><label for="q-A1-3">A shop notices a supplier is cutting its prices and delivery times</label></td><td><select id="q-A1-3" data-ans="1"><option value="">choose…</option><option value="0">Competitive</option><option value="1">Commercial</option><option value="2">Marketing</option><option value="3">E-reputation</option><option value="4">Legal</option><option value="5">Technological</option><option value="6">Strategic</option></select></td></tr><tr><td><label for="q-A1-4">A lab reads new patents on battery chemistry</label></td><td><select id="q-A1-4" data-ans="5"><option value="">choose…</option><option value="0">Competitive</option><option value="1">Commercial</option><option value="2">Marketing</option><option value="3">E-reputation</option><option value="4">Legal</option><option value="5">Technological</option><option value="6">Strategic</option></select></td></tr><tr><td><label for="q-A1-5">A brand tracks the one-star reviews of its new app</label></td><td><select id="q-A1-5" data-ans="3"><option value="">choose…</option><option value="0">Competitive</option><option value="1">Commercial</option><option value="2">Marketing</option><option value="3">E-reputation</option><option value="4">Legal</option><option value="5">Technological</option><option value="6">Strategic</option></select></td></tr><tr><td><label for="q-A1-6">A food firm studies buyers moving to organic and plans its range</label></td><td><select id="q-A1-6" data-ans="2"><option value="">choose…</option><option value="0">Competitive</option><option value="1">Commercial</option><option value="2">Marketing</option><option value="3">E-reputation</option><option value="4">Legal</option><option value="5">Technological</option><option value="6">Strategic</option></select></td></tr><tr><td><label for="q-A1-7">A board merges all its watches into one picture and picks a new direction</label></td><td><select id="q-A1-7" data-ans="6"><option value="">choose…</option><option value="0">Competitive</option><option value="1">Commercial</option><option value="2">Marketing</option><option value="3">E-reputation</option><option value="4">Legal</option><option value="5">Technological</option><option value="6">Strategic</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>A bank checks every new data-protection law passed this year: <b>Legal</b></li><li>A phone maker follows its rivals’ job offers and price lists: <b>Competitive</b></li><li>A shop notices a supplier is cutting its prices and delivery times: <b>Commercial</b></li><li>A lab reads new patents on battery chemistry: <b>Technological</b></li><li>A brand tracks the one-star reviews of its new app: <b>E-reputation</b></li><li>A food firm studies buyers moving to organic and plans its range: <b>Marketing</b></li><li>A board merges all its watches into one picture and picks a new direction: <b>Strategic</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-A2">
+  <div class="ph"><span class="pid">A2</span><span class="pt">SWOT sorting</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A2"><span>done</span></label></div>
+  <div class="pq"><p>The company is Condor Electronics (2023–24 exam). Place each fact in the SWOT grid. Ask: inside or outside? good or bad?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A2-1">Wide range: phones, laptops, consumer electronics</label></td><td><select id="q-A2-1" data-ans="0"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr><tr><td><label for="q-A2-2">New segments of the electronics market are emerging</label></td><td><select id="q-A2-2" data-ans="2"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr><tr><td><label for="q-A2-3">Limited budget for research and development</label></td><td><select id="q-A2-3" data-ans="1"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr><tr><td><label for="q-A2-4">New competitors enter the market</label></td><td><select id="q-A2-4" data-ans="3"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr><tr><td><label for="q-A2-5">Well-known brand with a strong reputation for quality</label></td><td><select id="q-A2-5" data-ans="0"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr><tr><td><label for="q-A2-6">Few physical shops and weak physical distribution</label></td><td><select id="q-A2-6" data-ans="1"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr><tr><td><label for="q-A2-7">Tougher regulation of electronic products</label></td><td><select id="q-A2-7" data-ans="3"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr><tr><td><label for="q-A2-8">Possible strategic partnerships with other companies</label></td><td><select id="q-A2-8" data-ans="2"><option value="">choose…</option><option value="0">Strength</option><option value="1">Weakness</option><option value="2">Opportunity</option><option value="3">Threat</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Wide range: phones, laptops, consumer electronics: <b>Strength</b></li><li>New segments of the electronics market are emerging: <b>Opportunity</b></li><li>Limited budget for research and development: <b>Weakness</b></li><li>New competitors enter the market: <b>Threat</b></li><li>Well-known brand with a strong reputation for quality: <b>Strength</b></li><li>Few physical shops and weak physical distribution: <b>Weakness</b></li><li>Tougher regulation of electronic products: <b>Threat</b></li><li>Possible strategic partnerships with other companies: <b>Opportunity</b></li></ul><p>Inside and good = Strength; inside and bad = Weakness; outside and good = Opportunity; outside and bad = Threat.</p></div></details>
+</article>
+<article class="prob" id="p-A3">
+  <div class="ph"><span class="pid">A3</span><span class="pt">Process steps</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A3"><span>done</span></label></div>
+  <div class="pq"><p>Which step of the veille process does each activity belong to?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A3-1">Comparing three radio standards and writing a conclusion</label></td><td><select id="q-A3-1" data-ans="2"><option value="">choose…</option><option value="0">1 Define the need</option><option value="1">2 Sources and collection</option><option value="2">3 Analysis and processing</option><option value="3">4 Sharing</option></select></td></tr><tr><td><label for="q-A3-2">Emailing a one-page bulletin to the manager every month</label></td><td><select id="q-A3-2" data-ans="3"><option value="">choose…</option><option value="0">1 Define the need</option><option value="1">2 Sources and collection</option><option value="2">3 Analysis and processing</option><option value="3">4 Sharing</option></select></td></tr><tr><td><label for="q-A3-3">Setting an alert on the keyword LoRaWAN</label></td><td><select id="q-A3-3" data-ans="1"><option value="">choose…</option><option value="0">1 Define the need</option><option value="1">2 Sources and collection</option><option value="2">3 Analysis and processing</option><option value="3">4 Sharing</option></select></td></tr><tr><td><label for="q-A3-4">Deciding which question the watch must answer</label></td><td><select id="q-A3-4" data-ans="0"><option value="">choose…</option><option value="0">1 Define the need</option><option value="1">2 Sources and collection</option><option value="2">3 Analysis and processing</option><option value="3">4 Sharing</option></select></td></tr><tr><td><label for="q-A3-5">Checking the author and date of a website</label></td><td><select id="q-A3-5" data-ans="1"><option value="">choose…</option><option value="0">1 Define the need</option><option value="1">2 Sources and collection</option><option value="2">3 Analysis and processing</option><option value="3">4 Sharing</option></select></td></tr><tr><td><label for="q-A3-6">Sorting findings on a mind map to see the links</label></td><td><select id="q-A3-6" data-ans="2"><option value="">choose…</option><option value="0">1 Define the need</option><option value="1">2 Sources and collection</option><option value="2">3 Analysis and processing</option><option value="3">4 Sharing</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Comparing three radio standards and writing a conclusion: <b>3 Analysis and processing</b></li><li>Emailing a one-page bulletin to the manager every month: <b>4 Sharing</b></li><li>Setting an alert on the keyword LoRaWAN: <b>2 Sources and collection</b></li><li>Deciding which question the watch must answer: <b>1 Define the need</b></li><li>Checking the author and date of a website: <b>2 Sources and collection</b></li><li>Sorting findings on a mind map to see the links: <b>3 Analysis and processing</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-A4">
+  <div class="ph"><span class="pid">A4</span><span class="pt">Identity or reputation?</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-A4"><span>done</span></label></div>
+  <div class="pq"><p>Classify each item.</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A4-1">A user types a birth date into a profile</label></td><td><select id="q-A4-1" data-ans="0"><option value="">choose…</option><option value="0">Declarative identity</option><option value="1">Acting identity</option><option value="2">Computed identity</option><option value="3">E-reputation</option></select></td></tr><tr><td><label for="q-A4-2">A customer posts a one-star review about a shop</label></td><td><select id="q-A4-2" data-ans="3"><option value="">choose…</option><option value="0">Declarative identity</option><option value="1">Acting identity</option><option value="2">Computed identity</option><option value="3">E-reputation</option></select></td></tr><tr><td><label for="q-A4-3">The 340 followers shown on a profile</label></td><td><select id="q-A4-3" data-ans="2"><option value="">choose…</option><option value="0">Declarative identity</option><option value="1">Acting identity</option><option value="2">Computed identity</option><option value="3">E-reputation</option></select></td></tr><tr><td><label for="q-A4-4">The pages a user visits and likes during the week</label></td><td><select id="q-A4-4" data-ans="1"><option value="">choose…</option><option value="0">Declarative identity</option><option value="1">Acting identity</option><option value="2">Computed identity</option><option value="3">E-reputation</option></select></td></tr><tr><td><label for="q-A4-5">A journalist writes a critical article about a brand</label></td><td><select id="q-A4-5" data-ans="3"><option value="">choose…</option><option value="0">Declarative identity</option><option value="1">Acting identity</option><option value="2">Computed identity</option><option value="3">E-reputation</option></select></td></tr><tr><td><label for="q-A4-6">The name a company enters on its own page</label></td><td><select id="q-A4-6" data-ans="0"><option value="">choose…</option><option value="0">Declarative identity</option><option value="1">Acting identity</option><option value="2">Computed identity</option><option value="3">E-reputation</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>A user types a birth date into a profile: <b>Declarative identity</b></li><li>A customer posts a one-star review about a shop: <b>E-reputation</b></li><li>The 340 followers shown on a profile: <b>Computed identity</b></li><li>The pages a user visits and likes during the week: <b>Acting identity</b></li><li>A journalist writes a critical article about a brand: <b>E-reputation</b></li><li>The name a company enters on its own page: <b>Declarative identity</b></li></ul></div></details>
+</article>
+</section>
+
+<section class="sec" id="b">
+  <div class="sec-h"><span class="num">B</span><h2>Quiz <span class="fr">(QCM)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Ten multiple-choice questions in the style of the course quizzes.</p>
+<article class="prob" id="p-B1">
+  <div class="ph"><span class="pid">B1</span><span class="pt">Veille chapter 1</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B1"><span>done</span></label></div>
+  <div class="pq"><p>According to the AFNOR definition, veille is… <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-B1" id="q-B1-1" value="0"><span>a) a one-off search that answers one precise need at a given time</span></label><label class="opt"><input type="radio" name="q-B1" id="q-B1-2" value="1"><span>b) a yearly report written by the marketing department</span></label><label class="opt"><input type="radio" name="q-B1" id="q-B1-3" value="2"><span>c) a continuous watch of the environment to anticipate changes</span></label><label class="opt"><input type="radio" name="q-B1" id="q-B1-4" value="3"><span>d) an automatic tool that works without any human help</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>A continuous watch of the environment to anticipate changes</b>. The AFNOR definition stresses a continuous activity aimed at anticipating changes. A one-off search is information retrieval.</p></div></details>
+</article>
+<article class="prob" id="p-B2">
+  <div class="ph"><span class="pid">B2</span><span class="pt">Pull and push</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B2"><span>done</span></label></div>
+  <div class="pq"><p>Which statement about pull and push is correct? <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-B2" id="q-B2-1" value="0"><span>a) Push delivers news to you; pull means you go and get it</span></label><label class="opt"><input type="radio" name="q-B2" id="q-B2-2" value="1"><span>b) Pull sends news to you; push means you search by hand</span></label><label class="opt"><input type="radio" name="q-B2" id="q-B2-3" value="2"><span>c) Both need you to visit every site each day yourself</span></label><label class="opt"><input type="radio" name="q-B2" id="q-B2-4" value="3"><span>d) Push needs no set-up and never produces irrelevant items</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Push delivers news to you; pull means you go and get it</b>. Push (alerts, RSS) comes to you, with a risk of overload if badly set; pull is manual and precise.</p></div></details>
+</article>
+<article class="prob" id="p-B3">
+  <div class="ph"><span class="pid">B3</span><span class="pt">Process</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B3"><span>done</span></label></div>
+  <div class="pq"><p>Which step is the heart of the veille process? <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-B3" id="q-B3-1" value="0"><span>a) writing the first list of keywords for the alert system</span></label><label class="opt"><input type="radio" name="q-B3" id="q-B3-2" value="1"><span>b) choosing the colours and layout of the final bulletin</span></label><label class="opt"><input type="radio" name="q-B3" id="q-B3-3" value="2"><span>c) sending every collected item at once to all the managers</span></label><label class="opt"><input type="radio" name="q-B3" id="q-B3-4" value="3"><span>d) analysis and processing of the collected information</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Analysis and processing of the collected information</b>. Analysis is where raw data gains value (links, hypotheses, scenarios, proposals).</p></div></details>
+</article>
+<article class="prob" id="p-B4">
+  <div class="ph"><span class="pid">B4</span><span class="pt">Sources</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B4"><span>done</span></label></div>
+  <div class="pq"><p>Which of these is NOT a criterion for judging a source? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-B4" id="q-B4-1" value="0"><span>a) the authority and qualifications of its author</span></label><label class="opt"><input type="radio" name="q-B4" id="q-B4-2" value="1"><span>b) how attractive and modern the design looks</span></label><label class="opt"><input type="radio" name="q-B4" id="q-B4-3" value="2"><span>c) the date of its latest update on inner pages</span></label><label class="opt"><input type="radio" name="q-B4" id="q-B4-4" value="3"><span>d) how objective and balanced the content is</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>How attractive and modern the design looks</b>. The course lists authority, date of last update, objectivity and how the site organises information. Looks are not a criterion.</p></div></details>
+</article>
+<article class="prob" id="p-B5">
+  <div class="ph"><span class="pid">B5</span><span class="pt">SWOT</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B5"><span>done</span></label></div>
+  <div class="pq"><p>A competitor launches a cheaper product. In your SWOT this is… <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-B5" id="q-B5-1" value="0"><span>a) a threat, because it comes from outside and hurts</span></label><label class="opt"><input type="radio" name="q-B5" id="q-B5-2" value="1"><span>b) a weakness, because it lowers the company’s profit</span></label><label class="opt"><input type="radio" name="q-B5" id="q-B5-3" value="2"><span>c) a strength, because it proves the market is active</span></label><label class="opt"><input type="radio" name="q-B5" id="q-B5-4" value="3"><span>d) an opportunity, because the market is getting bigger</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>A threat, because it comes from outside and hurts</b>. It comes from outside (O or T) and is bad (T). Weaknesses are inside the company.</p></div></details>
+</article>
+<article class="prob" id="p-B6">
+  <div class="ph"><span class="pid">B6</span><span class="pt">E-reputation</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B6"><span>done</span></label></div>
+  <div class="pq"><p>How does flooding clean an e-reputation? <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-B6" id="q-B6-1" value="0"><span>a) it asks the platform to delete content that breaks its rules</span></label><label class="opt"><input type="radio" name="q-B6" id="q-B6-2" value="1"><span>b) it blocks search engines from indexing the company’s website</span></label><label class="opt"><input type="radio" name="q-B6" id="q-B6-3" value="2"><span>c) it publishes lots of good content, burying the bad item</span></label><label class="opt"><input type="radio" name="q-B6" id="q-B6-4" value="3"><span>d) it hides the company’s name from every customer online</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>It publishes lots of good content, burying the bad item</b>. Flooding buries the negative result deep in the search pages. Asking for removal is curing.</p></div></details>
+</article>
+<article class="prob" id="p-B7">
+  <div class="ph"><span class="pid">B7</span><span class="pt">Share of voice</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B7"><span>done</span></label></div>
+  <div class="pq"><p>Brand X has 50 mentions; its two direct rivals have 150 and 100. What is its share of voice against them? <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-B7" id="q-B7-1" value="0"><span>a) about 33%</span></label><label class="opt"><input type="radio" name="q-B7" id="q-B7-2" value="1"><span>b) about 25%</span></label><label class="opt"><input type="radio" name="q-B7" id="q-B7-3" value="2"><span>c) about 50%</span></label><label class="opt"><input type="radio" name="q-B7" id="q-B7-4" value="3"><span>d) about 17%</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>About 17%</b>. 50 / (50 + 150 + 100) = 50 / 300 = 16.7%, about 17%.</p></div></details>
+</article>
+<article class="prob" id="p-B8">
+  <div class="ph"><span class="pid">B8</span><span class="pt">Tools</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B8"><span>done</span></label></div>
+  <div class="pq"><p>Which of these is a push tool? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-B8" id="q-B8-1" value="0"><span>a) an advanced search with site: and filetype: commands</span></label><label class="opt"><input type="radio" name="q-B8" id="q-B8-2" value="1"><span>b) an RSS feed read in an aggregator such as Feedly</span></label><label class="opt"><input type="radio" name="q-B8" id="q-B8-3" value="2"><span>c) a lookup in a specialised patent database like Espacenet</span></label><label class="opt"><input type="radio" name="q-B8" id="q-B8-4" value="3"><span>d) a manual query typed into a meta-search engine</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>An RSS feed read in an aggregator such as Feedly</b>. A feed delivers new items to the reader; the other three are searches you run yourself (pull).</p></div></details>
+</article>
+<article class="prob" id="p-B9">
+  <div class="ph"><span class="pid">B9</span><span class="pt">Graphs</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B9"><span>done</span></label></div>
+  <div class="pq"><p>In a graph, the eccentricity of a vertex is… <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-B9" id="q-B9-1" value="0"><span>a) the total number of edges in the whole graph</span></label><label class="opt"><input type="radio" name="q-B9" id="q-B9-2" value="1"><span>b) the smallest distance found anywhere in the graph</span></label><label class="opt"><input type="radio" name="q-B9" id="q-B9-3" value="2"><span>c) its distance to the farthest other vertex</span></label><label class="opt"><input type="radio" name="q-B9" id="q-B9-4" value="3"><span>d) its distance to its nearest neighbour only</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Its distance to the farthest other vertex</b>. The diameter is the largest eccentricity and the radius the smallest.</p></div></details>
+</article>
+<article class="prob" id="p-B10">
+  <div class="ph"><span class="pid">B10</span><span class="pt">Ethics</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B10"><span>done</span></label></div>
+  <div class="pq"><p>In a social media watch under GDPR, which practice is fine? <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-B10" id="q-B10-1" value="0"><span>a) use public posts and follow the platform’s terms</span></label><label class="opt"><input type="radio" name="q-B10" id="q-B10-2" value="1"><span>b) obtain private emails without asking the user’s consent</span></label><label class="opt"><input type="radio" name="q-B10" id="q-B10-3" value="2"><span>c) keep every collected data point forever, just in case</span></label><label class="opt"><input type="radio" name="q-B10" id="q-B10-4" value="3"><span>d) log in to private profiles using a fake account</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Use public posts and follow the platform’s terms</b>. Collect only public information, respect the terms, anonymise, set a retention period.</p></div></details>
+</article>
+</section>
+
+<section class="sec" id="c">
+  <div class="sec-h"><span class="num">C</span><h2>True or false <span class="fr">(vrai ou faux)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Each statement is checked on its own.</p>
+<article class="prob" id="p-C1">
+  <div class="ph"><span class="pid">C1</span><span class="pt">True or false: concepts</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-C1"><span>done</span></label></div>
+  <div class="pq"><p>Say whether each statement is true or false.</p><div class="vt-row"><span>Veille and a one-off search are the same thing.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-C1-1" id="q-C1-1a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C1-1" id="q-C1-1b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>Strategic veille brings the other types together and points to action.</span><div class="mc vt-tf" data-ans="0"><label class="opt"><input type="radio" name="q-C1-2" id="q-C1-2a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C1-2" id="q-C1-2b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>Opportunities and threats come from outside and the company does not control them.</span><div class="mc vt-tf" data-ans="0"><label class="opt"><input type="radio" name="q-C1-3" id="q-C1-3a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C1-3" id="q-C1-3b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>Push mode needs no set-up, so it never overloads you.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-C1-4" id="q-C1-4a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C1-4" id="q-C1-4b" value="1"><span>False</span></label></div></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>False.</b> A search answers one question once; veille is continuous and aims to anticipate.</li><li><b>True.</b> It is the umbrella over competitive, commercial, legal and the others.</li><li><b>True.</b> Inside facts are strengths and weaknesses; outside ones are O and T.</li><li><b>False.</b> Push needs keywords and filters; if set badly it floods you.</li></ul></div></details>
+</article>
+<article class="prob" id="p-C2">
+  <div class="ph"><span class="pid">C2</span><span class="pt">True or false: tools and graphs</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-C2"><span>done</span></label></div>
+  <div class="pq"><p>Say whether each statement is true or false.</p><div class="vt-row"><span>Flooding means asking a platform to delete a harmful review.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-C2-1" id="q-C2-1a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C2-1" id="q-C2-1b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>In a graph, the centre is the vertex with the smallest eccentricity.</span><div class="mc vt-tf" data-ans="0"><label class="opt"><input type="radio" name="q-C2-2" id="q-C2-2a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C2-2" id="q-C2-2b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>Wikipedia counts as a social network under the course’s definition.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-C2-3" id="q-C2-3a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C2-3" id="q-C2-3b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>A mind map uses one keyword for each main branch.</span><div class="mc vt-tf" data-ans="0"><label class="opt"><input type="radio" name="q-C2-4" id="q-C2-4a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-C2-4" id="q-C2-4b" value="1"><span>False</span></label></div></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>False.</b> That is curing. Flooding buries it under good content.</li><li><b>True.</b> There can be several centres, as in the course’s A to E example.</li><li><b>False.</b> Users may only discuss improvements, so contribution is too restricted.</li><li><b>True.</b> Keywords, not sentences, with 4 to 7 main branches.</li></ul></div></details>
+</article>
+</section>
+
+<section class="sec" id="d">
+  <div class="sec-h"><span class="num">D</span><h2>Graphs <span class="fr">(graphes)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Type a number or a letter, then Check.</p>
+<article class="prob" id="p-D1">
+  <div class="ph"><span class="pid">D1</span><span class="pt">The airline graph</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D1"><span>done</span></label></div>
+  <div class="pq"><p>A small airline flies between Alger (A), Oran (O), Constantine (C) and Tlemcen (T). From Alger you can reach every other city, and back. One more flight links Oran and Constantine (both ways). Draw the graph with cities as vertices and flights as edges, then answer.</p><div class="scalars"><label class="sc"><span>Eccentricity of T</span><input type="text" id="q-D1-1" data-ans="2" autocomplete="off"></label><label class="sc"><span>Diameter</span><input type="text" id="q-D1-2" data-ans="2" autocomplete="off"></label><label class="sc"><span>Radius</span><input type="text" id="q-D1-3" data-ans="1" autocomplete="off"></label><label class="sc"><span>Centre (letter)</span><input type="text" id="q-D1-4" data-ans="A" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Eccentricity of T = <b>2</b></li><li>Diameter = <b>2</b></li><li>Radius = <b>1</b></li><li>Centre (letter) = <b>A</b></li></ul><p>Edges: A–O, A–C, A–T, O–C. From A everything is 1 step away (eccentricity 1). T reaches O and C only through A, so T has eccentricity 2.</p></div></details>
+</article>
+<article class="prob" id="p-D2">
+  <div class="ph"><span class="pid">D2</span><span class="pt">The five-person company</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D2"><span>done</span></label></div>
+  <div class="pq"><p>A company of five people P, S, I, O, C. P talks with everyone. S also talks with I and O. I and O talk to each other. C talks to nobody else.</p><div class="scalars"><label class="sc"><span>Number of 1s in the adjacency matrix</span><input type="text" id="q-D2-1" data-ans="14" autocomplete="off"></label><label class="sc"><span>Eccentricity of C</span><input type="text" id="q-D2-2" data-ans="2" autocomplete="off"></label><label class="sc"><span>Diameter</span><input type="text" id="q-D2-3" data-ans="2" autocomplete="off"></label><label class="sc"><span>Centre (letter)</span><input type="text" id="q-D2-4" data-ans="P" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Number of 1s in the adjacency matrix = <b>14</b></li><li>Eccentricity of C = <b>2</b></li><li>Diameter = <b>2</b></li><li>Centre (letter) = <b>P</b></li></ul><p>7 edges, each marked twice in the matrix (row i column j and row j column i), so 14 ones. C reaches S, I, O only through P: eccentricity 2.</p></div></details>
+</article>
+<article class="prob" id="p-D3">
+  <div class="ph"><span class="pid">D3</span><span class="pt">Nine guests</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-D3"><span>done</span></label></div>
+  <div class="pq"><p>Nine guests at a party (2023–24 exam): an edge means the two already knew each other. Use the edge list to count steps.</p><div class="aid"><div style="max-width:380px"><svg class="vt" viewBox="0 0 340 115" role="img" aria-label="Graph of nine party guests"><line x1="220" y1="35" x2="220" y2="90" class="ed"/><line x1="220" y1="90" x2="170" y2="90" class="ed"/><line x1="220" y1="90" x2="270" y2="90" class="ed"/><line x1="170" y1="90" x2="120" y2="90" class="ed"/><line x1="320" y1="90" x2="270" y2="90" class="ed"/><line x1="270" y1="90" x2="270" y2="35" class="ed"/><line x1="120" y1="90" x2="70" y2="90" class="ed"/><line x1="20" y1="90" x2="70" y2="90" class="ed"/><circle cx="20" cy="90" r="13" class="node"/><text x="20" y="95" class="tb mid">H</text><circle cx="70" cy="90" r="13" class="node"/><text x="70" y="95" class="tb mid">I</text><circle cx="120" cy="90" r="13" class="node"/><text x="120" y="95" class="tb mid">F</text><circle cx="170" cy="90" r="13" class="node"/><text x="170" y="95" class="tb mid">C</text><circle cx="220" cy="90" r="13" class="node"/><text x="220" y="95" class="tb mid">B</text><circle cx="270" cy="90" r="13" class="node"/><text x="270" y="95" class="tb mid">E</text><circle cx="320" cy="90" r="13" class="node"/><text x="320" y="95" class="tb mid">D</text><circle cx="220" cy="35" r="13" class="node"/><text x="220" y="40" class="tb mid">A</text><circle cx="270" cy="35" r="13" class="node"/><text x="270" y="40" class="tb mid">G</text></svg></div>Edges: A–B, B–C, B–E, C–F, D–E, E–G, F–I, H–I</div><div class="scalars"><label class="sc"><span>Eccentricity of B</span><input type="text" id="q-D3-1" data-ans="4" autocomplete="off"></label><label class="sc"><span>Diameter</span><input type="text" id="q-D3-2" data-ans="6" autocomplete="off"></label><label class="sc"><span>Radius</span><input type="text" id="q-D3-3" data-ans="3" autocomplete="off"></label><label class="sc"><span>Centre (letter)</span><input type="text" id="q-D3-4" data-ans="C" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Eccentricity of B = <b>4</b></li><li>Diameter = <b>6</b></li><li>Radius = <b>3</b></li><li>Centre (letter) = <b>C</b></li></ul><p>B reaches H by B–C–F–I–H (4 steps). D and H are the farthest pair: D–E–B–C–F–I–H = 6. C is 3 steps from D, G and H, and no vertex does better.</p></div></details>
+</article>
+</section>
+
+<section class="sec" id="e">
+  <div class="sec-h"><span class="num">E</span><h2>Open questions <span class="fr">(questions ouvertes)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Write your own answer, then compare with the solution. Not auto-checked.</p>
+<article class="prob" id="p-E1">
+  <div class="ph"><span class="pid">E1</span><span class="pt">SWOT and one action</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-E1"><span>done</span></label></div>
+  <div class="pq"><p><b>LearnDZ</b> is an Algerian start-up that sells online courses to students. Facts: its teachers are well rated; it has little money for advertising; the number of students learning online is growing; a big foreign platform has just opened in Algeria. Classify the four facts, then write one SO action (strength × opportunity).</p><textarea id="q-E1-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>Well-rated teachers = <b>strength</b>. Little advertising money = <b>weakness</b>. Growing online learning = <b>opportunity</b>. Foreign platform = <b>threat</b>.</p><p>SO action example: use the good teacher ratings (strength) to attract the growing number of online students (opportunity), e.g. free sample lessons shared by the teachers.</p></div></details>
+</article>
+<article class="prob" id="p-E2">
+  <div class="ph"><span class="pid">E2</span><span class="pt">Plan a watch in four steps</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-E2"><span>done</span></label></div>
+  <div class="pq"><p>A chain of pharmacies wants to follow new health regulations and its competitors’ prices. Write the four steps of the process for this case, with one tool or source for each step.</p><textarea id="q-E2-1" rows="6" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>1 Define the need:</b> questions such as “which new rules apply to drug sales?” and “what do three rivals charge for the 20 most-sold products?”</li><li><b>2 Sources and collection:</b> the ministry’s official site and rivals’ websites, checked for date and author; a Google alert and an RSS feed on the ministry’s news page (push).</li><li><b>3 Analysis:</b> compare prices in a table and summarise the rules that change what the pharmacies must do.</li><li><b>4 Share:</b> a short monthly bulletin by email to the owner and the pharmacists, one page per topic.</li></ul></div></details>
+</article>
+<article class="prob" id="p-E3">
+  <div class="ph"><span class="pid">E3</span><span class="pt">A bad buzz starts</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-E3"><span>done</span></label></div>
+  <div class="pq"><p>A car brand’s new SUV is mocked online: negative comments rise suddenly, a hashtag like #SUVProblems spreads, and influencers share complaints. Which signals show a crisis is starting, and what should the brand do?</p><textarea id="q-E3-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p><b>Signals:</b> abnormal rise of negative mentions, angry comments on official posts, influencers relaying complaints, a negative hashtag going viral.</p><p><b>Actions:</b> act early; tell people what is being done (a proactive reply), answer individual complaints politely, track sentiment and share of voice, and ask for removal (curing) of rule-breaking posts or publish good content (flooding). Respect GDPR when contacting people.</p></div></details>
+</article>
+<article class="prob" id="p-E4">
+  <div class="ph"><span class="pid">E4</span><span class="pt">Make a mind map</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-E4"><span>done</span></label></div>
+  <div class="pq"><p>Summarise as a mind map. Write the centre and the main branches with one keyword each, and two sub-keywords per branch. Text: <i>Digital identity is the link between a real entity and its virtual traces. It has three kinds: declarative (typed by the user), acting (left by activity) and computed (numbers made by the system). E-reputation is what the web says about the entity, built by others.</i></p><textarea id="q-E4-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>Centre: <b>Digital identity</b>. Branches: <b>DECLARATIVE</b> (typed, name), <b>ACTING</b> (activity, traces), <b>COMPUTED</b> (system, likes), <b>E-REPUTATION</b> (others, opinion). Four branches, one keyword each, as the rules ask.</p></div></details>
+</article>
+</section>
+<section class="sec" id="notes">
+  <div class="note errata"><span class="tag">Notes on the original course</span>
+    <ul><li>A2, B-style questions and D1, D3 come from the 2023–24 exam (Condor Electronics, the airline, the nine guests); the other cases are written for practice.</li><li>The nine-guest graph is rebuilt from the exam’s printed distance matrix and every distance re-checked by program.</li></ul>
+  </div>
+</section>
+
+<footer class="foot">Based on Mme AZZOUZ Mahdia, <i>Module Veille Technologique</i>, USTHB, and past exams. Answer keys checked automatically by <code>verify.py</code>.</footer>
+</div>
+<script>
+/* auto-check for selects, text fields and multiple choice; Reset fires input/change so the site forgets the answers */
+(function(){
+  function fields(p){return p.querySelectorAll('select[data-ans], input[type=text][data-ans], .mc[data-ans] input');}
+  function norm(v){return String(v).trim().toLowerCase();}
+  function check(p,quiet){
+    var tot=0,ok=0;
+    p.querySelectorAll('select[data-ans]').forEach(function(s){
+      tot++;s.classList.remove('ok','bad');
+      if(s.value===s.dataset.ans){ok++;s.classList.add('ok');}else if(s.value||!quiet)s.classList.add('bad');
+    });
+    p.querySelectorAll('input[type=text][data-ans]').forEach(function(s){
+      tot++;s.classList.remove('ok','bad');
+      if(norm(s.value)===norm(s.dataset.ans)){ok++;s.classList.add('ok');}else if(s.value||!quiet)s.classList.add('bad');
+    });
+    p.querySelectorAll('.mc[data-ans]').forEach(function(g){
+      tot++;var ans=g.dataset.ans.split(','),good=true;
+      g.querySelectorAll('input').forEach(function(i){
+        var l=i.closest('label');l.classList.remove('ok','bad');
+        var want=ans.indexOf(i.value)>=0;
+        if(i.checked){l.classList.add(want?'ok':'bad');if(!want)good=false;}else if(want)good=false;
+      });
+      if(good)ok++;
+    });
+    var fb=p.querySelector('.fb');
+    p.classList.remove('ok','bad');
+    if(ok===tot){fb.textContent='All correct';fb.className='fb ok';p.classList.add('ok');
+      var d=p.querySelector('.done input');if(d&&!d.checked&&!quiet){d.checked=true;d.dispatchEvent(new Event('change',{bubbles:true}));}}
+    else{fb.textContent=ok+' / '+tot+' correct';fb.className='fb bad';p.classList.add('bad');}
+  }
+  function reset(p){
+    p.querySelectorAll('select[data-ans]').forEach(function(s){s.value='';s.classList.remove('ok','bad');s.dispatchEvent(new Event('change',{bubbles:true}));});
+    p.querySelectorAll('input[type=text][data-ans]').forEach(function(s){s.value='';s.classList.remove('ok','bad');s.dispatchEvent(new Event('input',{bubbles:true}));});
+    p.querySelectorAll('.mc[data-ans] input').forEach(function(i){i.closest('label').classList.remove('ok','bad');if(i.checked){i.checked=false;i.dispatchEvent(new Event('change',{bubbles:true}));}});
+    var fb=p.querySelector('.fb');fb.textContent='';fb.className='fb';p.classList.remove('ok','bad');
+  }
+  document.querySelectorAll('.prob').forEach(function(p){
+    p.querySelectorAll('[data-act]').forEach(function(b){
+      b.addEventListener('click',function(){if(b.dataset.act==='check')check(p,false);else reset(p);});
+    });
+  });
+  document.addEventListener('studyhub:restored',function(){
+    document.querySelectorAll('.prob').forEach(function(p){
+      if(!p.querySelector('[data-act]'))return;
+      var any=false;fields(p).forEach(function(f){if(f.tagName==='SELECT'||f.type==='text'?f.value:f.checked)any=true;});
+      if(any)check(p,true);
+    });
+    var boxes=document.querySelectorAll('.done input'),n=0;boxes.forEach(function(b){if(b.checked)n++;});
+    var txt=document.getElementById('prog-txt'),bar=document.getElementById('prog-bar');
+    if(txt){txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  });
+})();
+</script>
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>
