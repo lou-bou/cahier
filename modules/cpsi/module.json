@@ -5,6 +5,7 @@
   "order": 9,
   "chapters": {
     "ch0": "Chapter 0",
-    "ch1": "Chapter 1"
+    "ch1": "Chapter 1",
+    "general": "General"
   }
 }
