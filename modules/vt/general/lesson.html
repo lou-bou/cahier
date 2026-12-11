@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VT · All chapters · Lesson</title>
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (VT all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. */
+.vt text{font-family:var(--font-body)}
+.vt .t{fill:var(--text);font-size:12px;font-weight:500}
+.vt .tb{fill:var(--text);font-size:13px;font-weight:700}
+.vt .tm{fill:var(--text-muted);font-size:11px}
+.vt .sm{font-size:10px}
+.vt .mid{text-anchor:middle}
+.vt .end{text-anchor:end}
+.vt .dk{fill:var(--brand-ink)}
+.vt .figt{fill:var(--fig)}
+.vt .okt{fill:var(--correct)}
+.vt .badt{fill:var(--wrong)}
+.vt .box{fill:var(--surface-2);stroke:var(--border)}
+.vt .pane{fill:var(--surface);stroke:var(--border)}
+.vt .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.vt .c1{fill:var(--c1)} .vt .c2{fill:var(--c2)} .vt .c3{fill:var(--c3)} .vt .c4{fill:var(--c4)}
+.vt .now{stroke:var(--wrong);stroke-width:2.6}
+.vt .ln{stroke:var(--text-muted);stroke-width:1.3;fill:none}
+.vt .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.vt .dash{stroke-dasharray:5 4}
+.vt .hd{fill:var(--fig)}
+.vt .hdm{fill:var(--text-muted)}
+.vt .barf{fill:var(--fig)}
+.vt .barn{fill:var(--text-muted);opacity:.35}
+.vt .okf{fill:var(--correct)}
+.vt .badf{fill:var(--wrong)}
+.vt .dim{opacity:.3}
+.vt .tok{fill:var(--wrong)}
+.vt .node{fill:var(--surface);stroke:var(--text-muted);stroke-width:1.6}
+.vt .nodecur{stroke:var(--wrong);stroke-width:3.4}
+.vt .far{fill:var(--c2)}
+.vt .ctr{fill:var(--c3)}
+.vt .ed{stroke:var(--text-muted);stroke-width:1.6}
+.vt .ed.on{stroke:var(--fig);stroke-width:2.6}
+.vt .cell{fill:var(--surface);stroke:var(--border)}
+.vt .tmb{fill:var(--text-muted);font-size:11px;font-weight:600}
+.vt g,.vt rect,.vt circle{transition:opacity var(--dur-med) var(--ease-out)}
+.vt-ex{margin-top:var(--space-4);background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:var(--text-sm)}
+.vt-ex>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.vt-ex p{margin:var(--space-1) 0 0}
+.vt-steps{margin:10px 0 0;padding-left:1.4em;display:grid;gap:var(--space-2)}
+.vt-steps li>b:first-child{color:var(--text)}
+.calc .scroll table.t{background:transparent}
+.vt-tf{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.vt-tf label.opt{padding:5px 14px}
+.vt-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin-top:10px}
+.vt-row>span{flex:1 1 20em;min-width:0}
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero" id="top">
+  <div>
+    <div class="eyebrow">VT · All chapters · Lesson</div>
+    <h1>Technology watch, every chapter in one lesson</h1>
+    <p class="lead">Veille means keeping an organised, continuous watch on your surroundings so you can react early. This short lesson covers all six chapters, from zero. <span class="fr">(Veille technologique)</span></p>
+    <ul class="how">
+      <li><span class="tag">In plain words</span><span>Each idea first in everyday words.</span></li>
+      <li><span class="tag">Keywords</span><span><b class="en">term</b> <span class="fr">(terme)</span>: English first, French after.</span></li>
+      <li><span class="tag">Worked example</span><span>Each chapter’s case redone in full; the figures checked by program.</span></li>
+    </ul>
+  </div>
+  <figure class="herofig"><svg class="vt" viewBox="0 0 300 178" role="img" aria-label="Four groups of chapters around the word veille: basics, doing the watch, reputation, social media"><rect x="8" y="10" width="138" height="70" rx="8" class="c1"/><text x="77" y="41.5" class="t dk mid"><tspan class='tb'>Basics</tspan></text><text x="77" y="56.5" class="t dk mid"><tspan class='sm'>what veille is, types, SWOT</tspan></text><rect x="154" y="10" width="138" height="70" rx="8" class="c3"/><text x="223" y="41.5" class="t dk mid"><tspan class='tb'>Doing the watch</tspan></text><text x="223" y="56.5" class="t dk mid"><tspan class='sm'>process, pull / push, maps</tspan></text><rect x="8" y="98" width="138" height="70" rx="8" class="c2"/><text x="77" y="129.5" class="t dk mid"><tspan class='tb'>Reputation</tspan></text><text x="77" y="144.5" class="t dk mid"><tspan class='sm'>identity, e-reputation, KPIs</tspan></text><rect x="154" y="98" width="138" height="70" rx="8" class="c4"/><text x="223" y="129.5" class="t dk mid"><tspan class='tb'>Social media</tspan></text><text x="223" y="144.5" class="t dk mid"><tspan class='sm'>monitoring, marketing, graphs</tspan></text><circle cx="150" cy="89" r="17" class="pane"/><text x="150" y="93" class="tb mid">veille</text></svg><figcaption>Ten sections, grouped as the module itself is.</figcaption></figure>
+</header>
+<nav class="toc" aria-label="Contents">
+  <div class="part"><h3>A · The basics</h3><ul>
+    <li><a href="#s1"><span class="n">1</span><span>What veille is<small>ch. 0 – 1</small></span></a></li>
+    <li><a href="#s2"><span class="n">2</span><span>Types and uses<small>ch. 1</small></span></a></li>
+    <li><a href="#s3"><span class="n">3</span><span>SWOT analysis<small>ch. 1</small></span></a></li>
+  </ul></div>
+  <div class="part"><h3>B · Doing the watch</h3><ul>
+    <li><a href="#s4"><span class="n">4</span><span>The veille process<small>ch. 2</small></span></a></li>
+    <li><a href="#s5"><span class="n">5</span><span>Pull, push and RSS<small>ch. 3</small></span></a></li>
+    <li><a href="#s6"><span class="n">6</span><span>Mind maps<small>ch. 3</small></span></a></li>
+  </ul></div>
+  <div class="part"><h3>C · Reputation and social media</h3><ul>
+    <li><a href="#s7"><span class="n">7</span><span>Identity and e-reputation<small>ch. 4</small></span></a></li>
+    <li><a href="#s8"><span class="n">8</span><span>Watching and protecting it<small>ch. 4</small></span></a></li>
+    <li><a href="#s9"><span class="n">9</span><span>Social media veille<small>ch. 5</small></span></a></li>
+    <li><a href="#s10"><span class="n">10</span><span>Social networks as graphs<small>ch. 6</small></span></a></li>
+  </ul></div>
+</nav>
+
+<section class="sec" id="s1">
+  <div class="sec-h"><span class="num">1</span><h2>What veille is <span class="fr">(la veille)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 0 (Introduction) and 1 (first part)</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p>New technology appears all the time. The useful news is buried under a mountain of useless or repeated news, and nobody has unlimited time to search. <b>Veille</b> (French for “keeping watch”) is the answer: a <b>continuous, organised</b> watch of what is happening around you, so that you can see changes coming and react in time.</p><p>The key word is <i>continuous</i>. A search answers one question once. A watch keeps going and is aimed at <b>anticipating</b>. Three official definitions say the same thing with different emphasis.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Veille</b> <span class="fr">(veille)</span></span><span class="mean">keeping a continuous, organised watch on your environment to anticipate changes.</span></li><li><span class="term"><b class="en">Environment</b> <span class="fr">(environnement)</span></span><span class="mean">everything outside your organisation that can change: technology, market, competitors, laws, society.</span></li><li><span class="term"><b class="en">AFNOR definition</b> <span class="fr">(définition AFNOR)</span></span><span class="mean">a continuous, largely repeating activity of actively watching the environment to anticipate its changes. Stresses the goal. (AFNOR is the French standards body.)</span></li><li><span class="term"><b class="en">ADBS definition</b> <span class="fr">(définition ADBS)</span></span><span class="mean">an organised, integrated system for collecting, processing, spreading and using information so the organisation can react to threats and changes. Stresses the organisation. (ADBS is the French association of information professionals.)</span></li><li><span class="term"><b class="en">Professional definition</b> <span class="fr">(prestation de veille)</span></span><span class="mean">a continuous service that delivers personalised information to a given person at regular times, with expert help. Stresses regular delivery to a precise reader.</span></li><li><span class="term"><b class="en">Information retrieval</b> <span class="fr">(recherche d’information)</span></span><span class="mean">a one-off search that answers a precise need at one moment.</span></li><li><span class="term"><b class="en">Technology veille</b> <span class="fr">(veille technologique)</span></span><span class="mean">veille that uses technological tools (databases, feed readers, alert services) to collect, process and spread information.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 560 135" role="img" aria-label="A search is one dot in time; veille is a continuous line of checks that spots a change early" style="--minw:500px"><text x="10" y="28" class="tb">Search (recherche d’information)</text><circle cx="210" cy="24" r="7" class="figt"/><text x="228" y="28" class="tm">one question, one answer, done</text><text x="10" y="92" class="tb">Veille</text><line x1="110" y1="88" x2="440" y2="88" class="ln"/><circle cx="130" cy="88" r="6" class="figt"/><circle cx="190" cy="88" r="6" class="figt"/><circle cx="250" cy="88" r="6" class="figt"/><circle cx="310" cy="88" r="6" class="figt"/><circle cx="370" cy="88" r="6" class="figt"/><circle cx="430" cy="88" r="9" class="tok"/><text x="120" y="118" class="tm">keep watching, week after week</text><text x="372" y="66" class="tm">change spotted early</text><line x1="430" y1="74" x2="430" y2="40" class="ar" marker-end="url(#m1)"/><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker></defs><text x="330" y="34" class="tb">react before others</text></svg><figcaption>A search is one dot in time. Veille is a line of regular checks, so a change is spotted early and you can react before others.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full</b><p>Three situations: (a) you search the web once for “how to install Python”; (b) a company gets a weekly report on its rivals’ prices; (c) you read a random article today.</p></div><ul class="ln"><li><b>(a)</b> one question, answered once: that is <b>information retrieval</b>, not veille.</li><li><b>(b)</b> continuous, organised, delivered to a precise reader: that is <b>veille</b>.</li><li><b>(c)</b> no need, no organisation: neither. Reading randomly is not a watch.</li><li><b>Kodak (the course’s case):</b> Kodak ruled the photographic film market but did not anticipate the digital revolution, because it saw itself as a maker of film, not of images. Watching how the market was changing, and seeing itself as an <i>imaging</i> company, could have let it lead digital photography.</li></ul><div class="vt-ex"><b>How the module is built and graded</b><p>Four blocks: concepts and types of veille; the veille process and tools; automatic search (RSS monitoring); veille and social networks. Grading: quizzes out of 10, attendance and homework out of 3, a group veille project out of 7 (a delivered product, a report, a presentation), and a written exam on lectures and TDs.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <div class="sec-h"><span class="num">2</span><h2>Types and uses of veille <span class="fr">(types de veille)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 1</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p>“Veille” is not one thing: you watch different parts of the environment, so there are different <b>types</b>. They all work the same way. Only the subject changes. <b>Strategic veille</b> is the umbrella: it puts the other types together and aims at action.</p><p>What is veille <i>for</i>? Four jobs: watch competitors (their research, production, marketing, staff, finances, management); foresee how the market will change; keep up with technology (through scientific publications and patents); and spot <b>threats</b> (bad changes that could hurt profit) and <b>opportunities</b> (a new process, an idea, a firm to buy, a market to take). An opportunity also carries risk, and veille gives the facts to judge it. Not taking opportunities leaves them to others.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Competitive veille</b> <span class="fr">(veille concurrentielle)</span></span><span class="mean">watches rivals, direct and indirect, today and potential: their prices, suppliers, strategy, hiring, communication.</span></li><li><span class="term"><b class="en">Commercial veille</b> <span class="fr">(veille commerciale)</span></span><span class="mean">watches customers and prospects, suppliers and distributors: contracts signed, new products. Day-to-day, close to buying and selling.</span></li><li><span class="term"><b class="en">Marketing veille</b> <span class="fr">(veille marketing)</span></span><span class="mean">watches the market, buyers’ behaviour, rivals’ advertising and the results of your own campaigns. More about long-term direction.</span></li><li><span class="term"><b class="en">E-reputation veille</b> <span class="fr">(veille d’e-réputation)</span></span><span class="mean">watches the image (good or bad) that a brand has online; turns a “bad buzz” into a “good buzz”.</span></li><li><span class="term"><b class="en">Legal veille</b> <span class="fr">(veille juridique)</span></span><span class="mean">watches laws, court decisions (jurisprudence) and counterfeits (fake copies), to stay compliant.</span></li><li><span class="term"><b class="en">Technological veille</b> <span class="fr">(veille technologique)</span></span><span class="mean">watches standards and technologies: patents (legal protection of an invention), new processes.</span></li><li><span class="term"><b class="en">Strategic veille</b> <span class="fr">(veille stratégique)</span></span><span class="mean">global view that brings all types together and leads to action.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 560 290" role="img" aria-label="Six types of veille around strategic veille, which gathers them" style="--minw:500px"><rect x="15" y="12" width="170" height="46" rx="8" class="c1"/><text x="100" y="31.5" class="t dk mid"><tspan class='tb'>Competitive</tspan></text><text x="100" y="46.5" class="t dk mid"><tspan class='sm'>rivals: prices, hiring</tspan></text><line x1="100" y1="58" x2="280" y2="112" class="ln"/><rect x="200" y="12" width="170" height="46" rx="8" class="c3"/><text x="285" y="31.5" class="t dk mid"><tspan class='tb'>Commercial</tspan></text><text x="285" y="46.5" class="t dk mid"><tspan class='sm'>clients, suppliers</tspan></text><line x1="285" y1="58" x2="280" y2="112" class="ln"/><rect x="385" y="12" width="170" height="46" rx="8" class="c4"/><text x="470" y="31.5" class="t dk mid"><tspan class='tb'>Marketing</tspan></text><text x="470" y="46.5" class="t dk mid"><tspan class='sm'>market, buyers, campaigns</tspan></text><line x1="470" y1="58" x2="280" y2="112" class="ln"/><rect x="15" y="232" width="170" height="46" rx="8" class="c2"/><text x="100" y="251.5" class="t dk mid"><tspan class='tb'>E-reputation</tspan></text><text x="100" y="266.5" class="t dk mid"><tspan class='sm'>brand image online</tspan></text><line x1="100" y1="232" x2="280" y2="188" class="ln"/><rect x="200" y="232" width="170" height="46" rx="8" class="c1"/><text x="285" y="251.5" class="t dk mid"><tspan class='tb'>Legal</tspan></text><text x="285" y="266.5" class="t dk mid"><tspan class='sm'>laws, court cases, fakes</tspan></text><line x1="285" y1="232" x2="280" y2="188" class="ln"/><rect x="385" y="232" width="170" height="46" rx="8" class="c3"/><text x="470" y="251.5" class="t dk mid"><tspan class='tb'>Technological</tspan></text><text x="470" y="266.5" class="t dk mid"><tspan class='sm'>patents, standards</tspan></text><line x1="470" y1="232" x2="280" y2="188" class="ln"/><rect x="170" y="112" width="220" height="76" rx="8" class="soft"/><text x="280" y="139" class="t mid"><tspan class='tb'>Strategic veille</tspan></text><text x="280" y="154" class="t mid"><tspan class='sm'>brings them together</tspan></text><text x="280" y="169" class="t mid"><tspan class='sm'>and points to action</tspan></text></svg><figcaption>Six types around the strategic one. A good watch picks the types that match the goal.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full</b><p>A small Algerian start-up wants to launch an IoT product for agriculture. Which watches should it set up? (The course’s own question.)</p></div><ul class="ln"><li><b>Technological:</b> follow patents, standards and IoT innovations.</li><li><b>Commercial:</b> farmers’ needs, suppliers’ prices, distributors.</li><li><b>Legal:</b> Algerian rules about IoT devices and personal data.</li><li><b>Competitive:</b> which solutions already exist in the region.</li><li><b>E-reputation:</b> what customers say about the start-up online.</li><li><b>Commercial vs marketing, in one line each:</b> a supplier lowers its price (commercial, concrete and daily); more people want organic food, so you adapt your offer (marketing, a market trend). They complete each other.</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <div class="sec-h"><span class="num">3</span><h2>SWOT analysis <span class="fr">(analyse SWOT / FFOM)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 1 (second part) and Series 1</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p>SWOT is a <b>2×2 grid</b> to sort what you know about a company or a project. Two questions place every fact: is it <b>inside</b> the company (S or W) or <b>outside</b> it (O or T)? Is it <b>good</b> for it (S or O) or <b>bad</b> (W or T)? Inside facts you can control; outside ones you cannot. Veille feeds the outside boxes: it spots opportunities and threats before they become critical.</p><p>How to do it: (1) analyse inside and outside; (2) fill the grid and write it down; (3) prepare action plans. Brainstorm first, then cut down to the top 5 strengths and weaknesses (the truly distinctive ones) and the 5 biggest opportunities and threats. Pitfalls: it is subjective (two people rarely get the same grid), it can oversimplify, it ages fast so it must be redone regularly, and its data may rest on wrong assumptions. Do not hide weaknesses and do not turn it into blaming.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Strength</b> <span class="fr">(force)</span></span><span class="mean">a positive inside feature: skills, brand, money, good products.</span></li><li><span class="term"><b class="en">Weakness</b> <span class="fr">(faiblesse)</span></span><span class="mean">a negative inside feature you can and should reduce.</span></li><li><span class="term"><b class="en">Opportunity</b> <span class="fr">(opportunité)</span></span><span class="mean">an outside chance to gain more: market growth, new customer needs.</span></li><li><span class="term"><b class="en">Threat</b> <span class="fr">(menace)</span></span><span class="mean">an outside danger you cannot control: new rival, tougher rules.</span></li><li><span class="term"><b class="en">TOWS matrix</b> <span class="fr">(matrice TOWS)</span></span><span class="mean">crosses the grid to find actions: SO (strengths × opportunities), ST, WO, WT.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 540 250" role="img" aria-label="SWOT grid: inside the company strengths and weaknesses, outside opportunities and threats" style="--minw:500px"><text x="245" y="22" class="tmb mid">helps</text><text x="435" y="22" class="tmb mid">hurts</text><rect x="150" y="36" width="180" height="96" rx="8" class="c3"/><text x="162" y="62" class="tb dk">S · Strength</text><text x="162" y="80" class="sm dk">(Force)</text><text x="162" y="108" class="sm dk">e.g. known brand, good team</text><rect x="340" y="36" width="180" height="96" rx="8" class="c2"/><text x="352" y="62" class="tb dk">W · Weakness</text><text x="352" y="80" class="sm dk">(Faiblesse)</text><text x="352" y="108" class="sm dk">e.g. small budget, old tools</text><rect x="150" y="140" width="180" height="96" rx="8" class="c1"/><text x="162" y="166" class="tb dk">O · Opportunity</text><text x="162" y="184" class="sm dk">(Opportunité)</text><text x="162" y="212" class="sm dk">e.g. growing market, new law helps</text><rect x="340" y="140" width="180" height="96" rx="8" class="c4"/><text x="352" y="166" class="tb dk">T · Threat</text><text x="352" y="184" class="sm dk">(Menace)</text><text x="352" y="212" class="sm dk">e.g. strong rival, price war</text><text x="10" y="90" class="tmb">INSIDE</text><text x="10" y="104" class="sm tm">you control it</text><text x="10" y="194" class="tmb">OUTSIDE</text><text x="10" y="208" class="sm tm">you do not</text></svg><figcaption>SWOT in one picture. The origin is Albert Humphrey (Stanford, 1960s–70s).</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full (course Series 1)</b><p><b>TechDZ</b> is an Algerian start-up that designs and sells IoT sensors for smart farming. (IoT, the <i>Internet of Things</i>, means everyday objects connected to the internet.) Its sensors measure soil moisture, temperature and light and send the readings to a cloud platform, so a farmer can water better. It wants to grow nationally and later abroad. Eight facts about it: 1 the connected-farming market is growing fast in Algeria; 2 the team lacks IoT specialists; 3 its products are reliable, robust and use little power; 4 its marketing and sales budget is small; 5 the government supports AgriTech projects; 6 foreign competition is strong (cheap Chinese and high-end European solutions); 7 it has partnerships with several pilot farms; 8 internet connection in rural areas often fails.</p></div><div class="scroll"><table class="t grid"><thead><tr><th>Box</th><th>Facts</th><th>Why</th></tr></thead><tbody><tr><td>S Strength</td><td>3, 7</td><td>inside and good</td></tr><tr><td>W Weakness</td><td>2, 4</td><td>inside and bad</td></tr><tr><td>O Opportunity</td><td>1, 5</td><td>outside and good</td></tr><tr><td>T Threat</td><td>6, 8</td><td>outside and bad</td></tr></tbody></table></div><ul class="ln"><li><b>SO (attack):</b> use the pilot farms and reliable products (3, 7) to ask for public support (5) and grow in a growing market (1).</li><li><b>ST (defend):</b> use the low-power robust sensors (3) to process data on the device itself, so they still work when the network fails (8) and stand out from foreign rivals (6).</li><li><b>WO (adjust):</b> use government support (5) to fund IoT training and hiring (2) and some marketing (4).</li><li><b>WT (survive):</b> sell through the pilot-farm network (4), and keep the software simple so it needs fewer specialists (2) and tolerates outages (8).</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <div class="sec-h"><span class="num">4</span><h2>The veille process <span class="fr">(processus de veille)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 2</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p>Veille is a team loop of four steps. (1) <b>Define the need</b>: ask a precise question, so you know what to watch. (2) <b>Find sources and collect</b>. (3) <b>Analyse and process</b>: the heart of the process, where raw data gains value. (4) <b>Share</b> the result with the right people. Decision-makers then act, which raises new questions.</p><p>A watch is <b>teamwork</b> with three roles: <i>watchers</i> collect, <i>analysts and experts</i> interpret and check, <i>decision-makers</i> use the summaries. <b>Sourcing</b> (choosing sources) often needs a human: judge each source on its <b>authority</b> (who wrote it), its <b>last update</b> (check inner pages, not only the home page), its <b>objectivity</b>, and how it organises information. Sources: official sites, online press, directories, blogs, forums, databases, social networks.</p><p>Two ways to collect: <b>pull</b> (you fetch) and <b>push</b> (it comes to you), detailed in section 5. Analysis builds links, hypotheses, scenarios and proposals. Sharing must be <b>selective</b>: right format, right person, right time, or people drown in information.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Veille question</b> <span class="fr">(question de veille)</span></span><span class="mean">a precise, targeted question that sets the search area, e.g. who is developing in the sector, which patents were filed, which new materials are coming, who has published research.</span></li><li><span class="term"><b class="en">Sourcing</b> <span class="fr">(sourcing)</span></span><span class="mean">finding and choosing the sources worth watching, using the quality criteria above.</span></li><li><span class="term"><b class="en">Text mining</b> <span class="fr">(text mining)</span></span><span class="mean">software that digs patterns out of large amounts of text.</span></li><li><span class="term"><b class="en">Curation</b> <span class="fr">(curation)</span></span><span class="mean">selecting, commenting and republishing the best items (e.g. Scoop.it).</span></li><li><span class="term"><b class="en">Bulletin / dashboard</b> <span class="fr">(bulletin, tableau de bord)</span></span><span class="mean">typical products of a watch: a newsletter, thematic file, sector profile, alert service, or a dashboard (Netvibes, paper.li).</span></li><li><span class="term"><b class="en">Tools by step</b> <span class="fr">(outils)</span></span><span class="mean">references: Zotero, EndNote, Mendeley; notes: Evernote, Google Keep; bookmarks: Diigo, Pearltrees; maps: MindMeister; blogs: WordPress.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 610 180" role="img" aria-label="The four steps of the veille process as a loop, with who does what" style="--minw:500px"><defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker></defs><rect x="15" y="30" width="130" height="46" rx="8" class="c1"/><text x="80" y="57" class="t dk mid">1 Define the need</text><line x1="145" y1="53" x2="165" y2="53" class="ar" marker-end="url(#m4)"/><rect x="165" y="30" width="130" height="46" rx="8" class="c3"/><text x="230" y="57" class="t dk mid">2 Sources and collect</text><line x1="295" y1="53" x2="315" y2="53" class="ar" marker-end="url(#m4)"/><rect x="315" y="30" width="130" height="46" rx="8" class="c4"/><text x="380" y="57" class="t dk mid">3 Analyse and process</text><line x1="445" y1="53" x2="465" y2="53" class="ar" marker-end="url(#m4)"/><rect x="465" y="30" width="130" height="46" rx="8" class="c2"/><text x="530" y="57" class="t dk mid">4 Share</text><text x="15" y="108" class="tm">Watchers (veilleurs) look and collect</text><line x1="15" y1="114" x2="275" y2="114" class="ln"/><text x="315" y="108" class="tm">Analysts</text><line x1="315" y1="114" x2="445" y2="114" class="ln"/><text x="465" y="108" class="tm">Decision-makers</text><line x1="465" y1="114" x2="595" y2="114" class="ln"/><path d="M530,76 L530,150 L80,150 L80,80" class="ar dash" marker-end="url(#m4)"/><text x="200" y="168" class="tm">the decision raises new questions: back to step 1</text></svg><figcaption>The four steps, who does what, and the loop back.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full</b><p><b>TechDZ</b> is an Algerian start-up that designs and sells IoT sensors for smart farming. (IoT, the <i>Internet of Things</i>, means everyday objects connected to the internet.) Its sensors measure soil moisture, temperature and light and send the readings to a cloud platform, so a farmer can water better. Its manager wants to know which low-power radio standard to use for rural sensors.</p></div><ul class="ln"><li><b>1 Define the need:</b> question: “Which low-power long-range radio standard will our rural sensors use?” Keywords: LoRaWAN, NB-IoT, rural, power use. Scope: the last 2 years.</li><li><b>2 Sources and collection:</b> a patent database, a research-paper site and a few industry blogs, each checked for author, date and neutrality. Set an alert on the keywords (push).</li><li><b>3 Analysis:</b> an engineer compares the standards on range, power use and cost, and notes which one fits farms without 4G coverage.</li><li><b>4 Share:</b> a one-page monthly bulletin by email to the manager (selective: only this topic, only this person).</li><li>The manager picks a standard (the decision), which creates a new need: “which supplier sells these modules cheaply?”</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <div class="sec-h"><span class="num">5</span><h2>Searching: pull, push and RSS <span class="fr">(recherche d’information)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 3</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p><b>Pull</b>: <i>you</i> go and fetch the information. It is manual and one-off, and aims at quality: a reliable answer to one strategic question. Tools: search engines with advanced commands, specialised databases (Google Scholar, PubMed, Espacenet for patents), meta-search engines and portals, professional networks (LinkedIn, ResearchGate). Weak points: it takes time, it goes stale (true only on the day you searched), and it depends on your skill.</p><p><b>Push</b>: the information <i>comes to you</i> through an alert or a feed you set up once. It saves time, but poor settings flood you. Good watches <b>combine</b> pull and push.</p><p>An <b>email alert</b> (e.g. Google Alerts) sends you new results for your keywords at the frequency you choose. Its drawbacks: overload, irrelevant or repeated hits, slow reaction, possible spam filtering, dependence on exact keywords, and phishing risk in links. An <b>RSS feed</b> is a small file a website keeps up to date; an <b>aggregator</b> collects many feeds in one place. Limits: too many subscriptions, partial text, little rich content.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Pull</b> <span class="fr">(mode pull)</span></span><span class="mean">you go to the information yourself. Precise, no sign-up, but slow and irregular.</span></li><li><span class="term"><b class="en">Push</b> <span class="fr">(mode push)</span></span><span class="mean">the information is sent to you automatically. Fast and regular, but risk of overload and spam.</span></li><li><span class="term"><b class="en">Boolean operators</b> <span class="fr">(opérateurs booléens)</span></span><span class="mean">AND (both words), OR (either), NOT (exclude). Commands site: and filetype: narrow results to a site or file kind.</span></li><li><span class="term"><b class="en">RSS feed</b> <span class="fr">(flux RSS)</span></span><span class="mean">Really Simple Syndication: an XML file of a site’s latest items (title, summary, link), updated when the site publishes.</span></li><li><span class="term"><b class="en">Aggregator</b> <span class="fr">(agrégateur)</span></span><span class="mean">a feed reader that gathers all your feeds: Feedly, Inoreader, NewsBlur, Flipboard, NetNewsWire, Netvibes. Feedly is clean and reading-focused with AI help; Netvibes is a customisable dashboard for professionals.</span></li><li><span class="term"><b class="en">Alert</b> <span class="fr">(alerte)</span></span><span class="mean">an email sent when new content matches your keywords, set in Google Alerts: keywords, frequency, sources, language, region, result type.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 610 180" role="img" aria-label="Pull: the user goes to the sources. Push: sources send updates to the user through a feed reader and alerts" style="--minw:500px"><defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker></defs><text x="10" y="22" class="tb">PULL – you go and fetch</text><text x="330" y="22" class="tb">PUSH – it comes to you</text><circle cx="45" cy="105" r="14" class="c3"/><rect x="28" y="123" width="34" height="30" rx="8" class="c3"/><text x="22" y="170" class="tm">you</text><rect x="150" y="42" width="120" height="28" rx="8" class="box"/><text x="210" y="60" class="t mid">search engine</text><line x1="70" y1="112" x2="148" y2="56" class="ar" marker-end="url(#m5)"/><rect x="150" y="80" width="120" height="28" rx="8" class="box"/><text x="210" y="98" class="t mid">database</text><line x1="70" y1="112" x2="148" y2="94" class="ar" marker-end="url(#m5)"/><rect x="150" y="118" width="120" height="28" rx="8" class="box"/><text x="210" y="136" class="t mid">website</text><line x1="70" y1="112" x2="148" y2="132" class="ar" marker-end="url(#m5)"/><rect x="330" y="42" width="70" height="28" rx="8" class="box"/><text x="365" y="60" class="t mid">site 1</text><line x1="400" y1="56" x2="438" y2="112" class="ln"/><rect x="330" y="80" width="70" height="28" rx="8" class="box"/><text x="365" y="98" class="t mid">site 2</text><line x1="400" y1="94" x2="438" y2="112" class="ln"/><rect x="330" y="118" width="70" height="28" rx="8" class="box"/><text x="365" y="136" class="t mid">site 3</text><line x1="400" y1="132" x2="438" y2="112" class="ln"/><rect x="438" y="90" width="78" height="44" rx="8" class="soft"/><text x="477" y="108.5" class="t mid">feed reader</text><text x="477" y="123.5" class="t mid"><tspan class='sm'>+ alerts</tspan></text><line x1="516" y1="112" x2="556" y2="112" class="ar" marker-end="url(#m5)"/><circle cx="575" cy="105" r="14" class="c3"/><rect x="558" y="123" width="34" height="30" rx="8" class="c3"/><text x="556" y="170" class="tm">you</text></svg><figcaption>Pull: you walk to each source. Push: sources send to your reader and you read in one place.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full</b><p>You want recent technical papers on soil-moisture sensors that use LoRaWAN or NB-IoT, as PDFs, and then to be told about new ones.</p></div><div class="eq">"soil moisture sensor" AND (LoRaWAN OR NB-IoT) filetype:pdf</div><ul class="ln"><li><code>"soil moisture sensor"</code>: the quotes keep the three words together as one phrase.</li><li><code>AND (LoRaWAN OR NB-IoT)</code>: the page must also contain LoRaWAN or NB-IoT; the brackets group the OR.</li><li><code>filetype:pdf</code>: keep only PDF files. That is a <b>pull</b> search.</li><li>To turn it into <b>push</b>: put the same keywords in an alert (daily) or follow the site’s RSS feed.</li><li>How an RSS feed works: the site writes a file listing its latest items, e.g. <code>&lt;item&gt;&lt;title&gt;New LoRaWAN module&lt;/title&gt;&lt;link&gt;https://…&lt;/link&gt;&lt;/item&gt;</code> (<code>item</code> is one article, <code>title</code> its headline, <code>link</code> its address); you add the feed’s address to your reader; the reader re-checks it regularly; new items appear in your list.</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <div class="sec-h"><span class="num">6</span><h2>Mind maps <span class="fr">(cartes mentales)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 3 (second part) and Series 2</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p>A <b>mind map</b> (Tony Buzan) is a drawing of ideas that starts from the main idea in the <b>centre</b> and spreads outward in <b>branches</b>, the way thinking really wanders, instead of a straight list. It helps creativity, memory (colours and images) and clarity: you see the whole subject, links and priorities at once. In veille it frames the plan, sorts raw data and builds a clear summary (a tool like MindManager does this).</p><p>Rules from the course: one central idea (ideally an image); 4 to 7 main branches, each with <b>one keyword</b>, thick and in its own colour; thinner sub-branches for details; images and links between related ideas. Write keywords, not sentences.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Central node</b> <span class="fr">(nœud central)</span></span><span class="mean">the main theme, in the middle.</span></li><li><span class="term"><b class="en">Branch</b> <span class="fr">(branche)</span></span><span class="mean">a main category (4 to 7), one keyword each.</span></li><li><span class="term"><b class="en">Sub-branch</b> <span class="fr">(sous-branche)</span></span><span class="mean">a detail on a thinner line, attached to a branch.</span></li><li><span class="term"><b class="en">Linear notes</b> <span class="fr">(notes linéaires)</span></span><span class="mean">top-to-bottom notes: rigid, less memorable than a map.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 580 300" role="img" aria-label="Mind map of NoSQL: centre NoSQL, four branches graph, column, key-value and document, each with two keywords" style="--minw:500px"><ellipse cx="290" cy="150" rx="62" ry="30" class="soft"/><text x="290" y="155" class="tb mid">NoSQL</text><line x1="234" y1="134" x2="148" y2="48" class="ln"/><rect x="32" y="14" width="116" height="34" rx="8" class="c1"/><text x="90" y="35" class="t dk mid"><tspan class='tb'>GRAPH</tspan></text><text x="90" y="68" class="sm t mid">nodes + edges</text><text x="90" y="83" class="sm t mid">relations</text><line x1="234" y1="166" x2="148" y2="252" class="ln"/><rect x="32" y="252" width="116" height="34" rx="8" class="c3"/><text x="90" y="273" class="t dk mid"><tspan class='tb'>COLUMN</tspan></text><text x="90" y="222" class="sm t mid">columns, not rows</text><text x="90" y="237" class="sm t mid">fast reads</text><line x1="346" y1="134" x2="432" y2="48" class="ln"/><rect x="432" y="14" width="116" height="34" rx="8" class="c4"/><text x="490" y="35" class="t dk mid"><tspan class='tb'>KEY-VALUE</tspan></text><text x="490" y="68" class="sm t mid">simple pairs</text><text x="490" y="83" class="sm t mid">fast read / write</text><line x1="346" y1="166" x2="432" y2="252" class="ln"/><rect x="432" y="252" width="116" height="34" rx="8" class="c2"/><text x="490" y="273" class="t dk mid"><tspan class='tb'>DOCUMENT</tspan></text><text x="490" y="222" class="sm t mid">JSON / BSON</text><text x="490" y="237" class="sm t mid">flexible shape</text></svg><figcaption>A mind map of the exam text on NoSQL: four branches, two keywords each.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full (2023–24 exam)</b><p>Summarise as a mind map: <i>NoSQL databases are an alternative to classic relational databases. They have no rigid structure fixed in advance and handle varied data. There are four models: graph (stores nodes and edges, good for complex relations), column (stores columns rather than rows, good for large scale and fast reads), key-value (simple key and value pairs, fast simple reads and writes), document (JSON or BSON documents, flexible schemas).</i></p></div><ul class="ln"><li><b>1 Centre:</b> NoSQL.</li><li><b>2 Branches:</b> the four models (graph, column, key-value, document), each in its own colour.</li><li><b>3 One keyword per branch</b>, then <b>4 sub-branches</b> with the details: nodes + edges, relations; columns, fast reads; pairs, fast read/write; JSON/BSON, flexible shape.</li><li><b>5 Links:</b> an arrow could link “relations” to the use case (social networks, recommendations).</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <div class="sec-h"><span class="num">7</span><h2>Digital identity and e-reputation <span class="fr">(identité numérique, e-réputation)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 4 (first part)</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p><b>Digital identity</b> (IDN) is the link between a real person or organisation and its virtual traces online. It has three kinds. <b>Declarative</b>: what you typed yourself (name, birth date). <b>Acting</b> (agissante): what your activity leaves behind (what you visit, post, like). <b>Computed</b> (calculée): numbers the system produces from your activity (likes, number of friends or communities). The course’s picture also splits it into what I say (expression), what I share (publications) and who I know (audience).</p><p><b>E-reputation</b> is the common opinion about you on the web: reviews, exchanges, comments, rumours. In short: <b>identity is the part you can manage</b> (the image you want), <b>reputation is the part you suffer</b> (the image others build, good or bad). Remember: anyone can publish without control, and once public, information is indexed by search engines and copied into their cache. Web archives like archive.org keep old pages.</p><p>Five <b>actors</b> shape a company’s reputation: the company and its staff, internet users, influencers, media and competitors. Main <b>vectors</b> (channels): search engines, social networks, professional networks such as LinkedIn, blogs and forums, review sites (Tripadvisor, Yelp, Google reviews), video and photo platforms. Neglecting reputation is dangerous for everyone, even Amazon and Apple.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Declarative identity</b> <span class="fr">(identité déclarative)</span></span><span class="mean">data you enter yourself.</span><span class="eg">your name and birth date in a profile.</span></li><li><span class="term"><b class="en">Acting identity</b> <span class="fr">(identité agissante)</span></span><span class="mean">traces left by your activity.</span><span class="eg">pages you like or share.</span></li><li><span class="term"><b class="en">Computed identity</b> <span class="fr">(identité calculée)</span></span><span class="mean">figures made by the system from your activity.</span><span class="eg">340 followers, 12 communities.</span></li><li><span class="term"><b class="en">E-reputation</b> <span class="fr">(e-réputation)</span></span><span class="mean">what the web thinks of you.</span><span class="eg">a one-star review of your restaurant.</span></li><li><span class="term"><b class="en">Influencer</b> <span class="fr">(influenceur)</span></span><span class="mean">someone whose opinion moves a community.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 600 212" role="img" aria-label="Digital identity has three kinds; e-reputation is what other people say" style="--minw:500px"><defs><marker id="m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker></defs><rect x="5" y="5" width="330" height="200" rx="10" class="pane"/><text x="18" y="28" class="tb">IDENTITY (idn): what I show – partly manageable</text><rect x="18" y="42" width="304" height="42" rx="8" class="c1"/><text x="170" y="59.5" class="t dk mid"><tspan class='tb'>Declarative</tspan></text><text x="170" y="74.5" class="t dk mid"><tspan class='sm'>what I typed: name, birth date</tspan></text><rect x="18" y="94" width="304" height="42" rx="8" class="c3"/><text x="170" y="111.5" class="t dk mid"><tspan class='tb'>Acting</tspan></text><text x="170" y="126.5" class="t dk mid"><tspan class='sm'>what my activity leaves behind</tspan></text><rect x="18" y="146" width="304" height="42" rx="8" class="c4"/><text x="170" y="163.5" class="t dk mid"><tspan class='tb'>Computed</tspan></text><text x="170" y="178.5" class="t dk mid"><tspan class='sm'>numbers the system makes: likes, friends</tspan></text><rect x="375" y="5" width="220" height="200" rx="10" class="pane"/><text x="388" y="28" class="tb">E-REPUTATION: what is said</text><text x="388" y="46" class="tb">about me – suffered</text><rect x="388" y="64" width="194" height="120" rx="8" class="c2"/><text x="485" y="105.5" class="t dk mid"><tspan class='sm'>reviews, comments,</tspan></text><text x="485" y="120.5" class="t dk mid"><tspan class='sm'>rumours, articles</tspan></text><text x="485" y="135.5" class="t dk mid"><tspan class='sm'>written by others</tspan></text><text x="485" y="150.5" class="t dk mid"><tspan class='sm'>(users, media, rivals)</tspan></text><line x1="338" y1="105" x2="372" y2="105" class="ar" marker-end="url(#m7)"/></svg><figcaption>Identity: what I show. Reputation: what is said about me. Only the first is mostly in my hands.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full</b><p>Classify six items about a small restaurant chain: (1) the chain’s own press release; (2) the birth year a manager typed in a profile; (3) the pages the chain’s account liked last week; (4) the chain’s count of 2,400 followers; (5) a customer’s one-star Google review; (6) a blogger’s article praising the chain.</p></div><ul class="ln"><li>(1) identity the company chose to show: the <b>manageable</b> part.</li><li>(2) <b>declarative</b> identity.</li><li>(3) <b>acting</b> identity.</li><li>(4) <b>computed</b> identity (a number made by the system).</li><li>(5) and (6) <b>e-reputation</b>: written by others, so it is suffered; (5) harms, (6) helps. The company must watch both.</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <div class="sec-h"><span class="num">8</span><h2>Watching and protecting e-reputation <span class="fr">(veille d’e-réputation)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 4 (second part)</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p><b>Watch</b>: first map where people talk about you (social networks, video, forums, blogs, review sites), rank them by importance and monitor them. Free tools: Google Alerts (alerts when the name is mentioned, but results are thin) and Feedly (a feed reader that follows keywords, phrases or sites). Paid tools: Mention.net (precise tracking, fan pages and profiles) and Hootsuite (see all that is said on social media and reply directly).</p><p><b>Measure</b>: do not watch everywhere; pick 1 or 2 channels, then choose indicators (<b>KPIs</b>). Five are listed: number of text mentions, visual presence (how often the logo appears in images), share of voice against direct competitors, share of voice in the sector, and sentiment analysis (share of positive and negative opinions).</p><p><b>Clean</b>: <b>curing</b> asks for a harmful item to be removed, for example a review that breaks the platform’s rules. <b>Flooding</b> publishes lots of good content so the negative item slides far down the search results. The law helps too: article 12 of the Universal Declaration of Human Rights protects honour and reputation against unjustified attacks.</p><p>The <b>cycle</b> in the picture runs: create the identity, protect it, take part, monitor, promote. <b>Big Data</b> now makes this bigger: the course says 2.5 trillion bytes of data are made every day, from climate information, social networks, images and video, transactions and GPS signals. Only 11% of companies have the tools and just 2% say they really use Big Data. Its three gains: reduce risks, understand customers, spot trends. Predictive tools only assist: human experts still judge the content and catch weak signals.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">KPI</b> <span class="fr">(indicateur clé)</span></span><span class="mean">Key Performance Indicator: a number you track to measure how well something works.</span></li><li><span class="term"><b class="en">Share of voice</b> <span class="fr">(part de voix)</span></span><span class="mean">your mentions compared with competitors’ (or with the whole sector’s).</span></li><li><span class="term"><b class="en">Sentiment analysis</b> <span class="fr">(analyse de sentiment)</span></span><span class="mean">the share of positive, neutral and negative opinions about a brand.</span></li><li><span class="term"><b class="en">Curing</b> <span class="fr">(curing)</span></span><span class="mean">getting harmful content removed.</span></li><li><span class="term"><b class="en">Flooding</b> <span class="fr">(flooding)</span></span><span class="mean">burying negative content under much positive content.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 580 300" role="img" aria-label="The e-reputation cycle: create, protect, participate, monitor, promote, around the identity" style="--minw:500px"><defs><marker id="m8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker></defs><line x1="348.431" y1="53.6943" x2="436.046" y2="108.859" class="ar" marker-end="url(#m8)"/><line x1="460.134" y1="139.2" x2="450.717" y2="213.3" class="ar" marker-end="url(#m8)"/><line x1="354.374" y1="234.947" x2="225.626" y2="234.947" class="ar" marker-end="url(#m8)"/><line x1="129.283" y1="213.3" x2="119.866" y2="139.2" class="ar" marker-end="url(#m8)"/><line x1="143.954" y1="108.859" x2="231.569" y2="53.6943" class="ar" marker-end="url(#m8)"/><ellipse cx="290" cy="150" rx="52" ry="24" class="soft"/><text x="290" y="154" class="tb mid">identity</text><rect x="228" y="21" width="124" height="48" rx="8" class="c3"/><text x="290" y="41.5" class="t dk mid"><tspan class='tb'>1 Create</tspan></text><text x="290" y="56.5" class="t dk mid"><tspan class='sm'>sign up, fill profile</tspan></text><rect x="432.477" y="93.5532" width="124" height="48" rx="8" class="c1"/><text x="494.477" y="114.053" class="t dk mid"><tspan class='tb'>2 Protect</tspan></text><text x="494.477" y="129.053" class="t dk mid"><tspan class='sm'>access, data, privacy</tspan></text><rect x="354.374" y="210.947" width="124" height="48" rx="8" class="c4"/><text x="416.374" y="231.447" class="t dk mid"><tspan class='tb'>3 Participate</tspan></text><text x="416.374" y="246.447" class="t dk mid"><tspan class='sm'>network, discuss, share</tspan></text><rect x="101.626" y="210.947" width="124" height="48" rx="8" class="c2"/><text x="163.626" y="231.447" class="t dk mid"><tspan class='tb'>4 Monitor</tspan></text><text x="163.626" y="246.447" class="t dk mid"><tspan class='sm'>alerts, feeds, measure</tspan></text><rect x="23.5228" y="93.5532" width="124" height="48" rx="8" class="c1"/><text x="85.5228" y="114.053" class="t dk mid"><tspan class='tb'>5 Promote</tspan></text><text x="85.5228" y="129.053" class="t dk mid"><tspan class='sm'>assess, enhance, correct</tspan></text></svg><figcaption>The e-reputation cycle around the identity. Monitor and promote close the loop.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full (numbers invented)</b><p>Over one month, an online-tea shop, <b>Atlas Tea</b>, counts these mentions: Atlas Tea 120, Rival A 200, Rival B 80. About its own 120 mentions, 78 are positive, 30 neutral and 12 negative. Across all talk in the tea sector the month had 1,500 mentions.</p></div><ul class="ln"><li><b>Share of voice vs direct rivals</b> = 120 / (120 + 200 + 80) = 120 / 400 = <b>30%</b>.</li><li><b>Sector share of voice</b> = 120 / 1,500 = <b>8%</b>.</li><li><b>Sentiment:</b> positive 78 / 120 = <b>65%</b>, neutral 30 / 120 = 25%, negative 12 / 120 = <b>10%</b>.</li><li><b>Reading it:</b> one voice in three or so, rivals speak more; opinion is mostly positive. If a negative review broke the rules, try <b>curing</b>; if not, <b>flood</b> with new good articles.</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <div class="sec-h"><span class="num">9</span><h2>Social media veille and marketing <span class="fr">(veille des réseaux sociaux)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 5</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p><b>Social media veille</b> collects, analyses and interprets what is published on social platforms, to inform marketing strategy. Its benefits: real-time news, <b>authentic opinions</b>, finding influencers, precise targeting, trends, and measuring campaigns. It complements traditional sources (press, market studies) for a “360° view”. Four kinds: competitive, marketing, e-reputation, and product (consumer reactions and reviews).</p><p>Which network to watch depends on the sector: B2C (selling to the public) Facebook, TikTok, Instagram, Twitter, YouTube; B2B (selling to firms) LinkedIn, Twitter; digital start-up: app-store and marketplace reviews, Reddit, niche forums; NGOs: Facebook, Twitch, Instagram, Twitter.</p><p><b>What to watch</b>: mentions (volume, tone, sources, trend over time, topics), sentiments (positive, negative, neutral, emotions) and engagement (likes, comments, shares, retweets), plus influential profiles and viral hashtags. A crisis shows up as a sudden rise of negative mentions, angry comments on official posts, influencers relaying complaints and negative hashtags. Acting early stops a <b>bad buzz</b>.</p><p><b>Who</b>: a social media analyst (needs, tools, data, dashboards), a community manager (feel for interactions) or an outside provider. <b>Tools</b>: Digimind, Hootsuite, BuzzSumo, BrandMentions. <b>Ethics</b>: follow GDPR (RGPD, the EU data-protection law) and the platforms’ terms: collect only public information; anonymise or pseudonymise; encrypt; set a retention period; train staff. The watch must also feed marketing: website, content, email campaigns, trends. Real cases: Netflix listened to retro and sci-fi talk and shaped Stranger Things (100 million views in 4 weeks); Nike followed fashion trends; Starbucks fixed service weak points; IKEA learned furnishing needs.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Social listening</b> <span class="fr">(écoute sociale)</span></span><span class="mean">tracking conversations about a brand, topic or market on social platforms.</span></li><li><span class="term"><b class="en">Engagement</b> <span class="fr">(engagement)</span></span><span class="mean">how much people react to a post: likes, comments, shares.</span></li><li><span class="term"><b class="en">Bad buzz</b> <span class="fr">(bad buzz)</span></span><span class="mean">a fast-spreading wave of negative talk about a brand.</span></li><li><span class="term"><b class="en">GDPR</b> <span class="fr">(RGPD)</span></span><span class="mean">General Data Protection Regulation: the EU rules on personal data.</span></li><li><span class="term"><b class="en">Pseudonymisation</b> <span class="fr">(pseudonymisation)</span></span><span class="mean">replacing names with codes so data cannot easily be tied to a person.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 600 268" role="img" aria-label="Seven steps of social media veille as a staircase" style="--minw:500px"><rect x="8" y="8" width="200" height="30" rx="8" class="c1"/><text x="108" y="27" class="t dk mid">1 Define needs and KPIs</text><rect x="64" y="44" width="200" height="30" rx="8" class="c3"/><text x="164" y="63" class="t dk mid">2 Choose sources</text><rect x="120" y="80" width="200" height="30" rx="8" class="c4"/><text x="220" y="99" class="t dk mid">3 Collect with custom queries</text><rect x="176" y="116" width="200" height="30" rx="8" class="c2"/><text x="276" y="135" class="t dk mid">4 Qualify and analyse</text><rect x="232" y="152" width="200" height="30" rx="8" class="c1"/><text x="332" y="171" class="t dk mid">5 Summarise and share</text><rect x="288" y="188" width="200" height="30" rx="8" class="c3"/><text x="388" y="207" class="t dk mid">6 Keep improving</text><rect x="344" y="224" width="200" height="30" rx="8" class="c4"/><text x="444" y="243" class="t dk mid">7 Secure and archive</text></svg><figcaption>The seven steps of an effective social media watch.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full (course Series 3)</b><p><b>GreenBites</b> is a fictional fast-food chain selling healthy, organic, eco-friendly meals. It is popular with 25–40-year-olds and wants to reach 18–24-year-olds and be better known on social media. Its watch found: plant-protein dishes (vegan burgers) are rising; #VeganChallenge and #EcoFriendlyFood boom on TikTok and Instagram; young people prefer open, sustainable brands; rival EcoFast ran a TikTok influencer campaign about recyclable packaging and saw sales up 30%; rivals use polls and quizzes; GreenBites’ reviews are mostly good, but some customers complain of slow delivery, and its posts get few likes and comments.</p></div><ul class="ln"><li><b>Opportunities:</b> plant-protein demand; the trending hashtags; the wish for transparency and sustainability.</li><li><b>Weak points:</b> slow delivery; low engagement; EcoFast taking market share.</li><li><b>Actions:</b> launch a vegan range with a discovery offer; run an influencer challenge on TikTok and Instagram; copy EcoFast with eco-packaging videos and polls and quizzes.</li><li><b>Content and tracking:</b> a #GreenBitesVegan challenge, behind-the-scenes videos, reposted customer photos; track with Hootsuite (engagement) and Google Analytics (site visits); KPIs: engagement rate, challenge participation, sales of the new range.</li><li><b>Reviews:</b> reply quickly and kindly (e.g. an apology and a voucher for late delivery); study repeated complaints; show fixed problems publicly to turn criticism into an opportunity.</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <div class="sec-h"><span class="num">10</span><h2>Social networks as graphs <span class="fr">(modélisation des réseaux sociaux)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Course chapter 6</p>
+  <div class="intro">
+    <div class="plain"><span class="tag">In plain words</span><p>A <b>social network</b> is an online platform where people build communities to exchange information and work together. It needs: open participation for many people, content made by users, and transparency (the community can see, reuse and check contributions). So WhatsApp, Facebook, LinkedIn and YouTube count; Wikipedia, Flickr, Imgur, Tumblr, Medium and Marmiton only borrow some traits. Timeline: term coined in 1954 (Arundel Barnes); sixdegrees.com in 1996 (first with all today’s features); Facebook 2004; Twitter 2006; WhatsApp 2009; Instagram 2010; Snapchat 2011; about 5.24 billion active users in 2025.</p><p>Mathematicians draw a network as a <b>graph</b>: <b>vertices</b> (dots) are people; <b>edges</b> (lines) are a relation such as “is friends with” or “follows”. If lines have arrows it is a <i>directed</i> graph. The <b>adjacency matrix</b> is a table: row i, column j holds 1 if i and j are linked, else 0.</p><p>Distances: the <b>length</b> of a path is its number of edges; the <b>distance</b> between two vertices is the shortest path; the <b>eccentricity</b> (écartement) of a vertex is its distance to the farthest vertex; the <b>diameter</b> is the largest eccentricity; the <b>centre</b> is the vertex (or vertices) with the smallest eccentricity; the <b>radius</b> is that smallest value. Privacy: networks must follow GDPR, and cyber-harassment is punished by law.</p></div>
+    <ul class="defs"><li><span class="term"><b class="en">Graph</b> <span class="fr">(graphe)</span></span><span class="mean">dots (vertices) joined by lines (edges).</span></li><li><span class="term"><b class="en">Adjacency matrix</b> <span class="fr">(matrice d’adjacence)</span></span><span class="mean">n×n table with 1 where two vertices are linked, 0 otherwise.</span></li><li><span class="term"><b class="en">Distance</b> <span class="fr">(distance)</span></span><span class="mean">number of edges of the shortest path between two vertices.</span></li><li><span class="term"><b class="en">Eccentricity</b> <span class="fr">(écartement)</span></span><span class="mean">distance from a vertex to the farthest other vertex.</span></li><li><span class="term"><b class="en">Diameter, radius, centre</b> <span class="fr">(diamètre, rayon, centre)</span></span><span class="mean">largest eccentricity; smallest eccentricity; the vertex or vertices that reach it.</span></li></ul>
+  </div>
+  <figure class="fig"><svg class="vt" viewBox="0 0 440 200" role="img" aria-label="A four-member social network as a graph, with its adjacency matrix"><line x1="110" y1="90" x2="200" y2="30" class="ed"/><line x1="110" y1="90" x2="30" y2="90" class="ed"/><line x1="110" y1="90" x2="200" y2="150" class="ed"/><line x1="200" y1="30" x2="200" y2="150" class="ed"/><circle cx="110" cy="90" r="17" class="node"/><text x="110" y="95" class="tb mid">A</text><circle cx="200" cy="30" r="17" class="node"/><text x="200" y="35" class="tb mid">B</text><circle cx="30" cy="90" r="17" class="node"/><text x="30" y="95" class="tb mid">C</text><circle cx="200" cy="150" r="17" class="node"/><text x="200" y="155" class="tb mid">D</text><text x="250" y="22" class="tmb">adjacency matrix</text><text x="307" y="46" class="tmb mid">A</text><text x="341" y="46" class="tmb mid">B</text><text x="375" y="46" class="tmb mid">C</text><text x="409" y="46" class="tmb mid">D</text><text x="268" y="80" class="tmb mid">A</text><rect x="290" y="56" width="34" height="34" class="cell"/><text x="307" y="78" class="t mid">0</text><rect x="324" y="56" width="34" height="34" class="cell"/><text x="341" y="78" class="t mid tb">1</text><rect x="358" y="56" width="34" height="34" class="cell"/><text x="375" y="78" class="t mid tb">1</text><rect x="392" y="56" width="34" height="34" class="cell"/><text x="409" y="78" class="t mid tb">1</text><text x="268" y="114" class="tmb mid">B</text><rect x="290" y="90" width="34" height="34" class="cell"/><text x="307" y="112" class="t mid tb">1</text><rect x="324" y="90" width="34" height="34" class="cell"/><text x="341" y="112" class="t mid">0</text><rect x="358" y="90" width="34" height="34" class="cell"/><text x="375" y="112" class="t mid">0</text><rect x="392" y="90" width="34" height="34" class="cell"/><text x="409" y="112" class="t mid tb">1</text><text x="268" y="148" class="tmb mid">C</text><rect x="290" y="124" width="34" height="34" class="cell"/><text x="307" y="146" class="t mid tb">1</text><rect x="324" y="124" width="34" height="34" class="cell"/><text x="341" y="146" class="t mid">0</text><rect x="358" y="124" width="34" height="34" class="cell"/><text x="375" y="146" class="t mid">0</text><rect x="392" y="124" width="34" height="34" class="cell"/><text x="409" y="146" class="t mid">0</text><text x="268" y="182" class="tmb mid">D</text><rect x="290" y="158" width="34" height="34" class="cell"/><text x="307" y="180" class="t mid tb">1</text><rect x="324" y="158" width="34" height="34" class="cell"/><text x="341" y="180" class="t mid tb">1</text><rect x="358" y="158" width="34" height="34" class="cell"/><text x="375" y="180" class="t mid">0</text><rect x="392" y="158" width="34" height="34" class="cell"/><text x="409" y="180" class="t mid">0</text></svg><figcaption>Course example: A is friends with B, C and D; B is also friends with D; C only knows A. Rows and columns of the matrix are A, B, C, D.</figcaption></figure>
+  <div class="calc"><span class="tag">Worked example</span>
+<div class="vt-ex"><b>The example, in full</b><p>Five members A to E. The adjacency matrix says: A is linked to C, D, E; B to C, D; C to A, B, D, E; D to A, B, C, E; E to A, C, D. The live figure below measures every vertex in turn.</p></div>
+  <figure class="fig live" id="lf1">
+    <div class="live-grid">
+      <svg class="vt" id="lf1-svg" viewBox="0 0 340 230" role="img" aria-label="The five-member graph, measuring each member’s distances to the others"></svg>
+      <div class="live-side" data-no-save>
+        <div class="live-val"><span class="tag">Vertex step</span><b id="lf1-val">0 / 0</b></div>
+        <div class="actions"><button class="b chk" id="lf1-play" type="button">Play</button><button class="b" id="lf1-step" type="button">Step</button><button class="b" id="lf1-reset" type="button">Reset</button></div>
+        <label class="tag" for="lf1-range">Drag to any step</label>
+        <input id="lf1-range" type="range" min="0" max="0" step="1" value="0">
+        <div class="live-status" id="lf1-status" aria-live="polite"></div>
+        <div class="scroll"><table class="t"><thead><tr><th>Vertex</th><th>Eccentricity</th></tr></thead><tbody id="lf1-rows"></tbody></table></div>
+      </div>
+    </div>
+    <figcaption><p>Watch the red-ringed vertex: its number is 0, every other vertex shows its distance to it. Orange vertices are the farthest ones. The largest number found is that vertex’s eccentricity. Doing this for all five gives the diameter (largest), the radius (smallest) and the centre (green).</p></figcaption>
+  </figure>
+  <script>
+  (function(){
+    var $=function(id){return document.getElementById("lf1-"+id);};
+
+    var ADJ={"A":["C","D","E"],"B":["C","D"],"C":["A","B","D","E"],"D":["A","B","C","E"],"E":["A","C","D"]}, V=["A","B","C","D","E"];
+    var POS={B:[40,115],C:[135,45],D:[135,185],E:[220,115],A:[300,115]};
+    function bfs(s){var d={};d[s]=0;var q=[s];while(q.length){var u=q.shift();ADJ[u].forEach(function(v){if(!(v in d)){d[v]=d[u]+1;q.push(v);}});}return d;}
+    var ECC={};V.forEach(function(v){var d=bfs(v),m=0;for(var k in d)m=Math.max(m,d[k]);ECC[v]=m;});
+    var DIAM=Math.max.apply(null,V.map(function(v){return ECC[v];})),RAD=Math.min.apply(null,V.map(function(v){return ECC[v];}));
+    var CENTRE=V.filter(function(v){return ECC[v]===RAD;});
+    var STEPS=[{text:"Start: five members. The edges follow the course’s adjacency matrix. We take each member in turn and measure how many steps it takes to reach every other member."}];
+    V.forEach(function(v){
+      var d=bfs(v),by={};for(var k in d){if(k!==v){(by[d[k]]=by[d[k]]||[]).push(k);}}
+      var parts=Object.keys(by).sort().map(function(n){return by[n].join(", ")+(by[n].length>1?" are ":" is ")+n+" step"+(n>1?"s":"")+" away";});
+      STEPS.push({v:v,text:"From <b>"+v+"</b>: "+parts.join("; ")+". The farthest is "+ECC[v]+" away, so the eccentricity of "+v+" is <b>"+ECC[v]+"</b>."});
+    });
+    STEPS.push({end:true,final:true,text:"Eccentricities: "+V.map(function(v){return v+" "+ECC[v];}).join(", ")+". Diameter = "+DIAM+" (largest). Radius = "+RAD+" (smallest). Centre = {"+CENTRE.join(", ")+"} (the vertices that reach the radius)."});
+    function render(n){
+      var s=STEPS[n],d=s.v?bfs(s.v):null,h="";
+      V.forEach(function(a){V.forEach(function(b){if(a<b&&ADJ[a].indexOf(b)>=0)h+='<line class="ed" x1="'+POS[a][0]+'" y1="'+POS[a][1]+'" x2="'+POS[b][0]+'" y2="'+POS[b][1]+'"/>';});});
+      V.forEach(function(v){
+        var c="node";
+        if(s.final&&CENTRE.indexOf(v)>=0)c="node ctr";
+        else if(d&&d[v]===ECC[s.v]&&v!==s.v)c="node far";
+        if(s.v===v)c+=" nodecur";
+        h+='<circle class="'+c+'" cx="'+POS[v][0]+'" cy="'+POS[v][1]+'" r="24"/><text class="tb mid" x="'+POS[v][0]+'" y="'+(POS[v][1]-1)+'">'+v+'</text>';
+        var sub=d?String(d[v]):(s.final?"e="+ECC[v]:"");
+        h+='<text class="tm mid" x="'+POS[v][0]+'" y="'+(POS[v][1]+14)+'">'+sub+'</text>';
+      });
+      $("svg").innerHTML=h;
+      var rows="";
+      for(var k=1;k<=Math.min(n,V.length);k++){rows+='<tr'+(k<n&&!s.final?' class="past"':'')+'><td>'+V[k-1]+'</td><td>'+ECC[V[k-1]]+'</td></tr>';}
+      if(s.final)rows+='<tr class="best"><td>diameter / radius</td><td>'+DIAM+' / '+RAD+'</td></tr>';
+      $("rows").innerHTML=rows;
+    }
+    var i=0,timer=null,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function draw(){
+      var s=STEPS[i];
+      render(i);
+      $("val").textContent=i+" / "+(STEPS.length-1);
+      $("status").className="live-status"+(s.end?" ok":"");
+      $("status").innerHTML=(s.end?"<b>✓ Done.</b> ":"")+s.text;
+      $("range").value=i;
+    }
+    function stop(){clearInterval(timer);timer=null;$("play").textContent="Play";}
+    function go(n){i=Math.max(0,Math.min(STEPS.length-1,n));draw();if(i===STEPS.length-1)stop();}
+    $("play").addEventListener("click",function(){
+      if(timer){stop();return;}
+      if(i===STEPS.length-1)go(0);
+      if(reduced){go(STEPS.length-1);return;}
+      $("play").textContent="Pause";timer=setInterval(function(){go(i+1);},1700);
+    });
+    $("step").addEventListener("click",function(){stop();go(i+1);});
+    $("reset").addEventListener("click",function(){stop();go(0);});
+    $("range").max=STEPS.length-1;
+    $("range").addEventListener("input",function(){stop();go(+this.value);});
+    draw();
+  })();
+  </script><div class="vt-ex"><b>Second course exercise, solved</b><p>A company of 5 people P, S, I, O, C. P talks with everyone. S also talks with I and O. I and O talk to each other. C talks to nobody else.</p></div><ul class="ln"><li>Edges: P–S, P–I, P–O, P–C, S–I, S–O, I–O (7 edges).</li><li>Eccentricity: P = 1 (reaches everyone in one step); S, I, O and C = 2 (C is two steps away from S, I and O, going through P).</li><li><b>Diameter = 2, radius = 1, centre = {P}.</b></li></ul>
+  </div>
+</section>
+<section class="sec" id="notes">
+  <div class="note errata"><span class="tag">Notes on the original course</span>
+    <ul><li>Chapter 0 lists four blocks, but the slides come as chapters 0 to 6: block 3 is split into search strategies (ch. 3) and the e-reputation chapter, and social networks take two chapters (5 and 6).</li><li>Chapter 4 says identity is only what the company chooses to show, yet it also lists acting and computed identity, which come from your activity and the system, not from your choice. Read “manageable” as “mostly manageable”.</li><li>Chapter 4 says “2,5 trillions d’octets” per day. In French a trillion is 10<sup>18</sup>, which makes it 2.5 quintillion bytes in English; the figure is a popular estimate, not a precise count.</li><li>Chapter 5’s sector table writes “LinkedIn, Twitter, LinkedIN” for B2B (LinkedIn is listed twice). Chapter 1 lists seven types of veille, chapter 5 four types of social media veille: both are fine, they classify differently.</li><li>Chapter 6 is only available in the 2025–26 version; chapters 1 to 5 here follow the 2026–27 slides. The chapter 4 and chapter 5 content on figures (2%, 11%, 30%, 100 million) is quoted from the slides, not checked elsewhere.</li><li>Atlas Tea (section 8) is invented for practice; the TechDZ, GreenBites and NoSQL cases and the graphs are the course’s own.</li></ul>
+  </div>
+</section>
+
+<footer class="foot">Based on Mme AZZOUZ Mahdia, <i>Module Veille Technologique</i>, USTHB, 1st year Master Big Data Analytics, chapters 0 to 6, Series 1–3 and past exams. The graph and share-of-voice numbers are recomputed by <code>verify.py</code>.</footer>
+</div>
+
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>

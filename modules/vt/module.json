@@ -5,6 +5,7 @@
   "order": 7,
   "chapters": {
     "ch1": "Introduction + Generalities",
-    "ch2": "Processus de Veille"
+    "ch2": "Processus de Veille",
+    "general": "General"
   }
 }
