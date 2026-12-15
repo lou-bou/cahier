@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPSI interro: practice</title>
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (CPSI all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. */
+.cp text{font-family:var(--font-body)}
+.cp .t{fill:var(--text);font-size:12px;font-weight:500}
+.cp .tb{fill:var(--text);font-size:13px;font-weight:700}
+.cp .tm{fill:var(--text-muted);font-size:11px}
+.cp .sm{font-size:10px}
+.cp .mid{text-anchor:middle}
+.cp .end{text-anchor:end}
+.cp .dk{fill:var(--brand-ink)}
+.cp .figt{fill:var(--fig)}
+.cp .okt{fill:var(--correct)}
+.cp .badt{fill:var(--wrong)}
+.cp .box{fill:var(--surface-2);stroke:var(--border)}
+.cp .pane{fill:var(--surface);stroke:var(--border)}
+.cp .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.cp .c1{fill:var(--c1)} .cp .c2{fill:var(--c2)} .cp .c3{fill:var(--c3)} .cp .c4{fill:var(--c4)}
+.cp .now{stroke:var(--wrong);stroke-width:2.6}
+.cp .ln{stroke:var(--text-muted);stroke-width:1.3;fill:none}
+.cp .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.cp .dash{stroke-dasharray:5 4}
+.cp .hd{fill:var(--fig)}
+.cp .hdm{fill:var(--text-muted)}
+.cp .barf{fill:var(--fig)}
+.cp .barn{fill:var(--text-muted);opacity:.35}
+.cp .okf{fill:var(--correct)}
+.cp .badf{fill:var(--wrong)}
+.cp .dim{opacity:.3}
+.cp .tok{fill:var(--wrong)}
+.cp .node{fill:var(--surface);stroke:var(--text-muted);stroke-width:1.6}
+.cp .nodecur{stroke:var(--wrong);stroke-width:3.4}
+.cp .far{fill:var(--c2)}
+.cp .ctr{fill:var(--c3)}
+.cp .ed{stroke:var(--text-muted);stroke-width:1.6}
+.cp .ed.on{stroke:var(--fig);stroke-width:2.6}
+.cp .cell{fill:var(--surface);stroke:var(--border)}
+.cp .tmb{fill:var(--text-muted);font-size:11px;font-weight:600}
+.cp .cur{stroke:var(--fig);stroke-width:2.2;fill:none}
+.cp .cur2{stroke:var(--correct);stroke-width:2.2;fill:none}
+.cp .cur3{stroke:var(--text-muted);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+.cp .curw{stroke:var(--wrong);stroke-width:2.4;fill:none}
+.cp .ax{stroke:var(--text-muted);stroke-width:1.2;fill:none}
+.cp .grid{stroke:var(--border);stroke-width:1}
+.cp .area{fill:var(--fig-soft);stroke:none}
+.cp .bar{fill:var(--fig-soft);stroke:var(--fig);stroke-width:1.2}
+.cp .barh{fill:var(--c3);stroke:var(--fig);stroke-width:1.2}
+.cp .areaw{fill:var(--c2);stroke:none;opacity:.85}
+.cp .dot{fill:var(--fig)}
+.cp .dotw{fill:var(--wrong)}
+.cp .mk{stroke:var(--wrong);stroke-width:2.4}
+.cp .lg{font-size:15px;font-weight:700}
+.cp g,.cp rect,.cp circle{transition:opacity var(--dur-med) var(--ease-out)}
+.cp table.t tr.hl td, table.t tr.hl td{background:var(--fig-soft);font-weight:600}
+.intro.cp-one{grid-template-columns:minmax(0,1fr)}
+.cp-cons{display:grid;gap:var(--space-3);margin-top:var(--space-4)}
+.cp-con{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--fig);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
+.cp-term{display:flex;align-items:baseline;gap:var(--space-2);font-size:var(--text-base)}
+.cp-no{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700}
+.cp-mean{margin:var(--space-1) 0 0;max-width:var(--measure)}
+.cp-eg{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:var(--text-sm)}
+.cp-eg p{margin:2px 0 0}
+.cp-con .fig{margin-top:var(--space-3)}
+.cp-ex{margin-top:var(--space-4);background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:var(--text-sm)}
+.cp-ex>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.cp-ex p{margin:var(--space-1) 0 0}
+.cp-steps{margin:10px 0 0;padding-left:1.4em;display:grid;gap:var(--space-2)}
+.cp-steps li>b:first-child{color:var(--text)}
+.calc .scroll table.t{background:transparent}
+.cp-tf{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.cp-tf label.opt{padding:5px 14px}
+.cp-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin-top:10px}
+.cp-row>span{flex:1 1 20em;min-width:0}
+
+.cy{margin:var(--space-3) 0 0;padding:10px 14px;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--surface)}
+.cy.ok{border-style:solid;border-color:var(--correct)}
+.cy.bad{border-style:solid;border-color:var(--wrong)}
+.cy-tag{display:inline-block;margin-right:8px;font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.cy-q{margin:0 0 6px}
+.cy .mc{margin:6px 0 0;gap:6px}
+.cy label.opt{padding:6px 12px}
+.cy-num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cy input[type=text]{width:110px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.cy input[type=text].ok{border-color:var(--correct);background:var(--correct-bg)}
+.cy input[type=text].bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.cy-go{font:inherit;font-size:var(--text-sm);padding:4px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text);cursor:pointer}
+.cy-reset{display:none;margin-top:4px;padding:0;border:0;background:none;font:inherit;font-size:var(--text-xs);color:var(--text-muted);text-decoration:underline;cursor:pointer}
+.cy.ok .cy-reset,.cy.bad .cy-reset{display:inline}
+.cy-fb{margin:6px 0 0;font-size:var(--text-sm)}
+.cy-fb:empty{display:none}
+.cy.ok .cy-fb{color:var(--correct)}
+.cy.bad .cy-fb{color:var(--wrong)}
+.cy-fb span{color:var(--text)}
+.sq{margin:var(--space-4) 0 0;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2)}
+.sq-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.sq-sub{color:var(--text-muted);font-size:var(--text-sm)}
+.sq-score{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.sq-score.full{color:var(--correct)}
+.sq .cy{background:var(--surface)}
+.sq-sol{margin-top:var(--space-3)}
+.sq-sol summary{cursor:pointer;font-weight:600}
+.sq-sol ol{margin:8px 0 0;padding-left:22px}
+.sq-sol li{margin:6px 0}
+
+.cp-plain{font-size:var(--text-base)}
+.cp-formula{margin:8px 0;padding:8px 12px;border-left:3px solid var(--border);background:var(--surface-2)} .cp-eq{font-size:var(--text-base);color:var(--text);padding:3px 0;font-weight:600} .eg-set{margin:4px 0 6px} .eg-steps{margin:0;padding-left:1.6em} .eg-steps li{padding:3px 0;line-height:1.5} .cp-orig{margin:10px 0;padding:6px 10px;border:1px dashed var(--border);border-radius:var(--radius-sm)} .cp-orig summary{cursor:pointer;color:var(--text-muted);font-size:var(--text-sm)} .cp-form{margin-top:6px;padding:6px 10px;border-left:3px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:var(--text-sm)}
+.cp-sym{display:block;font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero" id="top">
+  <div>
+    <div class="eyebrow">CPSI · Interro · Practice</div>
+    <h1>Practise for the interro</h1>
+    <p class="lead">Only the interro material: counting and probability, random variables, the usual laws, samples, and reading the tables. Problem labels keep the letters of the full practice sheet, so a gap in a set is normal. <span class="fr">(Probabilités et échantillon)</span></p>
+    <div class="prog" aria-live="polite"><span id="prog-txt">0 / 0 done</span><span class="track"><span class="fill" id="prog-bar"></span></span></div>
+  </div>
+  <figure class="herofig"><svg class="cp" viewBox="0 0 300 150" role="img" aria-label="Kinds of exercise: sort and quiz, calculations, explain in words"><rect x="10" y="14" width="130" height="46" rx="8" class="c1"/><text x="75" y="33.5" class="t dk mid">sort and quiz</text><text x="75" y="48.5" class="t dk mid"><tspan class="sm">A, B, D</tspan></text><rect x="160" y="14" width="130" height="46" rx="8" class="c3"/><text x="225" y="33.5" class="t dk mid">calculations</text><text x="225" y="48.5" class="t dk mid"><tspan class="sm">C</tspan></text><rect x="85" y="84" width="130" height="46" rx="8" class="c4"/><text x="150" y="103.5" class="t dk mid">explain in words</text><text x="150" y="118.5" class="t dk mid"><tspan class="sm">E</tspan></text></svg><figcaption>Calculators allowed; every numeric answer is accepted within rounding.</figcaption></figure>
+</header>
+<nav class="toc" aria-label="Contents"><div class="part"><h3>Sets</h3><ul><li><a href="#a"><span class="n">A</span><span>Sort and match</span></a></li><li><a href="#b"><span class="n">B</span><span>Quiz</span></a></li><li><a href="#c"><span class="n">C</span><span>Calculations</span></a></li><li><a href="#d"><span class="n">D</span><span>True or false</span></a></li><li><a href="#e"><span class="n">E</span><span>Open questions</span></a></li><li><a href="#h"><span class="n">H</span><span>More from the archive</span></a></li><li><a href="#i"><span class="n">I</span><span>Reading the tables</span></a></li><li><a href="#j"><span class="n">J</span><span>Series 1: probability and games</span></a></li><li><a href="#l"><span class="n">L</span><span>Series 2: densities and the normal law</span></a></li><li><a href="#m"><span class="n">M</span><span>Series 3: sampling</span></a></li><li><a href="#n"><span class="n">N</span><span>Series 4: estimators</span></a></li><li><a href="#p"><span class="n">P</span><span>The 2025–26 test, as an interrogation</span></a></li></ul></div></nav>
+
+<section class="sec" id="a">
+  <div class="sec-h"><span class="num">A</span><h2>Sort and match <span class="fr">(classer)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Three sets of dropdowns. Check gives feedback on each line.</p>
+<article class="prob" id="p-A1">
+  <div class="ph"><span class="pid">A1</span><span class="pt">Which law?</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A1"><span>done</span></label></div>
+  <div class="pq"><p>Which usual law fits each situation?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A1-1">Number of accidents on a given road in one week</label></td><td><select id="q-A1-1" data-ans="2"><option value="">choose…</option><option value="0">Bernoulli</option><option value="1">Binomial</option><option value="2">Poisson</option><option value="3">Geometric</option><option value="4">Exponential</option><option value="5">Normal</option></select></td></tr><tr><td><label for="q-A1-2">Heights of adults, clustered round an average</label></td><td><select id="q-A1-2" data-ans="5"><option value="">choose…</option><option value="0">Bernoulli</option><option value="1">Binomial</option><option value="2">Poisson</option><option value="3">Geometric</option><option value="4">Exponential</option><option value="5">Normal</option></select></td></tr><tr><td><label for="q-A1-3">One match is struck: it lights or it does not</label></td><td><select id="q-A1-3" data-ans="0"><option value="">choose…</option><option value="0">Bernoulli</option><option value="1">Binomial</option><option value="2">Poisson</option><option value="3">Geometric</option><option value="4">Exponential</option><option value="5">Normal</option></select></td></tr><tr><td><label for="q-A1-4">Number of die throws up to and including the first 6</label></td><td><select id="q-A1-4" data-ans="3"><option value="">choose…</option><option value="0">Bernoulli</option><option value="1">Binomial</option><option value="2">Poisson</option><option value="3">Geometric</option><option value="4">Exponential</option><option value="5">Normal</option></select></td></tr><tr><td><label for="q-A1-5">Number of lit matches out of 15 struck</label></td><td><select id="q-A1-5" data-ans="1"><option value="">choose…</option><option value="0">Bernoulli</option><option value="1">Binomial</option><option value="2">Poisson</option><option value="3">Geometric</option><option value="4">Exponential</option><option value="5">Normal</option></select></td></tr><tr><td><label for="q-A1-6">Waiting time for a bus, with no memory of past waiting</label></td><td><select id="q-A1-6" data-ans="4"><option value="">choose…</option><option value="0">Bernoulli</option><option value="1">Binomial</option><option value="2">Poisson</option><option value="3">Geometric</option><option value="4">Exponential</option><option value="5">Normal</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Number of accidents on a given road in one week: <b>Poisson</b></li><li>Heights of adults, clustered round an average: <b>Normal</b></li><li>One match is struck: it lights or it does not: <b>Bernoulli</b></li><li>Number of die throws up to and including the first 6: <b>Geometric</b></li><li>Number of lit matches out of 15 struck: <b>Binomial</b></li><li>Waiting time for a bus, with no memory of past waiting: <b>Exponential</b></li></ul><p>Count successes in n trials: binomial. Count rare events in a period: Poisson. Wait for the first success: geometric (trials) or exponential (continuous time).</p></div></details>
+</article>
+</section>
+<section class="sec" id="b">
+  <div class="sec-h"><span class="num">B</span><h2>Quiz <span class="fr">(QCM)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Ten multiple-choice questions.</p>
+<article class="prob" id="p-B1">
+  <div class="ph"><span class="pid">B1</span><span class="pt">Conditional probability</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B1"><span>done</span></label></div>
+  <div class="pq"><p>P(A) = 0.5, P(B) = 0.4 and P(A ∩ B) = 0.2. What is P(A | B)? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-B1" id="q-B1-1" value="0"><span>a) 0.4</span></label><label class="opt"><input type="radio" name="q-B1" id="q-B1-2" value="1"><span>b) 0.5</span></label><label class="opt"><input type="radio" name="q-B1" id="q-B1-3" value="2"><span>c) 0.2</span></label><label class="opt"><input type="radio" name="q-B1" id="q-B1-4" value="3"><span>d) 0.1</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>0.5</b>. P(A | B) = P(A ∩ B) ÷ P(B) = 0.2 ÷ 0.4 = 0.5. (It also equals P(A), so A and B are independent.)</p></div></details>
+</article>
+<article class="prob" id="p-B2">
+  <div class="ph"><span class="pid">B2</span><span class="pt">Variance rules</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B2"><span>done</span></label></div>
+  <div class="pq"><p>Var(X) = 4. What is Var(3X + 2)? <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-B2" id="q-B2-1" value="0"><span>a) 12</span></label><label class="opt"><input type="radio" name="q-B2" id="q-B2-2" value="1"><span>b) 38</span></label><label class="opt"><input type="radio" name="q-B2" id="q-B2-3" value="2"><span>c) 14</span></label><label class="opt"><input type="radio" name="q-B2" id="q-B2-4" value="3"><span>d) 36</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>36</b>. Var(aX + b) = a²·Var(X): the shift +2 changes nothing and the factor 3 is squared: 9 × 4 = 36.</p></div></details>
+</article>
+<article class="prob" id="p-B3">
+  <div class="ph"><span class="pid">B3</span><span class="pt">Poisson law</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B3"><span>done</span></label></div>
+  <div class="pq"><p>X follows a Poisson law with mean 3. What is Var(X)? <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-B3" id="q-B3-1" value="0"><span>a) 3</span></label><label class="opt"><input type="radio" name="q-B3" id="q-B3-2" value="1"><span>b) 9</span></label><label class="opt"><input type="radio" name="q-B3" id="q-B3-3" value="2"><span>c) 1/3</span></label><label class="opt"><input type="radio" name="q-B3" id="q-B3-4" value="3"><span>d) √3</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>3</b>. For a Poisson law the variance equals the mean, λ.</p></div></details>
+</article>
+<article class="prob" id="p-B4">
+  <div class="ph"><span class="pid">B4</span><span class="pt">Standard error</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B4"><span>done</span></label></div>
+  <div class="pq"><p>A sample of n = 25 values comes from a population with σ = 10. What is the standard deviation of X̄? <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-B4" id="q-B4-1" value="0"><span>a) 10</span></label><label class="opt"><input type="radio" name="q-B4" id="q-B4-2" value="1"><span>b) 0.4</span></label><label class="opt"><input type="radio" name="q-B4" id="q-B4-3" value="2"><span>c) 2</span></label><label class="opt"><input type="radio" name="q-B4" id="q-B4-4" value="3"><span>d) 4</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>2</b>. σ/√n = 10/5 = 2. (4 would be the variance σ²/n.)</p></div></details>
+</article>
+<article class="prob" id="p-B5">
+  <div class="ph"><span class="pid">B5</span><span class="pt">Central limit theorem</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B5"><span>done</span></label></div>
+  <div class="pq"><p>n = 50 values are drawn from a skewed population with mean μ and variance σ². The sample mean X̄ is approximately… <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-B5" id="q-B5-1" value="0"><span>a) skewed like the population, with mean μ</span></label><label class="opt"><input type="radio" name="q-B5" id="q-B5-2" value="1"><span>b) normal, with mean μ and variance σ²</span></label><label class="opt"><input type="radio" name="q-B5" id="q-B5-3" value="2"><span>c) uniform over the range of the sample</span></label><label class="opt"><input type="radio" name="q-B5" id="q-B5-4" value="3"><span>d) normal, with mean μ and variance σ²/n</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Normal, with mean μ and variance σ²/n</b>. The CLT gives a normal curve for X̄ whatever the population, with variance σ²/n.</p></div></details>
+</article>
+<article class="prob" id="p-B6">
+  <div class="ph"><span class="pid">B6</span><span class="pt">Bias of S²</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B6"><span>done</span></label></div>
+  <div class="pq"><p>For S² = (1/n)Σ(Xᵢ − X̄)², what is E(S²)? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-B6" id="q-B6-1" value="0"><span>a) σ²/(n−1)</span></label><label class="opt"><input type="radio" name="q-B6" id="q-B6-2" value="1"><span>b) (n−1)σ²/n</span></label><label class="opt"><input type="radio" name="q-B6" id="q-B6-3" value="2"><span>c) nσ²/(n−1)</span></label><label class="opt"><input type="radio" name="q-B6" id="q-B6-4" value="3"><span>d) (n+1)σ²/n</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>(n−1)σ²/n</b>. S² underestimates σ² by the factor (n−1)/n. Multiplying by n/(n−1) gives the unbiased S′².</p></div></details>
+</article>
+</section>
+<section class="sec" id="c">
+  <div class="sec-h"><span class="num">C</span><h2>Calculations <span class="fr">(calculs)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Type each answer; a value within rounding is accepted. Check marks each box green or red.</p>
+<article class="prob" id="p-C1">
+  <div class="ph"><span class="pid">C1</span><span class="pt">Bayes: a medical test</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-C1"><span>done</span></label></div>
+  <div class="pq"><p>1% of people have a disease. A test is positive for 95% of ill people and for 10% of healthy people. Give answers with 4 decimals.</p><div class="scalars"><label class="sc"><span>P(positive)</span><input type="text" inputmode="decimal" id="q-C1-1" data-ans="0.1085" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>P(ill | positive)</span><input type="text" inputmode="decimal" id="q-C1-2" data-ans="0.0876" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(positive) = <b>0.1085</b></li><li>P(ill | positive) = <b>0.0876</b></li></ul><p>P(pos) = 0.01×0.95 + 0.99×0.10 = 0.0095 + 0.099 = 0.1085. Bayes: 0.0095 ÷ 0.1085 = 0.0876. Even after a positive test, illness is unlikely (about 9%), because it is rare.</div></details>
+</article>
+<article class="prob" id="p-C2">
+  <div class="ph"><span class="pid">C2</span><span class="pt">Binomial</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-C2"><span>done</span></label></div>
+  <div class="pq"><p>A fair coin is tossed 6 times. X = number of heads, so X ~ B(6; 0.5). Give P(X = 2) with 4 decimals.</p><div class="scalars"><label class="sc"><span>E(X)</span><input type="text" inputmode="decimal" id="q-C2-1" data-ans="3" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>Var(X)</span><input type="text" inputmode="decimal" id="q-C2-2" data-ans="1.5" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>P(X = 2)</span><input type="text" inputmode="decimal" id="q-C2-3" data-ans="0.2344" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>E(X) = <b>3</b></li><li>Var(X) = <b>1.5</b></li><li>P(X = 2) = <b>0.2344</b></li></ul><p>E = np = 3, Var = np(1−p) = 1.5, P(X = 2) = C(6,2)/64 = 15/64 = 0.2344.</p></div></details>
+</article>
+<article class="prob" id="p-C3">
+  <div class="ph"><span class="pid">C3</span><span class="pt">Summary numbers</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-C3"><span>done</span></label></div>
+  <div class="pq"><p>A sample of n = 5 values: 2, 4, 4, 6, 9.</p><div class="scalars"><label class="sc"><span>Mean</span><input type="text" inputmode="decimal" id="q-C3-1" data-ans="5.0" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>Median</span><input type="text" inputmode="decimal" id="q-C3-2" data-ans="4" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>S² (divide by n)</span><input type="text" inputmode="decimal" id="q-C3-3" data-ans="5.6" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>S′² (divide by n − 1)</span><input type="text" inputmode="decimal" id="q-C3-4" data-ans="7.0" data-tol="0.01" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Mean = <b>5.0</b></li><li>Median = <b>4</b></li><li>S² (divide by n) = <b>5.6</b></li><li>S′² (divide by n − 1) = <b>7.0</b></li></ul><p>Gaps from 5: −3, −1, −1, 1, 4; squares 9, 1, 1, 1, 16, sum 28. S² = 28/5 = 5.6, S′² = 28/4 = 7.</p></div></details>
+</article>
+<article class="prob" id="p-C4">
+  <div class="ph"><span class="pid">C4</span><span class="pt">Sampling distributions</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-C4"><span>done</span></label></div>
+  <div class="pq"><p>A population is N(100; 144), so σ = 12. A sample of n = 36 is drawn. Give P(X̄ < 102) with 4 decimals.</p><div class="scalars"><label class="sc"><span>Standard error of X̄</span><input type="text" inputmode="decimal" id="q-C4-1" data-ans="2" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>P(X̄ < 102)</span><input type="text" inputmode="decimal" id="q-C4-2" data-ans="0.8413" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>E(S²)</span><input type="text" inputmode="decimal" id="q-C4-3" data-ans="140" data-tol="0.1" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Standard error of X̄ = <b>2</b></li><li>P(X̄ < 102) = <b>0.8413</b></li><li>E(S²) = <b>140</b></li></ul><p>σ/√n = 12/6 = 2. z = (102 − 100)/2 = 1, Φ(1) = 0.8413. E(S²) = (35/36) × 144 = 140.</p></div></details>
+</article>
+</section>
+<section class="sec" id="d">
+  <div class="sec-h"><span class="num">D</span><h2>True or false <span class="fr">(vrai ou faux)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Each statement is checked on its own.</p>
+<article class="prob" id="p-D1">
+  <div class="ph"><span class="pid">D1</span><span class="pt">True or false: probability</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-D1"><span>done</span></label></div>
+  <div class="pq"><p>Say whether each statement is true or false.</p><div class="cp-row"><span>The probability of an exact value of a continuous random variable is 0.</span><div class="mc cp-tf" data-ans="0"><label class="opt"><input type="radio" name="q-D1-1" id="q-D1-1a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D1-1" id="q-D1-1b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>Var(X + Y) = Var(X) + Var(Y) for any two variables X and Y.</span><div class="mc cp-tf" data-ans="1"><label class="opt"><input type="radio" name="q-D1-2" id="q-D1-2a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D1-2" id="q-D1-2b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>For the standard normal law, P(−1 < Z < 1) is about 0.68.</span><div class="mc cp-tf" data-ans="0"><label class="opt"><input type="radio" name="q-D1-3" id="q-D1-3a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D1-3" id="q-D1-3b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>A Poisson law has a larger mean than variance.</span><div class="mc cp-tf" data-ans="1"><label class="opt"><input type="radio" name="q-D1-4" id="q-D1-4a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D1-4" id="q-D1-4b" value="1"><span>False</span></label></div></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>True.</b> Only intervals have positive probability; the density gives their area.</li><li><b>False.</b> It needs X and Y independent (or uncorrelated).</li><li><b>True.</b> 2Φ(1) − 1 = 0.6827.</li><li><b>False.</b> They are equal, both λ.</li></ul></div></details>
+</article>
+<article class="prob" id="p-D2">
+  <div class="ph"><span class="pid">D2</span><span class="pt">True or false: inference</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-D2"><span>done</span></label></div>
+  <div class="pq"><p>Say whether each statement is true or false.</p><div class="cp-row"><span>A statistic may contain the unknown parameter θ.</span><div class="mc cp-tf" data-ans="1"><label class="opt"><input type="radio" name="q-D2-1" id="q-D2-1a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D2-1" id="q-D2-1b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>An unbiased estimator can still be very imprecise.</span><div class="mc cp-tf" data-ans="0"><label class="opt"><input type="radio" name="q-D2-2" id="q-D2-2a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D2-2" id="q-D2-2b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>Doubling the sample size halves the width of a confidence interval.</span><div class="mc cp-tf" data-ans="1"><label class="opt"><input type="radio" name="q-D2-3" id="q-D2-3a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D2-3" id="q-D2-3b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>The maximum likelihood estimate is the parameter value that makes the observed data most probable.</span><div class="mc cp-tf" data-ans="0"><label class="opt"><input type="radio" name="q-D2-4" id="q-D2-4a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D2-4" id="q-D2-4b" value="1"><span>False</span></label></div></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>False.</b> A statistic is computed from the sample alone.</li><li><b>True.</b> Unbiased only says the average is right; the variance can be large (e.g. X₁ alone).</li><li><b>False.</b> The width shrinks like 1/√n, so you need four times the data.</li><li><b>True.</b> That is its definition: the top of the likelihood curve.</li></ul></div></details>
+</article>
+</section>
+<section class="sec" id="e">
+  <div class="sec-h"><span class="num">E</span><h2>Open questions <span class="fr">(questions ouvertes)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Write your own answer, then compare with the solution. Not auto-checked.</p>
+<article class="prob" id="p-E1">
+  <div class="ph"><span class="pid">E1</span><span class="pt">Why S² is biased</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-E1"><span>done</span></label></div>
+  <div class="pq"><p>In your own words: why is S² = (1/n)Σ(Xᵢ − X̄)² smaller than σ² on average, and how do you fix it?</p><textarea id="q-E1-1" rows="4" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>The values are measured from their own mean X̄, which is by construction the point closest to all of them, so the gaps are a little smaller than the gaps from the true μ. On average S² = (n−1)/n × σ². Multiply by n/(n−1) (divide by n−1 instead of n) to get the unbiased S′².</p></div></details>
+</article>
+</section>
+<section class="sec" id="h">
+  <div class="sec-h"><span class="num">H</span><h2>More from the archive <span class="fr">(autres exercices)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Exam, series and handwritten-solution exercises added after the full archive review.</p>
+<article class="prob" id="p-H1">
+  <div class="ph"><span class="pid">H1</span><span class="pt">Die and urns (Proba 1 exam)</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-H1"><span>done</span></label></div>
+  <div class="pq"><p>A die gives 1 with probability 1/4, 4 with probability 3/8, and 2, 3, 5 equally likely. If the result is prime a ball is drawn from urn A (4 red, 6 black), otherwise from urn B (1 red, 9 black).</p><div class="scalars"><label class="sc"><span>P(red ball), 4 decimals</span><input type="text" inputmode="decimal" id="q-H1-1" data-ans="0.2125" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>P(urn A | black ball), 4 decimals</span><input type="text" inputmode="decimal" id="q-H1-2" data-ans="0.2857" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(red ball), 4 decimals = <b>0.2125</b></li><li>P(urn A | black ball), 4 decimals = <b>0.2857</b></li></ul><p>P(prime) = 3 × 1/8 = 0.375. P(red) = 0.375 × 0.4 + 0.625 × 0.1 = 0.2125. P(A | black) = 0.375 × 0.6 ÷ 0.7875 = 2/7.</p></div></details>
+</article>
+<article class="prob" id="p-H2">
+  <div class="ph"><span class="pid">H2</span><span class="pt">CLT against Chebyshev (Proba 2 exam)</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-H2"><span>done</span></label></div>
+  <div class="pq"><p>X₁, …, X₂₅ are independent with mean 160 and standard deviation 40.</p><div class="scalars"><label class="sc"><span>P(150 ≤ X̄ ≤ 170) by the CLT, 4 decimals</span><input type="text" inputmode="decimal" id="q-H2-1" data-ans="0.7887" data-tol="0.002" autocomplete="off"></label><label class="sc"><span>Chebyshev lower bound for the same probability</span><input type="text" inputmode="decimal" id="q-H2-2" data-ans="0.36" data-tol="0.005" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(150 ≤ X̄ ≤ 170) by the CLT, 4 decimals = <b>0.7887</b></li><li>Chebyshev lower bound for the same probability = <b>0.36</b></li></ul><p>The mean X̄ has standard deviation 40 ÷ 5 = 8. CLT: 2Φ(1.25) − 1 = 0.7887. Chebyshev: 1 − 64/100 = 0.36.</p></div></details>
+</article>
+<article class="prob" id="p-H3">
+  <div class="ph"><span class="pid">H3</span><span class="pt">Hypergeometric draw</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-H3"><span>done</span></label></div>
+  <div class="pq"><p>A box holds 20 items, 8 defective. Draw 5 without replacement. X = number of defective items drawn.</p><div class="scalars"><label class="sc"><span>P(X = 2), 4 decimals</span><input type="text" inputmode="decimal" id="q-H3-1" data-ans="0.3973" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>E(X)</span><input type="text" inputmode="decimal" id="q-H3-2" data-ans="2" data-tol="0.01" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(X = 2), 4 decimals = <b>0.3973</b></li><li>E(X) = <b>2</b></li></ul><p>P(X = 2) = C(8,2) C(12,3) ÷ C(20,5) = 28 × 220 ÷ 15 504 = 0.3973. E(X) = 5 × 8/20 = 2.</p></div></details>
+</article>
+<article class="prob" id="p-H4">
+  <div class="ph"><span class="pid">H4</span><span class="pt">Lorries at a dock</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-H4"><span>done</span></label></div>
+  <div class="pq"><p>On average one lorry arrives every 2 days, independently, so the number X arriving in a day is Poisson with λ = 0.5.</p><div class="scalars"><label class="sc"><span>P(at least 2 arrive), 4 decimals</span><input type="text" inputmode="decimal" id="q-H4-1" data-ans="0.0902" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>P(at most 3 arrive), 4 decimals</span><input type="text" inputmode="decimal" id="q-H4-2" data-ans="0.9982" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(at least 2 arrive), 4 decimals = <b>0.0902</b></li><li>P(at most 3 arrive), 4 decimals = <b>0.9982</b></li></ul><p>1 − e<sup>−0.5</sup>(1 + 0.5) = 0.0902. P(X ≤ 3) = 0.9982.</p></div></details>
+</article>
+<article class="prob" id="p-H5">
+  <div class="ph"><span class="pid">H5</span><span class="pt">Density 3x² and a change of variable</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-H5"><span>done</span></label></div>
+  <div class="pq"><p>X has density 3x² on [0, 1].</p><div class="scalars"><label class="sc"><span>Median of X, 4 decimals</span><input type="text" inputmode="decimal" id="q-H5-1" data-ans="0.7937" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>Var(X), 4 decimals</span><input type="text" inputmode="decimal" id="q-H5-2" data-ans="0.0375" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>Value of f_Y(0) for Y = −3X + 1 (fraction as decimal, 4 decimals)</span><input type="text" inputmode="decimal" id="q-H5-3" data-ans="0.1111" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Median of X, 4 decimals = <b>0.7937</b></li><li>Var(X), 4 decimals = <b>0.0375</b></li><li>Value of f_Y(0) for Y = −3X + 1 (fraction as decimal, 4 decimals) = <b>0.1111</b></li></ul><p>F(x) = x³ so the median is 0.5<sup>1/3</sup>. E(X) = 3/4, E(X²) = 3/5, Var = 3/80. Y = −3X + 1 has density (1 − y)² ÷ 9, which is 1/9 at y = 0.</p></div></details>
+</article>
+<article class="prob" id="p-H7">
+  <div class="ph"><span class="pid">H7</span><span class="pt">Spread and trimmed mean</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-H7"><span>done</span></label></div>
+  <div class="pq"><p>Sales: 12, 15, 14, 16, 18, 17, 19, 21, 20, 22, 25, 27 (mean 18.83 and standard deviation 4.26, dividing by n).</p><div class="scalars"><label class="sc"><span>Coefficient of variation of the twelve sales, in %</span><input type="text" inputmode="decimal" id="q-H7-1" data-ans="22.6" data-tol="0.2" autocomplete="off"></label><label class="sc"><span>Trimmed mean (drop the smallest and largest)</span><input type="text" inputmode="decimal" id="q-H7-2" data-ans="18.7" data-tol="0.02" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Coefficient of variation of the twelve sales, in % = <b>22.6</b></li><li>Trimmed mean (drop the smallest and largest) = <b>18.7</b></li></ul><p>CV = 4.26 ÷ 18.83 = 22.6%. Without 12 and 27 the ten values sum to 187, so the trimmed mean is 18.7.</p></div></details>
+</article>
+<article class="prob" id="p-H11">
+  <div class="ph"><span class="pid">H11</span><span class="pt">Sum of Poisson variables</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-H11"><span>done</span></label></div>
+  <div class="pq"><p>X is Poisson(2) and Y is Poisson(3), independent. Then X + Y is… <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-H11" id="q-H11-1" value="0"><span>a) Poisson with mean 6</span></label><label class="opt"><input type="radio" name="q-H11" id="q-H11-2" value="1"><span>b) Poisson with mean 5</span></label><label class="opt"><input type="radio" name="q-H11" id="q-H11-3" value="2"><span>c) binomial B(5; 0.5)</span></label><label class="opt"><input type="radio" name="q-H11" id="q-H11-4" value="3"><span>d) normal with mean 5 and variance 6</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Poisson with mean 5</b>. Poisson laws add their means. By convolution P(X + Y = 3) = 0.1404 = e⁻⁵ 5³/3!.</p></div></details>
+</article>
+</section>
+<section class="sec" id="i">
+  <div class="sec-h"><span class="num">I</span><h2>Reading the tables <span class="fr">(lecture des tables)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Normal, Student, χ² and Fisher tables of the archive.</p>
+<article class="prob" id="p-I1">
+  <div class="ph"><span class="pid">I1</span><span class="pt">Reading the normal table</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-I1"><span>done</span></label></div>
+  <div class="pq"><p>Z is standard normal. Use the table of Φ (area to the left), 4 decimals.</p><div class="scalars"><label class="sc"><span>P(Z < 1.24)</span><input type="text" inputmode="decimal" id="q-I1-1" data-ans="0.8925" data-tol="0.0006" autocomplete="off"></label><label class="sc"><span>P(Z > 1.24)</span><input type="text" inputmode="decimal" id="q-I1-2" data-ans="0.1075" data-tol="0.0006" autocomplete="off"></label><label class="sc"><span>P(−1.96 < Z < 1.96)</span><input type="text" inputmode="decimal" id="q-I1-3" data-ans="0.9500" data-tol="0.0006" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(Z < 1.24) = <b>0.8925</b></li><li>P(Z > 1.24) = <b>0.1075</b></li><li>P(−1.96 < Z < 1.96) = <b>0.9500</b></li></ul><p>Φ(1.24) = 0.8925; the right tail is 1 − 0.8925 = 0.1075; the middle area is 2Φ(1.96) − 1 = 0.95.</p></div></details>
+</article>
+<article class="prob" id="p-I2">
+  <div class="ph"><span class="pid">I2</span><span class="pt">Student and χ² points</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-I2"><span>done</span></label></div>
+  <div class="pq"><p>Read the critical points from the Student and χ² tables.</p><div class="scalars"><label class="sc"><span>t, 12 df, two-sided 5%</span><input type="text" inputmode="decimal" id="q-I2-1" data-ans="2.179" data-tol="0.002" autocomplete="off"></label><label class="sc"><span>t, 8 df, one-sided 5%</span><input type="text" inputmode="decimal" id="q-I2-2" data-ans="1.860" data-tol="0.002" autocomplete="off"></label><label class="sc"><span>χ², 10 df, upper 5%</span><input type="text" inputmode="decimal" id="q-I2-3" data-ans="18.31" data-tol="0.02" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>t, 12 df, two-sided 5% = <b>2.179</b></li><li>t, 8 df, one-sided 5% = <b>1.860</b></li><li>χ², 10 df, upper 5% = <b>18.31</b></li></ul><p>Two-sided 5% means 2.5% in each tail, so t₁₂;.₉₇₅ = 2.179. One-sided 5% is t₈;.₉₅ = 1.860. χ²₁₀ upper 5% = 18.31.</p></div></details>
+</article>
+<article class="prob" id="p-I3">
+  <div class="ph"><span class="pid">I3</span><span class="pt">Fisher and interpolation</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-I3"><span>done</span></label></div>
+  <div class="pq"><p>Fisher tables print only upper tails.</p><div class="scalars"><label class="sc"><span>Upper 5% point of F(5, 10)</span><input type="text" inputmode="decimal" id="q-I3-1" data-ans="3.326" data-tol="0.005" autocomplete="off"></label><label class="sc"><span>Lower 5% point of F(10, 5), 4 decimals</span><input type="text" inputmode="decimal" id="q-I3-2" data-ans="0.3007" data-tol="0.002" autocomplete="off"></label><label class="sc"><span>Interpolated t₄₅;.₉₇₅ from the rows 40 (2.021) and 60 (2.000), in 1/df, 3 decimals</span><input type="text" inputmode="decimal" id="q-I3-3" data-ans="2.014" data-tol="0.002" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Upper 5% point of F(5, 10) = <b>3.326</b></li><li>Lower 5% point of F(10, 5), 4 decimals = <b>0.3007</b></li><li>Interpolated t₄₅;.₉₇₅ from the rows 40 (2.021) and 60 (2.000), in 1/df, 3 decimals = <b>2.014</b></li></ul><p>Upper 5% of F(5, 10) is 3.326. The lower 5% point of F(10, 5) is the reciprocal of the upper 5% point of F(5, 10): 1 ÷ 3.326 = 0.3007. Interpolating in 1/df gives 2.014.</p></div></details>
+</article>
+<article class="prob" id="p-I4">
+  <div class="ph"><span class="pid">I4</span><span class="pt">Which column?</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-I4"><span>done</span></label></div>
+  <div class="pq"><p>A two-sided test at 5% uses the Student table. Which cumulative column gives the critical value? <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-I4" id="q-I4-1" value="0"><span>a) p = 0.9995</span></label><label class="opt"><input type="radio" name="q-I4" id="q-I4-2" value="1"><span>b) p = 0.95</span></label><label class="opt"><input type="radio" name="q-I4" id="q-I4-3" value="2"><span>c) p = 0.9</span></label><label class="opt"><input type="radio" name="q-I4" id="q-I4-4" value="3"><span>d) p = 0.975</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>P = 0.975</b>. Two-sided 5% leaves 2.5% in each tail, so you need the point with 97.5% to its left. Column 0.95 is for one-sided tests at 5%.</p></div></details>
+</article>
+<article class="prob" id="p-I5">
+  <div class="ph"><span class="pid">I5</span><span class="pt">A lower Fisher point</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-I5"><span>done</span></label></div>
+  <div class="pq"><p>The tables give upper points only. The lower 5% point of F(8, 12) equals… <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-I5" id="q-I5-1" value="0"><span>a) 1 ÷ upper 5% point of F(12, 8)</span></label><label class="opt"><input type="radio" name="q-I5" id="q-I5-2" value="1"><span>b) the upper 95% point of F(8, 12)</span></label><label class="opt"><input type="radio" name="q-I5" id="q-I5-3" value="2"><span>c) 1 ÷ the upper 5% point of F(8, 12)</span></label><label class="opt"><input type="radio" name="q-I5" id="q-I5-4" value="3"><span>d) the upper 5% point of F(12, 8)</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>1 ÷ upper 5% point of F(12, 8)</b>. Swap the two degrees of freedom and take the reciprocal. Swapping alone or inverting alone is not enough.</p></div></details>
+</article>
+</section>
+<section class="sec" id="j">
+  <div class="sec-h"><span class="num">J</span><h2>Series 1: probability and games <span class="fr">(série 1)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">From the 2021–22 series and its handwritten corrections (TD 1 to TD 3).</p>
+<article class="prob" id="p-J1">
+  <div class="ph"><span class="pid">J1</span><span class="pt">Unknown weights on a universe</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-J1"><span>done</span></label></div>
+  <div class="pq"><p>A web site has six versions with probabilities a, 5/21, 1/21 (French: normal, small, medium) and 4/21, b, 3/21 (English). There are twice as many English users as French ones. Find a and b (decimals, 4 places), then the share of small-screen versions (the 5/21 and b ones).</p><div class="scalars"><label class="sc"><span>a</span><input type="text" inputmode="decimal" id="q-J1-1" data-ans="0.0476" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>b</span><input type="text" inputmode="decimal" id="q-J1-2" data-ans="0.3333" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>share of small-screen versions, in %</span><input type="text" inputmode="decimal" id="q-J1-3" data-ans="57.14" data-tol="0.05" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>a = <b>0.0476</b></li><li>b = <b>0.3333</b></li><li>share of small-screen versions, in % = <b>57.14</b></li></ul><p>a + b = 8/21 and b − 2a = 5/21 give a = 1/21, b = 7/21. Small screens: 5/21 + 7/21 = 12/21 = 57.14%.</p></div></details>
+</article>
+<article class="prob" id="p-J2">
+  <div class="ph"><span class="pid">J2</span><span class="pt">Die, urns and counters</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-J2"><span>done</span></label></div>
+  <div class="pq"><p>A fair die picks an urn: 1, 2 or 3 urn A (2 red, 3 blue), 4 or 5 urn B (2 blue, 4 green), 6 urn C (1 green, 1 red). Then one counter is drawn from that urn.</p><div class="scalars"><label class="sc"><span>P(red)</span><input type="text" inputmode="decimal" id="q-J2-1" data-ans="0.2833" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>P(urn B | green)</span><input type="text" inputmode="decimal" id="q-J2-2" data-ans="0.7273" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(red) = <b>0.2833</b></li><li>P(urn B | green) = <b>0.7273</b></li></ul><p>P(red) = 2/5 × 1/2 + 0 + 1/2 × 1/6 = 17/60. P(green) = 2/3 × 1/3 + 1/2 × 1/6 = 11/36, so P(B | green) = (2/9) ÷ (11/36) = 8/11.</p></div></details>
+</article>
+<article class="prob" id="p-J3">
+  <div class="ph"><span class="pid">J3</span><span class="pt">Bayes and a conditional complement</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-J3"><span>done</span></label></div>
+  <div class="pq"><p>A fair die picks an urn: 1, 2 or 3 urn A (2 red, 3 blue), 4 or 5 urn B (2 blue, 4 green), 6 urn C (1 green, 1 red); then one counter is drawn from that urn. A blue counter comes out: what is the chance the die showed 3? And given that the die showed 3 or 6, what is the chance the counter is not green?</p><div class="scalars"><label class="sc"><span>P(die was 3 | blue)</span><input type="text" inputmode="decimal" id="q-J3-1" data-ans="0.2432" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>P(not green | die was 3 or 6)</span><input type="text" inputmode="decimal" id="q-J3-2" data-ans="0.7500" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(die was 3 | blue) = <b>0.2432</b></li><li>P(not green | die was 3 or 6) = <b>0.7500</b></li></ul><p>P(blue) = 3/5 × 1/2 + 1/3 × 1/3 = 37/90, so P(3 | blue) = (3/5 × 1/6) ÷ (37/90) = 9/37. P(green | 3 or 6) = (1/2 × 1/6) ÷ (1/3) = 1/4, so the complement is 3/4.</p></div></details>
+</article>
+<article class="prob" id="p-J4">
+  <div class="ph"><span class="pid">J4</span><span class="pt">Independence test</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-J4"><span>done</span></label></div>
+  <div class="pq"><p>In the urn game of J2, are the events “urn C chosen” and “red counter” independent? <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-J4" id="q-J4-1" value="0"><span>a) yes, P(C and red) = 17/360 = P(C) P(red)</span></label><label class="opt"><input type="radio" name="q-J4" id="q-J4-2" value="1"><span>b) yes, because the die decides the urn alone</span></label><label class="opt"><input type="radio" name="q-J4" id="q-J4-3" value="2"><span>c) no: P(C and red) = 1/12, not 17/360</span></label><label class="opt"><input type="radio" name="q-J4" id="q-J4-4" value="3"><span>d) no, because they cannot happen together</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>No: P(C and red) = 1/12, not 17/360</b>. P(C ∩ red) = 1/6 × 1/2 = 1/12 = 30/360, while P(C) × P(red) = 1/6 × 17/60 = 17/360. They differ, so the events are not independent; they can happen together.</p></div></details>
+</article>
+<article class="prob" id="p-J5">
+  <div class="ph"><span class="pid">J5</span><span class="pt">Screen protectors</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-J5"><span>done</span></label></div>
+  <div class="pq"><p>Phones have a 4, 4.7 or 5 inch screen; 30% have 4 inches. A protector is owned by 30%, 25% and 40% of the three groups, and 34% of all owners have one. Find the two unknown shares, then the two conditional probabilities.</p><div class="scalars"><label class="sc"><span>P(4.7 inches)</span><input type="text" inputmode="decimal" id="q-J5-1" data-ans="0.20" data-tol="0.005" autocomplete="off"></label><label class="sc"><span>P(5 inches)</span><input type="text" inputmode="decimal" id="q-J5-2" data-ans="0.50" data-tol="0.005" autocomplete="off"></label><label class="sc"><span>P(5 inches | protector)</span><input type="text" inputmode="decimal" id="q-J5-3" data-ans="0.5882" data-tol="0.002" autocomplete="off"></label><label class="sc"><span>P(5 inches | protector and not 4.7 inches)</span><input type="text" inputmode="decimal" id="q-J5-4" data-ans="0.6897" data-tol="0.002" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(4.7 inches) = <b>0.20</b></li><li>P(5 inches) = <b>0.50</b></li><li>P(5 inches | protector) = <b>0.5882</b></li><li>P(5 inches | protector and not 4.7 inches) = <b>0.6897</b></li></ul><p>x + y = 0.7 and 0.09 + 0.25x + 0.4y = 0.34 give x = 0.2, y = 0.5. Bayes: 0.4 × 0.5 ÷ 0.34 = 0.588; and 0.2 ÷ (0.09 + 0.2) = 0.690.</p></div></details>
+</article>
+<article class="prob" id="p-J6">
+  <div class="ph"><span class="pid">J6</span><span class="pt">Two games</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-J6"><span>done</span></label></div>
+  <div class="pq"><p>Game 1: throw a die; 1, 2 or 3 wins that many units, 4, 5 or 6 loses 2. Variant: on 4, 5 or 6 throw again; if the new die shows 3 or less win 3, otherwise lose 5.</p><div class="scalars"><label class="sc"><span>E(X), the first game</span><input type="text" inputmode="decimal" id="q-J6-1" data-ans="0.00" data-tol="0.005" autocomplete="off"></label><label class="sc"><span>Var(X)</span><input type="text" inputmode="decimal" id="q-J6-2" data-ans="4.3333" data-tol="0.002" autocomplete="off"></label><label class="sc"><span>E(Y), the variant</span><input type="text" inputmode="decimal" id="q-J6-3" data-ans="0.50" data-tol="0.005" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>E(X), the first game = <b>0.00</b></li><li>Var(X) = <b>4.3333</b></li><li>E(Y), the variant = <b>0.50</b></li></ul><p>E(X) = −1 + 1/6 + 2/6 + 3/6 = 0, E(X²) = 13/3 = Var(X). Variant: P(−5) = 1/4, P(1) = P(2) = 1/6, P(3) = 5/12, so E(Y) = 1/2.</p></div></details>
+</article>
+<article class="prob" id="p-J7">
+  <div class="ph"><span class="pid">J7</span><span class="pt">Choosing between games</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-J7"><span>done</span></label></div>
+  <div class="pq"><p>Using the answers of J6, which game should the player choose? <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-J7" id="q-J7-1" value="0"><span>a) the variant, with average gain 0.5</span></label><label class="opt"><input type="radio" name="q-J7" id="q-J7-2" value="1"><span>b) game 1, whose variance is smaller</span></label><label class="opt"><input type="radio" name="q-J7" id="q-J7-3" value="2"><span>c) game 1, since its average gain is zero</span></label><label class="opt"><input type="radio" name="q-J7" id="q-J7-4" value="3"><span>d) neither, the average gains are equal</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>The variant, with average gain 0.5</b>. The long-run average gain is the expectation: 0 for game 1 and 1/2 for the variant. The variant is better on average, though it is riskier.</p></div></details>
+</article>
+<article class="prob" id="p-J8">
+  <div class="ph"><span class="pid">J8</span><span class="pt">Customers in a day</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-J8"><span>done</span></label></div>
+  <div class="pq"><p>A shop receives on average 4 customers a day, Poisson distributed.</p><div class="scalars"><label class="sc"><span>Pr(no customer)</span><input type="text" inputmode="decimal" id="q-J8-1" data-ans="0.0183" data-tol="0.0005" autocomplete="off"></label><label class="sc"><span>Pr(exactly 5)</span><input type="text" inputmode="decimal" id="q-J8-2" data-ans="0.1563" data-tol="0.0005" autocomplete="off"></label><label class="sc"><span>Pr(at least 6)</span><input type="text" inputmode="decimal" id="q-J8-3" data-ans="0.2149" data-tol="0.0005" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Pr(no customer) = <b>0.0183</b></li><li>Pr(exactly 5) = <b>0.1563</b></li><li>Pr(at least 6) = <b>0.2149</b></li></ul><p>e<sup>−4</sup> = 0.0183; e<sup>−4</sup>4⁵/5! = 0.1563; 1 − P(X ≤ 5) = 0.2149.</p></div></details>
+</article>
+</section>
+<section class="sec" id="l">
+  <div class="sec-h"><span class="num">L</span><h2>Series 2: densities and the normal law <span class="fr">(série 2)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">From the 2021–22 series 2, the contrôle continu (exercises 3 and 4) and their corrections (TD 5, TD 6). Note: the handwritten TD 6 has slips in exercise 4 (see the notes at the end of the lesson); the answers here are recomputed.</p>
+<article class="prob" id="p-L1">
+  <div class="ph"><span class="pid">L1</span><span class="pt">Density with unknown constants</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-L1"><span>done</span></label></div>
+  <div class="pq"><p>f(x) = ax² + b on [0, 1] (0 elsewhere), with a, b ≥ 0 and P(X ≥ 0.5) = 7/8.</p><div class="scalars"><label class="sc"><span>a</span><input type="text" inputmode="decimal" id="q-L1-1" data-ans="3" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>b</span><input type="text" inputmode="decimal" id="q-L1-2" data-ans="0" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>E(X)</span><input type="text" inputmode="decimal" id="q-L1-3" data-ans="0.75" data-tol="0.005" autocomplete="off"></label><label class="sc"><span>Var(X)</span><input type="text" inputmode="decimal" id="q-L1-4" data-ans="0.0375" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>a = <b>3</b></li><li>b = <b>0</b></li><li>E(X) = <b>0.75</b></li><li>Var(X) = <b>0.0375</b></li></ul><p>a/3 + b = 1 and a/24 + b/2 = 1/8 give a = 3, b = 0. E = 3/4, E(X²) = 3/5, Var = 3/80.</p></div></details>
+</article>
+<article class="prob" id="p-L2">
+  <div class="ph"><span class="pid">L2</span><span class="pt">A triangular density</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-L2"><span>done</span></label></div>
+  <div class="pq"><p>X has density (2/α)(1 − x/α) on [0, α]. Take α = 6.</p><div class="scalars"><label class="sc"><span>F(3)</span><input type="text" inputmode="decimal" id="q-L2-1" data-ans="0.75" data-tol="0.005" autocomplete="off"></label><label class="sc"><span>E(X)</span><input type="text" inputmode="decimal" id="q-L2-2" data-ans="2.0" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>Var(X)</span><input type="text" inputmode="decimal" id="q-L2-3" data-ans="2.0" data-tol="0.01" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>F(3) = <b>0.75</b></li><li>E(X) = <b>2.0</b></li><li>Var(X) = <b>2.0</b></li></ul><p>F(x) = 2x/α − x²/α² = 1 − 1/4 at x = 3. E = α/3 = 2, Var = α²/18 = 2.</p></div></details>
+</article>
+<article class="prob" id="p-L3">
+  <div class="ph"><span class="pid">L3</span><span class="pt">Change of variable</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-L3"><span>done</span></label></div>
+  <div class="pq"><p>X has density (1/θ)x<sup>1/θ−1</sup> on [0, 1]. The law of Y = −ln X is… <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-L3" id="q-L3-1" value="0"><span>a) exponential with parameter θ</span></label><label class="opt"><input type="radio" name="q-L3" id="q-L3-2" value="1"><span>b) exponential with mean θ</span></label><label class="opt"><input type="radio" name="q-L3" id="q-L3-3" value="2"><span>c) uniform on [0, θ]</span></label><label class="opt"><input type="radio" name="q-L3" id="q-L3-4" value="3"><span>d) Gamma with mean θ²</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Exponential with mean θ</b>. G(y) = P(X ≥ e<sup>−y</sup>) = 1 − F(e<sup>−y</sup>), and differentiating gives (1/θ)e<sup>−y/θ</sup>, the exponential density with mean θ (rate 1/θ).</p></div></details>
+</article>
+<article class="prob" id="p-L4">
+  <div class="ph"><span class="pid">L4</span><span class="pt">Heights</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-L4"><span>done</span></label></div>
+  <div class="pq"><p>Male heights are N(175, 7.5²) in cm.</p><div class="scalars"><label class="sc"><span>P(X < 160)</span><input type="text" inputmode="decimal" id="q-L4-1" data-ans="0.0228" data-tol="0.0005" autocomplete="off"></label><label class="sc"><span>P(X > 200)</span><input type="text" inputmode="decimal" id="q-L4-2" data-ans="0.0004" data-tol="0.0002" autocomplete="off"></label><label class="sc"><span>P(170 ≤ X ≤ 190)</span><input type="text" inputmode="decimal" id="q-L4-3" data-ans="0.7248" data-tol="0.002" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>P(X < 160) = <b>0.0228</b></li><li>P(X > 200) = <b>0.0004</b></li><li>P(170 ≤ X ≤ 190) = <b>0.7248</b></li></ul><p>Φ(−2) = 0.0228; 1 − Φ(3.33) = 0.0004; Φ(2) − Φ(−0.67) = 0.9772 − 0.2514 = 0.7248 (mind the sign of the lower limit).</p></div></details>
+</article>
+<article class="prob" id="p-L5">
+  <div class="ph"><span class="pid">L5</span><span class="pt">Centred interval and top 5%</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-L5"><span>done</span></label></div>
+  <div class="pq"><p>Male heights are N(175, 7.5²) in cm.</p><div class="scalars"><label class="sc"><span>half-width a of the centred 80% interval, cm</span><input type="text" inputmode="decimal" id="q-L5-1" data-ans="9.6" data-tol="0.15" autocomplete="off"></label><label class="sc"><span>height above which only 5% remain, cm</span><input type="text" inputmode="decimal" id="q-L5-2" data-ans="187.3" data-tol="0.15" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>half-width a of the centred 80% interval, cm = <b>9.6</b></li><li>height above which only 5% remain, cm = <b>187.3</b></li></ul><p>Φ(a/7.5) = 0.9 gives a = 1.2816 × 7.5 = 9.61. The top 5% start at 175 + 1.645 × 7.5 = 187.34.</p></div></details>
+</article>
+<article class="prob" id="p-L6">
+  <div class="ph"><span class="pid">L6</span><span class="pt">Clothing sizes</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-L6"><span>done</span></label></div>
+  <div class="pq"><p>Women’s heights are N(1.58, 0.06²) m. The central 90% [m − a, m + a] are served, split into S = [m − a, m − a/3], M = [m − a/3, m + a/3], L = [m + a/3, m + a]. Find a and the share of production for S and M (divide by 0.9).</p><div class="scalars"><label class="sc"><span>a, in metres (3 decimals)</span><input type="text" inputmode="decimal" id="q-L6-1" data-ans="0.099" data-tol="0.002" autocomplete="off"></label><label class="sc"><span>share of production for size S, %</span><input type="text" inputmode="decimal" id="q-L6-2" data-ans="27" data-tol="0.6" autocomplete="off"></label><label class="sc"><span>share for size M, %</span><input type="text" inputmode="decimal" id="q-L6-3" data-ans="46" data-tol="0.6" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>a, in metres (3 decimals) = <b>0.099</b></li><li>share of production for size S, % = <b>27</b></li><li>share for size M, % = <b>46</b></li></ul><p>a = 1.645 × 0.06 = 0.0987. S: (Φ(−0.55) − Φ(−1.645)) ÷ 0.9 = 0.2417 ÷ 0.9 ≈ 27%; M: (2Φ(0.55) − 1) ÷ 0.9 ≈ 46%; L = S by symmetry.</p></div></details>
+</article>
+<article class="prob" id="p-L7">
+  <div class="ph"><span class="pid">L7</span><span class="pt">Retrieve μ and σ</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-L7"><span>done</span></label></div>
+  <div class="pq"><p>X is normal with P(X < 14) = 0.0668 and P(X ≥ 27) = 0.04. Find σ and μ.</p><div class="scalars"><label class="sc"><span>σ</span><input type="text" inputmode="decimal" id="q-L7-1" data-ans="4.0" data-tol="0.02" autocomplete="off"></label><label class="sc"><span>μ</span><input type="text" inputmode="decimal" id="q-L7-2" data-ans="20.0" data-tol="0.05" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>σ = <b>4.0</b></li><li>μ = <b>20.0</b></li></ul><p>(14 − μ)/σ = −1.5 and (27 − μ)/σ = 1.75, so 13 = 3.25σ: σ = 4, μ = 20.</p></div></details>
+</article>
+<article class="prob" id="p-L8">
+  <div class="ph"><span class="pid">L8</span><span class="pt">Constant and distribution function</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-L8"><span>done</span></label></div>
+  <div class="pq"><p>f(x) = Ce<sup>−2x</sup>(1 − e<sup>−x</sup>) for x ≥ 0, 0 otherwise.</p><div class="scalars"><label class="sc"><span>C</span><input type="text" inputmode="decimal" id="q-L8-1" data-ans="6" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>F(1)</span><input type="text" inputmode="decimal" id="q-L8-2" data-ans="0.6936" data-tol="0.001" autocomplete="off"></label><label class="sc"><span>P(X ≤ 2)</span><input type="text" inputmode="decimal" id="q-L8-3" data-ans="0.9500" data-tol="0.001" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>C = <b>6</b></li><li>F(1) = <b>0.6936</b></li><li>P(X ≤ 2) = <b>0.9500</b></li></ul><p>C(1/2 − 1/3) = 1, so C = 6. F(x) = 2e<sup>−3x</sup> − 3e<sup>−2x</sup> + 1, so F(1) = 0.6932 and F(2) = 0.9742.</p></div></details>
+</article>
+<article class="prob" id="p-L9">
+  <div class="ph"><span class="pid">L9</span><span class="pt">Density of e<sup>−X</sup></span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-L9"><span>done</span></label></div>
+  <div class="pq"><p>For the density of L8, the variable Y = e<sup>−X</sup> has density… <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-L9" id="q-L9-1" value="0"><span>a) 6y(1 − y) on (0, 1)</span></label><label class="opt"><input type="radio" name="q-L9" id="q-L9-2" value="1"><span>b) 6y² (1 − y) on (0, 1)</span></label><label class="opt"><input type="radio" name="q-L9" id="q-L9-3" value="2"><span>c) 6(1 − y) on (0, 1)</span></label><label class="opt"><input type="radio" name="q-L9" id="q-L9-4" value="3"><span>d) 6y(1 − y) on (0, ∞)</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>6y(1 − y) on (0, 1)</b>. G(y) = P(X ≥ −ln y) = 1 − F(−ln y); differentiating gives g(y) = (1/y) f(−ln y) = (1/y) 6y²(1 − y) = 6y(1 − y) on (0, 1).</p></div></details>
+</article>
+</section>
+<section class="sec" id="m">
+  <div class="sec-h"><span class="num">M</span><h2>Series 3: sampling <span class="fr">(série 3)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">From series 3 and its correction (TD 7).</p>
+<article class="prob" id="p-M1">
+  <div class="ph"><span class="pid">M1</span><span class="pt">Number of claims</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-M1"><span>done</span></label></div>
+  <div class="pq"><p>A company manages 100,000 policies; each year 0.4% lead to a claim. X is the number of claims. Use the normal approximation to B(100000, 0.004).</p><div class="scalars"><label class="sc"><span>mean np</span><input type="text" inputmode="decimal" id="q-M1-1" data-ans="400" data-tol="0.5" autocomplete="off"></label><label class="sc"><span>standard deviation √(np(1 − p))</span><input type="text" inputmode="decimal" id="q-M1-2" data-ans="19.96" data-tol="0.02" autocomplete="off"></label><label class="sc"><span>P(X > 440), normal approximation</span><input type="text" inputmode="decimal" id="q-M1-3" data-ans="0.0225" data-tol="0.0005" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>mean np = <b>400</b></li><li>standard deviation √(np(1 − p)) = <b>19.96</b></li><li>P(X > 440), normal approximation = <b>0.0225</b></li></ul><p>(440 − 400) ÷ 19.96 = 2.004, so P(X > 440) ≈ 1 − Φ(2.00) = 0.0228 (the exact binomial value is 0.0225).</p></div></details>
+</article>
+<article class="prob" id="p-M2">
+  <div class="ph"><span class="pid">M2</span><span class="pt">Spare components</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-M2"><span>done</span></label></div>
+  <div class="pq"><p>A component lasts 10 h on average (σ = 2 h). Components are used one after another and the total must exceed 2200 h with probability 97%. How many components?</p><div class="scalars"><label class="sc"><span>smallest number of components</span><input type="text" inputmode="decimal" id="q-M2-1" data-ans="226" data-tol="0.5" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>smallest number of components = <b>226</b></li></ul><p>10n − 2 × 1.88√n = 2200 gives √n = 15.02 and n = 225.65, so 226.</p></div></details>
+</article>
+<article class="prob" id="p-M3">
+  <div class="ph"><span class="pid">M3</span><span class="pt">Mean of 50 representatives</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-M3"><span>done</span></label></div>
+  <div class="pq"><p>Sales representatives spend on average 115 days a year on the road (σ = 60). A sample of 50 is taken.</p><div class="scalars"><label class="sc"><span>standard error</span><input type="text" inputmode="decimal" id="q-M3-1" data-ans="8.49" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>P(mean > 115)</span><input type="text" inputmode="decimal" id="q-M3-2" data-ans="0.50" data-tol="0.005" autocomplete="off"></label><label class="sc"><span>P(|mean − 115| ≤ 5)</span><input type="text" inputmode="decimal" id="q-M3-3" data-ans="0.444" data-tol="0.003" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>standard error = <b>8.49</b></li><li>P(mean > 115) = <b>0.50</b></li><li>P(|mean − 115| ≤ 5) = <b>0.444</b></li></ul><p>60 ÷ √50 = 8.485. P(|X̄ − 115| ≤ 5) = 2Φ(0.589) − 1 = 0.444.</p></div></details>
+</article>
+</section>
+<section class="sec" id="n">
+  <div class="sec-h"><span class="num">N</span><h2>Series 4: estimators <span class="fr">(série 4)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">From series 4, its corrections (TD 8, TD 9, TD 11) and the 2025–26 test key.</p>
+<article class="prob" id="p-N7">
+  <div class="ph"><span class="pid">N7</span><span class="pt">Expectations of statistics (2025–26 test)</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-N7"><span>done</span></label></div>
+  <div class="pq"><p>Xᵢ are i.i.d. Poisson with λ = 3, n = 10.</p><div class="scalars"><label class="sc"><span>E(S₁), S₁ = (1/n)ΣXᵢ</span><input type="text" inputmode="decimal" id="q-N7-1" data-ans="3" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>E(S₂), S₂ = ΣXᵢ (n = 10)</span><input type="text" inputmode="decimal" id="q-N7-2" data-ans="30" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>E(S₃), S₃ = (1/n)ΣXᵢ²</span><input type="text" inputmode="decimal" id="q-N7-3" data-ans="12" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>E(S₄), S₄ = ΠXᵢ (n = 10)</span><input type="text" inputmode="decimal" id="q-N7-4" data-ans="59049" data-tol="0.5" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>E(S₁), S₁ = (1/n)ΣXᵢ = <b>3</b></li><li>E(S₂), S₂ = ΣXᵢ (n = 10) = <b>30</b></li><li>E(S₃), S₃ = (1/n)ΣXᵢ² = <b>12</b></li><li>E(S₄), S₄ = ΠXᵢ (n = 10) = <b>59049</b></li></ul><p>E(X) = 3, E(X²) = λ + λ² = 12, and for independent variables E(ΠXᵢ) = λⁿ = 3¹⁰ = 59049.</p></div></details>
+</article>
+</section>
+<section class="sec" id="p">
+  <div class="sec-h"><span class="num">P</span><h2>The 2025–26 test, as an interrogation <span class="fr">(interrogation)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">The test photo from the third Drive folder (statement of the test whose corrigé is in the first). Its exercises 2 and 3 were already in N7 and N8; here are exercise 1 and the oral-style questions.</p>
+<article class="prob" id="p-P1">
+  <div class="ph"><span class="pid">P1</span><span class="pt">Matches: the whole of exercise 1</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-P1"><span>done</span></label></div>
+  <div class="pq"><p>Test 2025–26, exercise 1. A box of 300 matches got damp: 20% cannot light. You pick 15 at random (treat it as with replacement). X = number that light. Give the four numbers (4 decimals where needed).</p><div class="scalars"><label class="sc"><span>E(X)</span><input type="text" inputmode="decimal" id="q-P1-1" data-ans="12" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>Var(X)</span><input type="text" inputmode="decimal" id="q-P1-2" data-ans="2.4" data-tol="0.01" autocomplete="off"></label><label class="sc"><span>P(X = 15)</span><input type="text" inputmode="decimal" id="q-P1-3" data-ans="0.0352" data-tol="0.0005" autocomplete="off"></label><label class="sc"><span>P(at least 3 do not light) = P(X ≤ 12)</span><input type="text" inputmode="decimal" id="q-P1-4" data-ans="0.6020" data-tol="0.0005" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>E(X) = <b>12</b></li><li>Var(X) = <b>2.4</b></li><li>P(X = 15) = <b>0.0352</b></li><li>P(at least 3 do not light) = P(X ≤ 12) = <b>0.6020</b></li></ul><p>X ~ B(15; 0.8): E = 12, Var = 15 × 0.8 × 0.2 = 2.4. P(X = 15) = 0.8¹⁵ = 0.0352. At least 3 fail means X ≤ 12, which is 1 − P(X ≥ 13) = 0.6020 (the corrigé stops at the formula).</p></div></details>
+</article>
+<article class="prob" id="p-P2">
+  <div class="ph"><span class="pid">P2</span><span class="pt">Law of the population</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-P2"><span>done</span></label></div>
+  <div class="pq"><p>A box of matches has got damp, so each match lights with probability 0.8; you strike 15 of them. What is the law of the population, that is, of a single match? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-P2" id="q-P2-1" value="0"><span>a) binomial B(15; 0.8)</span></label><label class="opt"><input type="radio" name="q-P2" id="q-P2-2" value="1"><span>b) Bernoulli, p = 0.8</span></label><label class="opt"><input type="radio" name="q-P2" id="q-P2-3" value="2"><span>c) geometric, p = 0.2</span></label><label class="opt"><input type="radio" name="q-P2" id="q-P2-4" value="3"><span>d) Poisson, mean 12</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Bernoulli, p = 0.8</b>. One match either lights (1) or not (0): a Bernoulli law with p = 0.8. The binomial is the law of the number lighting among 15, not of one match.</p></div></details>
+</article>
+<article class="prob" id="p-P3">
+  <div class="ph"><span class="pid">P3</span><span class="pt">True or false: bias questions from the test</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-P3"><span>done</span></label></div>
+  <div class="pq"><p>Test 2025–26, exercises 2 and 3, as a quick oral round. True or false?</p><div class="cp-row"><span>S₁ = (1/n)ΣXᵢ is an unbiased estimator of λ for a Poisson sample.</span><div class="mc cp-tf" data-ans="0"><label class="opt"><input type="radio" name="q-P3-1" id="q-P3-1a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-P3-1" id="q-P3-1b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>S₂ = ΣXᵢ is an unbiased estimator of λ.</span><div class="mc cp-tf" data-ans="1"><label class="opt"><input type="radio" name="q-P3-2" id="q-P3-2a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-P3-2" id="q-P3-2b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>S₃ = (1/n)ΣXᵢ² has expectation λ.</span><div class="mc cp-tf" data-ans="1"><label class="opt"><input type="radio" name="q-P3-3" id="q-P3-3a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-P3-3" id="q-P3-3b" value="1"><span>False</span></label></div></div><div class="cp-row"><span>S² = (1/n)Σ(Xᵢ − X̄)² is an unbiased estimator of the variance.</span><div class="mc cp-tf" data-ans="1"><label class="opt"><input type="radio" name="q-P3-4" id="q-P3-4a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-P3-4" id="q-P3-4b" value="1"><span>False</span></label></div></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>True.</b> E(S₁) = E(X) = λ.</li><li><b>False.</b> E(S₂) = nλ: it is unbiased for nλ, not for λ.</li><li><b>False.</b> E(S₃) = E(X²) = Var + mean² = λ + λ².</li><li><b>False.</b> E(S²) = ((n − 1)/n) σ²: it is biased; s′² (dividing by n − 1) is unbiased.</li></ul></div></details>
+</article>
+</section>
+<section class="sec" id="notes">
+  <div class="note errata"><span class="tag">Notes on the original course</span>
+    <ul><li>C1 and C2 are written for practice; B- and A-sets follow the course’s definitions. C10 is TD 4 exercise 9; the sales, income and bird data of the lesson are in the lesson itself.</li><li>Sets F and G cover the chapters added later (random vectors, convergence, regression, tests); G8 uses the same method as the power example of lesson section 13.</li><li>Sets J to O come from the 2021–22 TD series 1 to 5, their handwritten corrections, the contrôle continu and the 2025–26 test key (two Google Drive folders). Every answer was recomputed; the slips found in the corrections are listed in the notes at the end of the lesson.</li><li>Conventions: S² divides by n (as in the course), S′² by n − 1; N(μ, σ²) is written with the variance.</li></ul>
+  </div>
+</section>
+
+<footer class="foot">Based on the USTHB course <i>Calcul de probabilités et statistique inférentielle</i> (1st-year Master Big Data), the TD series and past exams. Answer keys checked automatically by <code>verify.py</code>.</footer>
+</div>
+<script>
+/* auto-check for selects, text fields and multiple choice; Reset fires input/change so the site forgets the answers */
+(function(){
+  function fields(p){return p.querySelectorAll('select[data-ans], input[type=text][data-ans], .mc[data-ans] input');}
+  function norm(v){return String(v).trim().toLowerCase();}
+  function check(p,quiet){
+    var tot=0,ok=0;
+    p.querySelectorAll('select[data-ans]').forEach(function(s){
+      tot++;s.classList.remove('ok','bad');
+      if(s.value===s.dataset.ans){ok++;s.classList.add('ok');}else if(s.value||!quiet)s.classList.add('bad');
+    });
+    p.querySelectorAll('input[type=text][data-ans]').forEach(function(s){
+      tot++;s.classList.remove('ok','bad');
+      var good=norm(s.value)===norm(s.dataset.ans);if(!good&&s.dataset.tol&&s.value.trim()!==''){var v=parseFloat(s.value.replace(',','.'));good=isFinite(v)&&Math.abs(v-parseFloat(s.dataset.ans))<=parseFloat(s.dataset.tol);}
+      if(good){ok++;s.classList.add('ok');}else if(s.value||!quiet)s.classList.add('bad');
+    });
+    p.querySelectorAll('.mc[data-ans]').forEach(function(g){
+      tot++;var ans=g.dataset.ans.split(','),good=true;
+      g.querySelectorAll('input').forEach(function(i){
+        var l=i.closest('label');l.classList.remove('ok','bad');
+        var want=ans.indexOf(i.value)>=0;
+        if(i.checked){l.classList.add(want?'ok':'bad');if(!want)good=false;}else if(want)good=false;
+      });
+      if(good)ok++;
+    });
+    var fb=p.querySelector('.fb');
+    p.classList.remove('ok','bad');
+    if(ok===tot){fb.textContent='All correct';fb.className='fb ok';p.classList.add('ok');
+      var d=p.querySelector('.done input');if(d&&!d.checked&&!quiet){d.checked=true;d.dispatchEvent(new Event('change',{bubbles:true}));}}
+    else{fb.textContent=ok+' / '+tot+' correct';fb.className='fb bad';p.classList.add('bad');}
+  }
+  function reset(p){
+    p.querySelectorAll('select[data-ans]').forEach(function(s){s.value='';s.classList.remove('ok','bad');s.dispatchEvent(new Event('change',{bubbles:true}));});
+    p.querySelectorAll('input[type=text][data-ans]').forEach(function(s){s.value='';s.classList.remove('ok','bad');s.dispatchEvent(new Event('input',{bubbles:true}));});
+    p.querySelectorAll('.mc[data-ans] input').forEach(function(i){i.closest('label').classList.remove('ok','bad');if(i.checked){i.checked=false;i.dispatchEvent(new Event('change',{bubbles:true}));}});
+    var fb=p.querySelector('.fb');fb.textContent='';fb.className='fb';p.classList.remove('ok','bad');
+  }
+  document.querySelectorAll('.prob').forEach(function(p){
+    p.querySelectorAll('[data-act]').forEach(function(b){
+      b.addEventListener('click',function(){if(b.dataset.act==='check')check(p,false);else reset(p);});
+    });
+  });
+  document.addEventListener('studyhub:restored',function(){
+    document.querySelectorAll('.prob').forEach(function(p){
+      if(!p.querySelector('[data-act]'))return;
+      var any=false;fields(p).forEach(function(f){if(f.tagName==='SELECT'||f.type==='text'?f.value:f.checked)any=true;});
+      if(any)check(p,true);
+    });
+    var boxes=document.querySelectorAll('.done input'),n=0;boxes.forEach(function(b){if(b.checked)n++;});
+    var txt=document.getElementById('prog-txt'),bar=document.getElementById('prog-bar');
+    if(txt){txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  });
+})();
+</script>
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>
