@@ -393,9 +393,9 @@ figure.fig.live svg{max-width:none;max-height:72vh}
 .pv-tbl{border-collapse:collapse;margin:6px 0 0;font-size:var(--text-sm)}
 .pv-tbl th,.pv-tbl td{padding:4px 10px;border:1px solid var(--border);text-align:left;vertical-align:top}
 .pv-tbl th{background:var(--surface-2)}
-.pv-exam{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700;vertical-align:middle}
+.pv-exam{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--c4);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700;vertical-align:middle}
 .pv-ex-note{color:var(--text-muted);font-size:var(--text-xs)}
-.cp-con.cp-asked{border-left-color:var(--c1)}
+.cp-con.cp-asked{border-left-color:var(--c4)}
 .cp-cons>.cp-con{min-width:0}
 .cp-term{flex-wrap:wrap}
 .cp-mean code,.plain code,.pv-eg code,.cy code{overflow-wrap:anywhere}
@@ -405,7 +405,7 @@ figure.fig.live svg{max-width:none;max-height:72vh}
 .cp-cons{display:grid;gap:var(--space-3);margin-top:var(--space-4)}
 .cp-con{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--fig);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
 .cp-term{display:flex;align-items:baseline;gap:var(--space-2);font-size:var(--text-base)}
-.cp-no{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700}
+.cp-no{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:999px;background:var(--c4);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700}
 .cp-mean{margin:var(--space-1) 0 0;max-width:var(--measure)}
 .cp-eg{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:var(--text-sm)}
 .cp-eg p{margin:2px 0 0}
@@ -450,7 +450,7 @@ figure.fig.live svg{max-width:none;max-height:72vh}
 .dt-tool{border-left:3px solid var(--c3)}
 .dt-ex{margin:14px 0 0;padding:12px 14px;background:var(--surface-2);border-radius:var(--radius-md);border:1px solid var(--border)}
 .dt-exh{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
-.dt-lab{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-size:var(--text-xs);letter-spacing:.04em;text-transform:uppercase}
+.dt-lab{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--c4);color:var(--brand-ink);font-size:var(--text-xs);letter-spacing:.04em;text-transform:uppercase}
 .dt-data{margin:6px 0 8px;padding:6px 10px;background:var(--surface);border-radius:var(--radius-sm);border:1px dashed var(--border)}
 .dt-steps{margin:8px 0 0;padding-left:0;list-style:none;counter-reset:dts;display:grid;gap:10px}
 .dt-steps>li{counter-increment:dts;position:relative;padding-left:2.2em}
@@ -521,7 +521,7 @@ function pvLoop(id,D){
   <div>
     <div class="eyebrow">PRAVAN · Chapters 1–8 · Lesson</div>
     <h1>PRAVAN: all chapters, exam-ready</h1>
-    <p class="lead">Everything the PRAVAN exam can ask, in plain words, one idea at a time. Each idea has a small example and a quick check. Ideas that were asked in a past exam carry a yellow <span class="pv-exam">exam</span> tag. <span class="fr">(Programmation Avancée)</span></p>
+    <p class="lead">Everything the PRAVAN exam can ask, in plain words, one idea at a time. Each idea has a small example and a quick check. Ideas that were asked in a past exam carry a blue <span class="pv-exam">exam</span> tag. <span class="fr">(Programmation Avancée)</span></p>
     <ul class="how"><li><span class="tag">In plain words</span><span>Every term is explained the first time it appears.</span></li><li><span class="tag">Keywords</span><span><b class="en">term</b> <span class="fr">(terme)</span>: English first, French after, like the bilingual exam.</span></li><li><span class="tag">Worked example</span><span>Every output shown was produced by running the code.</span></li></ul>
   </div>
   <figure class="herofig"><svg class="pv" viewBox="0 0 300 200" style="--maxw:620px" role="img" aria-label="client to server stack"><defs><marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="hd"/></marker></defs><rect x="20" y="20" width="260" height="40" rx="6" class="c3"/><text x="150.0" y="44.0" class="mid dk">HTML · CSS · JavaScript</text><line x1="150" y1="60" x2="150" y2="90" class="ar " marker-end="url(#mk)"/><rect x="20" y="90" width="260" height="40" rx="6" class="c4"/><text x="150.0" y="114.0" class="mid dk">HTTP · Apache · Flask · MySQL</text><line x1="150" y1="130" x2="150" y2="150" class="ar " marker-end="url(#mk)"/><rect x="20" y="150" width="260" height="40" rx="6" class="c2"/><text x="150.0" y="174.0" class="mid dk">AJAX · JSON · REST</text></svg><figcaption>From the page in the browser down to the data on the server.</figcaption></figure>
