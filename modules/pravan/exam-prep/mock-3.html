@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRAVAN · Mock 3 · the less obvious points (set C)</title>
+<meta name="cahier-kind" content="practice">
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (PRAVAN all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. Prefix pv- */
+.pv text{font-family:var(--font-body);fill:var(--text);font-size:12px}
+.pv .mono{font-family:var(--font-mono);font-size:11px}
+.pv .tm{fill:var(--text-muted);font-size:11px}
+.pv .sm{font-size:10px}
+.pv .bd{font-weight:700}
+.pv .mid{text-anchor:middle}
+.pv .end{text-anchor:end}
+.pv .dk{fill:var(--brand-ink)}
+.pv .figt{fill:var(--fig)}
+.pv .okt{fill:var(--correct)}
+.pv .badt{fill:var(--wrong)}
+.pv .box{fill:var(--surface-2);stroke:var(--border)}
+.pv .pane{fill:var(--surface);stroke:var(--border)}
+.pv .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.pv .c1{fill:var(--c1)} .pv .c2{fill:var(--c2)} .pv .c3{fill:var(--c3)} .pv .c4{fill:var(--c4)}
+.pv .now{fill:none;stroke:var(--wrong);stroke-width:2.4}
+.pv .ln{stroke:var(--text-muted);stroke-width:1.2;fill:none}
+.pv .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.pv .arm{stroke:var(--text-muted);stroke-width:1.5;fill:none}
+.pv .dash{stroke-dasharray:5 4}
+.pv .hd{fill:var(--fig)}
+.pv .hdm{fill:var(--text-muted)}
+.pv .okl{stroke:var(--correct);stroke-width:2;fill:none}
+.pv .dim{opacity:.3}
+.pv-code{margin:8px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font:400 var(--text-xs)/1.6 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--text);max-width:100%}
+.pv-out{margin-top:4px}
+.pv-out>b{font-size:var(--text-xs);color:var(--text-muted);font-weight:600}
+.pv-out .pv-code{margin-top:2px;border-left:3px solid var(--correct)}
+.cp-con code,.cp-mean code,.calc code,.plain code,.note code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);padding:0 .25em;border-radius:3px}
+.pv-eg{margin:var(--space-2) 0 0;background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:var(--text-sm)}
+.pv-eg>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.pv-eg p{margin:2px 0 0}
+.pv-tbl{border-collapse:collapse;margin:6px 0 0;font-size:var(--text-sm)}
+.pv-tbl th,.pv-tbl td{padding:4px 10px;border:1px solid var(--border);text-align:left;vertical-align:top}
+.pv-tbl th{background:var(--surface-2)}
+.pv-exam{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700;vertical-align:middle}
+.pv-ex-note{color:var(--text-muted);font-size:var(--text-xs)}
+.cp-con.cp-asked{border-left-color:var(--c1)}
+.cp-cons>.cp-con{min-width:0}
+.cp-term{flex-wrap:wrap}
+.cp-mean code,.plain code,.pv-eg code,.cy code{overflow-wrap:anywhere}
+.cp-con,.sec,.calc,.intro{min-width:0;max-width:100%}
+.pv-demo{margin-top:var(--space-3);display:grid;gap:var(--space-2);max-width:var(--measure)}
+
+.pv-tbl{display:block;overflow-x:auto;max-width:100%}
+.pp-item code,.ck-row code,.ck-row,.pp-item,.pp-ans{overflow-wrap:anywhere;min-width:0}
+.ck-row>*{min-width:0}
+
+.pp-bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin:var(--space-3) 0 var(--space-4);padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
+.pp-bar b{font-size:var(--text-lg)}
+.pp-item{margin:var(--space-3) 0;padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--fig);border-radius:var(--radius-md)}
+.pp-h{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-2)}
+.pp-n{display:inline-grid;place-items:center;min-width:2em;height:2em;padding:0 6px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-weight:700;font-size:var(--text-sm)}
+.pp-pts{color:var(--text-muted);font-size:var(--text-xs)}
+.pp-fr{margin:0;font-weight:600}
+.pp-en{margin:2px 0 0;color:var(--text-muted)}
+.pp-box{margin-top:var(--space-2);min-height:3.2em;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--surface-2)}
+.pp-opts{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;gap:4px}
+.pp-opts li{padding:4px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm)}
+.pp-opts li.ok{border-color:var(--correct);background:var(--surface-2);font-weight:600}
+.pp-opts li .en{color:var(--text-muted);font-weight:400}
+.pp-ans{margin-top:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-md);border-left:3px solid var(--correct)}
+.pp-ans p{margin:2px 0}
+.pp-ans .lg{display:inline-block;min-width:2.2em;font-size:var(--text-xs);font-weight:700;color:var(--text-muted)}
+.pp-ref{margin-top:4px;font-size:var(--text-xs);color:var(--text-muted)}
+.pp-ref a{margin-right:8px}
+.pp-item details>summary{cursor:pointer;margin-top:var(--space-2);font-weight:600}
+.pp-self{display:flex;gap:6px;align-items:center;margin-top:var(--space-2);font-size:var(--text-sm)}
+.pp-nav{display:flex;flex-wrap:wrap;gap:6px;margin:var(--space-3) 0}
+.pp-nav a{padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:var(--text-sm);text-decoration:none}
+.pp-timer{font-variant-numeric:tabular-nums;font-size:var(--text-lg)}
+
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero solo" id="top">
+  <div>
+    <div class="eyebrow">PRAVAN · Mock exam 3 · 28 questions · 90 min</div>
+    <h1>PRAVAN · Mock 3 · the less obvious points (set C)</h1>
+    <p class="lead">A mock exam in the style of the 2025-26 paper: short bilingual questions, one idea each. Together with the other mocks it covers every point of the course.</p>
+  </div>
+</header>
+<div class="pp-nav"><a href="lesson.html">Lesson</a><a href="practice.html">Practice</a><a href="solved-exams.html">Solved exams</a><a href="PRAVAN-prep.html">Pack home</a></div>
+<section class="sec"><div class="pp-bar" data-no-save><span>Time / Temps: <b class="pp-timer" id="pp-timer"></b></span><button class="b chk" id="pp-start" type="button">Start</button><span>Your score / Votre note: <b id="pp-score">0 / 20</b></span></div><p>Répondre brièvement. Answer briefly. 28 questions, 0.71 pt each (90 min). Write your answer on paper first, then open “Show answer”, and tick the box if you were right. Questions are in French and English, like the real exam.</p><article class="pp-item" id="mk3-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Qu'est-ce que le Web sémantique ?</p><p class="pp-en">What is the Semantic Web?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Le « web des données » : des informations avec du sens, que les machines comprennent et relient, et non seulement affichent.</p><p><span class="lg">EN</span> The “web of data”: information with meaning that machines can understand and link, not just display.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1c-c5">Semantic Web</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-1" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">Quand le navigateur interroge-t-il réellement un serveur DNS ?</p><p class="pp-en">When does the browser really ask a DNS server?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Seulement si l'IP n'est pas dans les caches (navigateur → système → fournisseur d'accès).</p><p><span class="lg">EN</span> Only if the IP is not found in the caches (browser → OS → Internet provider).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1e-c0">DNS lookup and cache</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-2" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q3"><div class="pp-h"><span class="pp-n">3</span></div><p class="pp-fr">Quel est le rôle de HTML et quel est le rôle de CSS ?</p><p class="pp-en">What is the role of HTML and what is the role of CSS?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> HTML : le contenu (titres, paragraphes, listes, liens). CSS : le style (couleurs, polices, positions, espacements).</p><p><span class="lg">EN</span> HTML: the content (titles, paragraphs, lists, links). CSS: the style (colours, fonts, positions, spacing).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1f-c0">HTML vs CSS</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-3" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q4"><div class="pp-h"><span class="pp-n">4</span></div><p class="pp-fr">Classer dans l'ordre les technologies du cours, du site statique au site avec base de données.</p><p class="pp-en">Order the course technologies from the static site to the site with a database.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> HTML → CSS (statique) → JavaScript (interactif client) → HTTP/formulaires/Apache (serveur) → Python/Flask → MySQL → AJAX/REST.</p><p><span class="lg">EN</span> HTML → CSS (static) → JavaScript (interactive, client) → HTTP/forms/Apache (server) → Python/Flask → MySQL → AJAX/REST.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1g-c0">Chapters</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-4" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q5"><div class="pp-h"><span class="pp-n">5</span></div><p class="pp-fr">Que veut dire « imbriquer » des éléments ? Quel code est correct : &lt;b&gt;&lt;i&gt;x&lt;/b&gt;&lt;/i&gt; ou &lt;b&gt;&lt;i&gt;x&lt;/i&gt;&lt;/b&gt; ?</p><p class="pp-en">What does nesting elements mean? Which is correct: &lt;b&gt;&lt;i&gt;x&lt;/b&gt;&lt;/i&gt; or &lt;b&gt;&lt;i&gt;x&lt;/i&gt;&lt;/b&gt;?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Mettre des éléments dans d'autres, en fermant dans l'ordre inverse de l'ouverture (arbre). Correct : <b><i>x</i></b>.</p><p><span class="lg">EN</span> Putting elements inside others, closing them in the reverse order they were opened (a tree). Correct: <b><i>x</i></b>.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2a-c3">nesting</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-5" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q6"><div class="pp-h"><span class="pp-n">6</span></div><p class="pp-fr">À quoi servent &lt;meta charset="utf-8"&gt; et &lt;title&gt; ?</p><p class="pp-en">What are &lt;meta charset="utf-8"&gt; and &lt;title&gt; for?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> charset : encodage pour afficher é, à, ç ; title : texte de l'onglet et des résultats de recherche.</p><p><span class="lg">EN</span> charset: the encoding so é, à, ç display correctly; title: the text on the browser tab and in search results.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2b-c2">meta charset and title</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-6" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q7"><div class="pp-h"><span class="pp-n">7</span></div><p class="pp-fr">Écrire un lien vers « page2.html » avec le texte « Suite », et une image « voiture.jpg » avec texte alternatif. À quoi sert alt ?</p><p class="pp-en">Write a link to “page2.html” with the text “Suite”, and an image “voiture.jpg” with alternative text. What is alt for?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> &lt;a href="page2.html"&gt;Suite&lt;/a&gt; ; &lt;img src="voiture.jpg" alt="une voiture"&gt;. alt : texte affiché si l'image ne charge pas, lu par les lecteurs d'écran (accessibilité).</p><p><span class="lg">EN</span> &lt;a href="page2.html"&gt;Suite&lt;/a&gt;; &lt;img src="voiture.jpg" alt="une voiture"&gt;. alt: text shown if the image cannot load, read by screen readers (accessibility).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2d-c0">link</a> <a href="lesson.html#c2d-c1">image and alt</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-7" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q8"><div class="pp-h"><span class="pp-n">8</span></div><p class="pp-fr">Citer 3 bonnes pratiques d'écriture HTML.</p><p class="pp-en">Give 3 good HTML writing practices.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Balises en minuscules, fermer chaque balise, indenter, un seul h1, alt sur les images, séparer HTML et CSS, valider.</p><p><span class="lg">EN</span> Lower-case tags, close every tag, indent, a single h1, alt on images, keep HTML and CSS separate, validate.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2g-c0">good practice</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-8" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q9"><div class="pp-h"><span class="pp-n">9</span></div><p class="pp-fr">Écrire les sélecteurs pour : tous les h2, les éléments de classe note, l'élément d'id menu.</p><p class="pp-en">Write the selectors for: all h2, elements with class note, the element with id menu.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> h2 { } ; .note { } ; #menu { } (un id est unique).</p><p><span class="lg">EN</span> h2 { } ; .note { } ; #menu { } (an id must be unique).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3b-c0">element selector</a> <a href="lesson.html#c3b-c1">class selector</a> <a href="lesson.html#c3b-c2">id selector</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-9" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q10"><div class="pp-h"><span class="pp-n">10</span></div><p class="pp-fr">Différence entre les unités px, % et em ?</p><p class="pp-en">Difference between the units px, % and em?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> px : fixe ; % : relatif au parent ; em/rem : relatif à la taille de police.</p><p><span class="lg">EN</span> px: fixed; %: relative to the parent; em/rem: relative to the font size.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3c-c2">units</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-10" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q11"><div class="pp-h"><span class="pp-n">11</span></div><p class="pp-fr">À quoi servent une media query et la balise meta viewport ?</p><p class="pp-en">What are a media query and the viewport meta tag for?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> @media (max-width: 600px) { … } applique des règles selon la largeur d'écran ; viewport fait utiliser la largeur réelle du téléphone.</p><p><span class="lg">EN</span> @media (max-width: 600px) { … } applies rules by screen width; viewport makes phones use their real width.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3f-c0">media query</a> <a href="lesson.html#c3f-c1">viewport meta</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-11" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q12"><div class="pp-h"><span class="pp-n">12</span></div><p class="pp-fr">Quelles sont les 3 parties d'une interaction en JavaScript ?</p><p class="pp-en">What are the 3 parts of an interaction in JavaScript?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Un événement (clic), un gestionnaire (fonction qui s'exécute) et un changement visuel sur la page.</p><p><span class="lg">EN</span> An event (a click), a handler (a function that runs) and a visual change on the page.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4a-c0">event, handler, visual change</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-12" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q13"><div class="pp-h"><span class="pp-n">13</span></div><p class="pp-fr">JavaScript est-il compilé ou interprété ? Y a-t-il une fonction main() ?</p><p class="pp-en">Is JavaScript compiled or interpreted? Is there a main() function?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Interprété (moteur V8, SpiderMonkey, avec JIT). Pas de main() : le fichier est lu et exécuté de haut en bas.</p><p><span class="lg">EN</span> Interpreted (V8, SpiderMonkey engines, with JIT). No main(): the file is read and run from top to bottom.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4b-c0">interpreted, not compiled</a> <a href="lesson.html#c4b-c3">no main()</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-13" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q14"><div class="pp-h"><span class="pp-n">14</span></div><p class="pp-fr">Différence entre let et const ?</p><p class="pp-en">Difference between let and const?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> let peut être réaffecté ; const non (erreur). Tous deux ont la portée du bloc { }.</p><p><span class="lg">EN</span> let can be reassigned; const cannot (error). Both are scoped to their { } block.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4d-c0">let and const</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-14" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q15"><div class="pp-h"><span class="pp-n">15</span></div><p class="pp-fr">Différence entre == et === ? Quel est le résultat de "6" + 5 ?</p><p class="pp-en">Difference between == and ===? What is "6" + 5?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> == compare après conversion de type, === compare valeur et type. "6" + 5 = "65" (concaténation).</p><p><span class="lg">EN</span> == compares after type conversion, === compares value and type. "6" + 5 = "65" (concatenation).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4e-c1">operators and ==</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-15" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q16"><div class="pp-h"><span class="pp-n">16</span></div><p class="pp-fr">Qu'est-ce qu'une Promise ? À quoi sert async/await ?</p><p class="pp-en">What is a Promise? What is async/await for?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Promise : objet qui représente un résultat futur (resolve = succès, reject = erreur). async/await : écrire du code asynchrone lisible, await attend la promesse sans bloquer.</p><p><span class="lg">EN</span> Promise: an object for a future result (resolve = success, reject = error). async/await: write readable async code; await waits for the promise without blocking.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4f-c2">Promise</a> <a href="lesson.html#c4f-c3">async / await</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-16" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q17"><div class="pp-h"><span class="pp-n">17</span></div><p class="pp-fr">Écrire le code qui ajoute un &lt;h2&gt;Titre&lt;/h2&gt; à la fin du div d'id « zone ».</p><p class="pp-en">Write the code that adds an &lt;h2&gt;Titre&lt;/h2&gt; at the end of the div with id “zone”.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> var h = document.createElement("h2"); h.textContent = "Titre"; document.getElementById("zone").appendChild(h);</p><p><span class="lg">EN</span> var h = document.createElement("h2"); h.textContent = "Titre"; document.getElementById("zone").appendChild(h);</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4g-c3">create, add, remove</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-17" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q18"><div class="pp-h"><span class="pp-n">18</span></div><p class="pp-fr">Pourquoi ne pas mettre un calcul lourd ou un mot de passe de base de données dans le JavaScript client ?</p><p class="pp-en">Why not put a heavy computation or a database password in client JavaScript?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Sécurité : tout le code envoyé au navigateur est lisible. Performance : le calcul consomme le CPU/la RAM du visiteur ; le serveur est plus puissant.</p><p><span class="lg">EN</span> Security: everything sent to the browser can be read. Performance: the computation uses the visitor's CPU/RAM; the server is more powerful.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5a-c0">security risk of client code</a> <a href="lesson.html#c5a-c1">performance risk of client code</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-18" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q19"><div class="pp-h"><span class="pp-n">19</span></div><p class="pp-fr">Citer les 4 méthodes HTTP et dire laquelle n'a pas de corps. Que contient le corps d'un formulaire ?</p><p class="pp-en">Name the 4 HTTP methods and say which has no body. What does a form body look like?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> GET (lire, sans corps), POST (ajouter), PUT (modifier), DELETE (supprimer). Corps de formulaire : nom=BOB&prenom=JOE.</p><p><span class="lg">EN</span> GET (read, no body), POST (add), PUT (modify), DELETE (delete). Form body: nom=BOB&prenom=JOE.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5c-c1">methods (verbs)</a> <a href="lesson.html#c5c-c2">request body</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-19" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q20"><div class="pp-h"><span class="pp-n">20</span></div><p class="pp-fr">Différence entre GET et POST pour un formulaire ?</p><p class="pp-en">Difference between GET and POST for a form?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> GET : données dans l'URL (?a=1&b=2), visibles et limitées. POST : données dans le corps, non visibles dans l'URL.</p><p><span class="lg">EN</span> GET: data in the URL (?a=1&b=2), visible and limited. POST: data in the body, not visible in the URL.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5e-c3">GET vs POST</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-20" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q21"><div class="pp-h"><span class="pp-n">21</span></div><p class="pp-fr">Quelle est la sortie de : L = []<br>for x in range(2,30,3): L.append(x)<br>L.reverse(); print(L)</p><p class="pp-en">What is the output of: L = []<br>for x in range(2,30,3): L.append(x)<br>L.reverse(); print(L)</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> [29, 26, 23, 20, 17, 14, 11, 8, 5, 2] (range s'arrête avant 30, par pas de 3).</p><p><span class="lg">EN</span> [29, 26, 23, 20, 17, 14, 11, 8, 5, 2] (range stops before 30, in steps of 3).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6c-c1">range</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-21" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q22"><div class="pp-h"><span class="pp-n">22</span></div><p class="pp-fr">Comment lancer une application Flask en local et à quelle adresse la visiter ?</p><p class="pp-en">How do you run a Flask app locally and at which address do you visit it?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> python app.py ; puis http://127.0.0.1:5000 (ou localhost:5000).</p><p><span class="lg">EN</span> python app.py; then http://127.0.0.1:5000 (or localhost:5000).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6f-c2">running locally</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-22" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q23"><div class="pp-h"><span class="pp-n">23</span></div><p class="pp-fr">Que faut-il écrire pour qu'une route Flask accepte un formulaire POST et comment lire le champ ?</p><p class="pp-en">What must you write so a Flask route accepts a POST form, and how do you read the field?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> @app.route("/page2", methods=["POST"]) puis request.form["valeur1"]. Sans methods, la route ne répond qu'à GET.</p><p><span class="lg">EN</span> @app.route("/page2", methods=["POST"]) then request.form["valeur1"]. Without methods, the route only answers GET.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6h-c1">request.form (POST)</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-23" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q24"><div class="pp-h"><span class="pp-n">24</span></div><p class="pp-fr">Plusieurs personnes habitent la même adresse. Quel schéma proposer et où placer la clé étrangère ?</p><p class="pp-en">Several persons live at the same address. Which schema and where does the foreign key go?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> ADRESSE(id_adresse, rue) et PERSON(id, nom, adresse) : la clé étrangère va du côté « plusieurs » (PERSON.adresse).</p><p><span class="lg">EN</span> ADRESSE(id_adresse, street) and PERSON(id, name, adresse): the foreign key goes on the “many” side (PERSON.adresse).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c7b-c2">foreign key</a> <a href="lesson.html#c7c-c0">one-to-many</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-24" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q25"><div class="pp-h"><span class="pp-n">25</span></div><p class="pp-fr">Dans Python, avec quels objets exécute-t-on du SQL, et que faut-il faire après un INSERT ?</p><p class="pp-en">In Python, which objects run SQL, and what must you do after an INSERT?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Un connecteur (host, user, password, base) et un curseur : cur.execute("…"). Puis commit() pour enregistrer vraiment.</p><p><span class="lg">EN</span> A connector (host, user, password, database) and a cursor: cur.execute("…"). Then commit() so the change is really saved.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c7e-c0">connector and cursor</a> <a href="lesson.html#c7e-c1">commit</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-25" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q26"><div class="pp-h"><span class="pp-n">26</span></div><p class="pp-fr">Décrire les étapes d'une requête AJAX.</p><p class="pp-en">Describe the steps of an AJAX request.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Événement JS → création de XMLHttpRequest → envoi au serveur → traitement → réponse (JSON) → JavaScript analyse et met à jour la page via le DOM.</p><p><span class="lg">EN</span> JS event → create an XMLHttpRequest → send to the server → server processes → response (JSON) → JavaScript parses it and updates the page through the DOM.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8b-c1">the 6 steps</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-26" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q27"><div class="pp-h"><span class="pp-n">27</span></div><p class="pp-fr">Qu'est-ce qu'un service Web / une API et pourquoi est-ce utile ?</p><p class="pp-en">What is a web service / an API and why is it useful?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Un programme qui expose des fonctions via HTTP (boîte noire) ; réutiliser des services, technologies différentes, applications faites de petits services.</p><p><span class="lg">EN</span> A program exposing functions over HTTP (a black box); reuse services, mix technologies, build apps out of small services.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8d-c0">web service / API</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-27" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk3-q28"><div class="pp-h"><span class="pp-n">28</span></div><p class="pp-fr">À quoi servent Git et GitHub ? Que font git add et git commit ?</p><p class="pp-en">What are Git and GitHub for? What do git add and git commit do?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Git : historique des versions ; GitHub : hébergement des dépôts (remote). add choisit les changements, commit les enregistre dans l'historique local.</p><p><span class="lg">EN</span> Git: version history; GitHub: hosts the repositories (remote). add selects the changes, commit records them in the local history.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c9a-c0">Git and GitHub</a> <a href="lesson.html#c9a-c1">clone, add, commit</a></div></details><label class="pp-self"><input type="checkbox" id="mk3-ok-28" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+</section><footer class="foot">PRAVAN · all answers were checked against the 2026-27 slides and, for code, by running it.</footer>
+</div>
+<script>
+/* mock exam: self-marking, timer */
+(function(){
+  var boxes=document.querySelectorAll('.pp-ok'), out=document.getElementById('pp-score'), T=20;
+  function upd(){var g=0;boxes.forEach(function(b){if(b.checked)g+=parseFloat(b.dataset.pts);});if(out)out.textContent=(Math.round(g*100)/100)+' / '+T;}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});upd();
+  document.addEventListener('studyhub:restored',upd);
+  var tm=document.getElementById('pp-timer'),bt=document.getElementById('pp-start'),left=90*60,iv=null;
+  function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+  if(tm){tm.textContent=fmt(left);bt.addEventListener('click',function(){if(iv){clearInterval(iv);iv=null;bt.textContent='Resume';return;}bt.textContent='Pause';iv=setInterval(function(){left=Math.max(0,left-1);tm.textContent=fmt(left);if(!left){clearInterval(iv);iv=null;bt.textContent='Time is up';}},1000);});}
+})();
+</script>
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>

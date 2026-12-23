@@ -2,7 +2,7 @@
 """Build modules/ into dist/. Python 3 stdlib only.
 
 modules/<module>/<chapter>/
-    lesson.html, practice.html   remakes (any *.html; "practice" in the name = practice page)
+    lesson.html, practice.html   remakes (any *.html; "practice" in the name, or <meta name="cahier-kind" content="practice">, = practice page)
     cours/                       the professor's course PDFs
     td/                          the professor's exercise sheets (TD)
 
@@ -173,6 +173,22 @@ def page_title(path, fallback):
     return fallback
 
 
+KIND_META_RE = re.compile(rb'<meta\s+name=["\']cahier-kind["\']\s+content=["\']([^"\']*)["\']', re.I)
+
+
+def page_kind_meta(path):
+    """Words of a page's <meta name="cahier-kind" content="practice entry">: "practice" makes it a
+    practice sheet whatever its file name (so a pack keeps its names and relative links), "entry"
+    lists it first in its chapter."""
+    with open(path, "rb") as f:
+        m = KIND_META_RE.search(f.read(65536))
+    return m.group(1).decode("ascii", "replace").lower().split() if m else []
+
+
+def is_practice(path):
+    return "practice" in os.path.basename(path).lower() or "practice" in page_kind_meta(path)
+
+
 def doc_label(filename):
     """'1-concepts-fondamentaux.pdf' -> '1 · Concepts fondamentaux'."""
     stem, ext = os.path.splitext(filename)
@@ -210,10 +226,12 @@ def load_chapter(mslug, cslug, titles):
     pages = []
     for f in list_files(folder):
         if f.lower().endswith(".html"):
-            kind = "practice" if "practice" in f.lower() else "lesson"
-            pages.append({"file": f, "kind": kind, "title": page_title(os.path.join(folder, f), f),
-                          "total": count_problems(os.path.join(folder, f)) if kind == "practice" else 0})
-    pages.sort(key=lambda p: p["kind"] == "practice")  # stable: lessons first
+            path = os.path.join(folder, f)
+            kind = "practice" if is_practice(path) else "lesson"
+            pages.append({"file": f, "kind": kind, "title": page_title(path, f),
+                          "entry": "entry" in page_kind_meta(path),
+                          "total": count_problems(path) if kind == "practice" else 0})
+    pages.sort(key=lambda p: (not p["entry"], p["kind"] == "practice"))  # stable: entry page, lessons, sheets
     docs = {d: [{"file": f, "label": doc_label(f)[0], "type": doc_label(f)[1]}
                 for f in list_files(os.path.join(folder, d))] for d in DOC_DIRS}
     return {
@@ -489,7 +507,7 @@ def build_module(module, out_root, base, warnings, theme=None, nav=()):
                 rel = f if depth == 0 else os.path.join(rel_dir, f).replace(os.sep, "/")
                 page = f"{ch['slug']}/{rel}"
                 snippet = "\n" + back_button(module) + "\n" + download_button(module, page)
-                practice = in_td or "practice" in f.lower()
+                practice = in_td or is_practice(os.path.join(dirpath, f))
                 for w in lint_page(os.path.join(dirpath, f), practice, base):
                     warnings.append(f"modules/{module['slug']}/{page}: {w}")
                 if practice:

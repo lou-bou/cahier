@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRAVAN · The four real exams, solved</title>
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (PRAVAN all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. Prefix pv- */
+.pv text{font-family:var(--font-body);fill:var(--text);font-size:12px}
+.pv .mono{font-family:var(--font-mono);font-size:11px}
+.pv .tm{fill:var(--text-muted);font-size:11px}
+.pv .sm{font-size:10px}
+.pv .bd{font-weight:700}
+.pv .mid{text-anchor:middle}
+.pv .end{text-anchor:end}
+.pv .dk{fill:var(--brand-ink)}
+.pv .figt{fill:var(--fig)}
+.pv .okt{fill:var(--correct)}
+.pv .badt{fill:var(--wrong)}
+.pv .box{fill:var(--surface-2);stroke:var(--border)}
+.pv .pane{fill:var(--surface);stroke:var(--border)}
+.pv .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.pv .c1{fill:var(--c1)} .pv .c2{fill:var(--c2)} .pv .c3{fill:var(--c3)} .pv .c4{fill:var(--c4)}
+.pv .now{fill:none;stroke:var(--wrong);stroke-width:2.4}
+.pv .ln{stroke:var(--text-muted);stroke-width:1.2;fill:none}
+.pv .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.pv .arm{stroke:var(--text-muted);stroke-width:1.5;fill:none}
+.pv .dash{stroke-dasharray:5 4}
+.pv .hd{fill:var(--fig)}
+.pv .hdm{fill:var(--text-muted)}
+.pv .okl{stroke:var(--correct);stroke-width:2;fill:none}
+.pv .dim{opacity:.3}
+.pv-code{margin:8px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font:400 var(--text-xs)/1.6 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--text);max-width:100%}
+.pv-out{margin-top:4px}
+.pv-out>b{font-size:var(--text-xs);color:var(--text-muted);font-weight:600}
+.pv-out .pv-code{margin-top:2px;border-left:3px solid var(--correct)}
+.cp-con code,.cp-mean code,.calc code,.plain code,.note code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);padding:0 .25em;border-radius:3px}
+.pv-eg{margin:var(--space-2) 0 0;background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:var(--text-sm)}
+.pv-eg>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.pv-eg p{margin:2px 0 0}
+.pv-tbl{border-collapse:collapse;margin:6px 0 0;font-size:var(--text-sm)}
+.pv-tbl th,.pv-tbl td{padding:4px 10px;border:1px solid var(--border);text-align:left;vertical-align:top}
+.pv-tbl th{background:var(--surface-2)}
+.pv-exam{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700;vertical-align:middle}
+.pv-ex-note{color:var(--text-muted);font-size:var(--text-xs)}
+.cp-con.cp-asked{border-left-color:var(--c1)}
+.cp-cons>.cp-con{min-width:0}
+.cp-term{flex-wrap:wrap}
+.cp-mean code,.plain code,.pv-eg code,.cy code{overflow-wrap:anywhere}
+.cp-con,.sec,.calc,.intro{min-width:0;max-width:100%}
+.pv-demo{margin-top:var(--space-3);display:grid;gap:var(--space-2);max-width:var(--measure)}
+
+.pv-tbl{display:block;overflow-x:auto;max-width:100%}
+.pp-item code,.ck-row code,.ck-row,.pp-item,.pp-ans{overflow-wrap:anywhere;min-width:0}
+.ck-row>*{min-width:0}
+
+.pp-bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin:var(--space-3) 0 var(--space-4);padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
+.pp-bar b{font-size:var(--text-lg)}
+.pp-item{margin:var(--space-3) 0;padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--fig);border-radius:var(--radius-md)}
+.pp-h{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-2)}
+.pp-n{display:inline-grid;place-items:center;min-width:2em;height:2em;padding:0 6px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-weight:700;font-size:var(--text-sm)}
+.pp-pts{color:var(--text-muted);font-size:var(--text-xs)}
+.pp-fr{margin:0;font-weight:600}
+.pp-en{margin:2px 0 0;color:var(--text-muted)}
+.pp-box{margin-top:var(--space-2);min-height:3.2em;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--surface-2)}
+.pp-opts{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;gap:4px}
+.pp-opts li{padding:4px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm)}
+.pp-opts li.ok{border-color:var(--correct);background:var(--surface-2);font-weight:600}
+.pp-opts li .en{color:var(--text-muted);font-weight:400}
+.pp-ans{margin-top:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-md);border-left:3px solid var(--correct)}
+.pp-ans p{margin:2px 0}
+.pp-ans .lg{display:inline-block;min-width:2.2em;font-size:var(--text-xs);font-weight:700;color:var(--text-muted)}
+.pp-ref{margin-top:4px;font-size:var(--text-xs);color:var(--text-muted)}
+.pp-ref a{margin-right:8px}
+.pp-item details>summary{cursor:pointer;margin-top:var(--space-2);font-weight:600}
+.pp-self{display:flex;gap:6px;align-items:center;margin-top:var(--space-2);font-size:var(--text-sm)}
+.pp-nav{display:flex;flex-wrap:wrap;gap:6px;margin:var(--space-3) 0}
+.pp-nav a{padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:var(--text-sm);text-decoration:none}
+.pp-timer{font-variant-numeric:tabular-nums;font-size:var(--text-lg)}
+
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero solo" id="top">
+  <div>
+    <div class="eyebrow">PRAVAN · Solved exams · FR / EN</div>
+    <h1>PRAVAN · the four real exams, solved</h1>
+    <p class="lead">The exams of 2025-26, 2024-25, 2023-24 and 2020-21, with every answer in French and in English, QCM answers marked, code answers run for real, and the slide idea each answer comes from. <span class="fr">(Examens corrigés)</span></p>
+  </div>
+</header>
+<div class="pp-nav"><a href="#e2526">2025-26</a><a href="#e2425">2024-25</a><a href="#e2324">2023-24</a><a href="#e2021">2020-21</a><a href="#errata">Corrigé errors</a></div>
+<section class="sec" id="e2526"><div class="sec-h"><h2>2025-26 · Master 1 Big-Data A · 1h30 · “new style”</h2><a class="back" href="#top">&uarr; contents</a></div><p class="pp-pts">Janvier 2026 (27 short questions, 0.75 pt each, Q1 = 0.5). Each answer is given in French and in English; “Lesson” links open the slide idea it comes from.</p>
+<article class="pp-item" id="e2526-q1"><div class="pp-h"><span class="pp-n">1</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">En quelle décennie l'Internet a été inventé ?</p><p class="pp-en">In which decade was the Internet invented?</p><div class="pp-ans"><p><span class="lg">FR</span> Dans les années 60.</p><p><span class="lg">EN</span> In the 1960s.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1a-c0">Internet</a></div></article>
+<article class="pp-item" id="e2526-q2"><div class="pp-h"><span class="pp-n">2</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Le modem convertit un signal numérique/analogique. Pourquoi était-il crucial de résoudre ce problème à l'époque ?</p><p class="pp-en">The modem converts a digital signal to an analog one. Why was it crucial to solve this problem at the time?</p><div class="pp-ans"><p><span class="lg">FR</span> Pour exploiter le réseau filaire déjà en place (téléphonique), sans inventer un nouveau réseau.</p><p><span class="lg">EN</span> To use the wired network already in place (the telephone network) without inventing a new one.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1b-c0">modem</a> <a href="lesson.html#c1b-c1">Why the modem was crucial</a></div></article>
+<article class="pp-item" id="e2526-q3"><div class="pp-h"><span class="pp-n">3</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Avec la fibre optique, quel devient le rôle du modem ?</p><p class="pp-en">With optical fibre, what becomes the role of the modem?</p><div class="pp-ans"><p><span class="lg">FR</span> Conversion optique/numérique.</p><p><span class="lg">EN</span> Optical/digital conversion.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1b-c2">Modem with optical fibre</a></div></article>
+<article class="pp-item" id="e2526-q4"><div class="pp-h"><span class="pp-n">4</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Pourquoi utiliser les éléments HTML adéquats selon leur sémantique ? Un exemple.</p><p class="pp-en">Why use the appropriate HTML elements according to their semantics? Give an example.</p><div class="pp-ans"><p><span class="lg">FR</span> Accessibilité, SEO, compatibilité, maintenance. Exemple : h1 au lieu de h2 pour un titre de premier niveau.</p><p><span class="lg">EN</span> Accessibility, SEO, compatibility, maintenance. Example: h1 rather than h2 for a first-level title.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2f-c3">why semantics matter</a> <a href="lesson.html#c2c-c0">headings h1…h6</a></div></article>
+<article class="pp-item" id="e2526-q5"><div class="pp-h"><span class="pp-n">5</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Rôle de la balise &lt;pre&gt; ? Un cas d'usage.</p><p class="pp-en">Role of the &lt;pre&gt; tag? A use case.</p><div class="pp-ans"><p><span class="lg">FR</span> Garder le format source du texte. Exemple : sorties de programmes (console).</p><p><span class="lg">EN</span> Keep the source format of the text. Example: program (console) output.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2c-c3">pre</a></div></article>
+<article class="pp-item" id="e2526-q6"><div class="pp-h"><span class="pp-n">6</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Dans quel cas utiliser &lt;figure&gt; au lieu d'une simple &lt;img&gt; ?</p><p class="pp-en">When should you use &lt;figure&gt; instead of a simple &lt;img&gt;?</p><div class="pp-ans"><p><span class="lg">FR</span> Conteneur sémantique pour regrouper une ou plusieurs images avec une légende (&lt;figcaption&gt;).</p><p><span class="lg">EN</span> A semantic container to group one or several images with a caption (&lt;figcaption&gt;).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2d-c2">figure and figcaption</a></div></article>
+<article class="pp-item" id="e2526-q7"><div class="pp-h"><span class="pp-n">7</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Donner la couleur « gray » à tous les éléments a ayant href="" : règle CSS.</p><p class="pp-en">Give the colour “gray” to all &lt;a&gt; elements that have href="": CSS rule.</p><div class="pp-ans"><pre class="pv-code">a[href=""] {
+  color: gray;
+}</pre></div><div class="pp-ref">Lesson: <a href="lesson.html#c3b-c3">attribute selector</a></div></article>
+<article class="pp-item" id="e2526-q8"><div class="pp-h"><span class="pp-n">8</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">float seul engendre un comportement indésirable : lequel ? pourquoi ? comment le corriger ?</p><p class="pp-en">float alone causes an undesirable behaviour: which? why? how to fix it?</p><div class="pp-ans"><p><span class="lg">FR</span> Les éléments suivants remontent. Car float fait sortir l'élément du flux normal. Correction : clear: both.</p><p><span class="lg">EN</span> The following elements climb up. Because float takes the element out of the normal flow. Fix: clear: both.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3e-c0">float</a> <a href="lesson.html#c3e-c1">the float problem and clear</a></div></article>
+<article class="pp-item" id="e2526-q9"><div class="pp-h"><span class="pp-n">9</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Peut-on changer la hauteur/largeur d'un élément p ? pourquoi ? sinon comment le forcer ?</p><p class="pp-en">Can you change the height/width of a &lt;p&gt; element? Why? If not, how to force it?</p><div class="pp-ans"><p><span class="lg">FR</span> Oui, car c'est un élément block (un élément inline demanderait display: block ou inline-block).</p><p><span class="lg">EN</span> Yes, because it is a block element (an inline element would need display: block or inline-block).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3d-c1">display: block, inline, none</a> <a href="lesson.html#c3d-c2">width and height</a></div></article>
+<article class="pp-item" id="e2526-q10"><div class="pp-h"><span class="pp-n">10</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">JavaScript est-il single-threaded ou multi-threaded ? pourquoi ?</p><p class="pp-en">Is JavaScript single-threaded or multi-threaded? Why?</p><div class="pp-ans"><p><span class="lg">FR</span> Single-threaded : il ne peut pas exécuter plusieurs instructions à la fois.</p><p><span class="lg">EN</span> Single-threaded: it cannot run several instructions at the same time.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4c-c0">single threaded</a></div></article>
+<article class="pp-item" id="e2526-q11"><div class="pp-h"><span class="pp-n">11</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Les 4 composants principaux de JS.</p><p class="pp-en">The 4 main components of JavaScript.</p><div class="pp-ans"><p><span class="lg">FR</span> Event Loop ; Call Stack (pile d'appels, synchrone) ; Heap (tas de mémoire) ; Callback Queue (file, asynchrone).</p><p><span class="lg">EN</span> Event Loop; Call Stack (synchronous); Heap (memory); Callback Queue (asynchronous).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4c-c1">the 4 components</a></div></article>
+<article class="pp-item" id="e2526-q12"><div class="pp-h"><span class="pp-n">12</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Expliquer le rapport entre ces composants en 5 étapes.</p><p class="pp-en">Explain the relationship between these components in a 5-step process.</p><div class="pp-ans"><p><span class="lg">FR</span> 1. L'Event Loop exécute le code ligne par ligne dans la Call Stack. 2. Objets et variables dans le Heap. 3. Une opération asynchrone est déléguée à l'environnement du navigateur. 4. Quand elle est finie, son callback va dans la Callback Queue. 5. L'Event Loop surveille la Call Stack : dès qu'elle est vide, il y met la prochaine tâche de la queue.</p><p><span class="lg">EN</span> 1. The Event Loop runs the code line by line on the Call Stack. 2. Objects and variables live in the Heap. 3. An async operation is delegated to the browser environment. 4. When it finishes, its callback goes to the Callback Queue. 5. The Event Loop watches the Call Stack: once it is empty it takes the next task from the queue.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4c-c2">the 5 steps</a></div></article>
+<article class="pp-item" id="e2526-q13"><div class="pp-h"><span class="pp-n">13</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Quelle erreur produit "use strict"; x=10; ? Pourquoi ? Comment la corriger ?</p><p class="pp-en">What error does "use strict"; x=10; produce? Why? How to fix it?</p><div class="pp-ans"><p><span class="lg">FR</span> « x is not defined » : le mode strict oblige à déclarer avec let, const ou var. Corriger : let x = 10;</p><p><span class="lg">EN</span> “x is not defined”: strict mode forces declaring with let, const or var. Fix: let x = 10;</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4d-c3">strict mode</a></div></article>
+<article class="pp-item" id="e2526-q14"><div class="pp-h"><span class="pp-n">14</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Différence entre un serveur physique et un serveur logique ?</p><p class="pp-en">Difference between a physical server and a logical server?</p><div class="pp-ans"><p><span class="lg">FR</span> Logique = le logiciel ; physique = la machine sur laquelle il fonctionne.</p><p><span class="lg">EN</span> Logical = the software; physical = the machine it runs on.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5b-c2">logical vs physical server</a></div></article>
+<article class="pp-item" id="e2526-q15"><div class="pp-h"><span class="pp-n">15</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Deux radio buttons : doit-on les relier ? comment ?</p><p class="pp-en">Two radio buttons: should we link them? How?</p><div class="pp-ans"><p><span class="lg">FR</span> Oui, en leur donnant le même name.</p><p><span class="lg">EN</span> Yes, by giving them the same name.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5e-c2">name attribute</a></div></article>
+<article class="pp-item" id="e2526-q16"><div class="pp-h"><span class="pp-n">16</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Comment déployer un site Web dans un serveur Apache ?</p><p class="pp-en">How to deploy a website on an Apache web server?</p><div class="pp-ans"><p><span class="lg">FR</span> En mettant les fichiers dans le répertoire htdocs d'Apache.</p><p><span class="lg">EN</span> By putting the files in Apache's htdocs folder.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5f-c0">deploy on Apache</a></div></article>
+<article class="pp-item" id="e2526-q17"><div class="pp-h"><span class="pp-n">17</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Dernière version de Python ?</p><p class="pp-en">Latest version of Python?</p><div class="pp-ans"><p><span class="lg">FR</span> 3.14.</p><p><span class="lg">EN</span> 3.14.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6a-c0">what Python is</a></div></article>
+<article class="pp-item" id="e2526-q18"><div class="pp-h"><span class="pp-n">18</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">3 caractéristiques d'une liste Python et déclaration de L1 = 1,2,3,4.</p><p class="pp-en">3 characteristics of a Python list and how to declare L1 with 1,2,3,4.</p><div class="pp-ans"><p><span class="lg">FR</span> Autorise les doublons ; ordonnée ; modifiable. L1 = [1,2,3,4]</p><p><span class="lg">EN</span> Allows duplicates; ordered; changeable. L1 = [1,2,3,4]</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6b-c0">list</a></div></article>
+<article class="pp-item" id="e2526-q19"><div class="pp-h"><span class="pp-n">19</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">map + lambda : stocker dans L2 le carré des éléments de L1.</p><p class="pp-en">map and lambda: store in L2 the squares of the elements of L1.</p><div class="pp-ans"><pre class="pv-code">L2 = list(map(lambda x: x**2, L1))</pre></div><div class="pp-ref">Lesson: <a href="lesson.html#c6c-c2">lambda, map, filter</a></div></article>
+<article class="pp-item" id="e2526-q20"><div class="pp-h"><span class="pp-n">20</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Les 2 protocoles pour déployer un serveur Web Python et leur différence principale.</p><p class="pp-en">The 2 protocols to deploy a Python web server and their main difference.</p><div class="pp-ans"><p><span class="lg">FR</span> WSGI et ASGI. WSGI est synchrone, ASGI est asynchrone.</p><p><span class="lg">EN</span> WSGI and ASGI. WSGI is synchronous, ASGI is asynchronous.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6e-c2">WSGI</a> <a href="lesson.html#c6e-c3">ASGI</a></div></article>
+<article class="pp-item" id="e2526-q21"><div class="pp-h"><span class="pp-n">21</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Différence entre un serveur Web et un serveur d'application ?</p><p class="pp-en">Difference between a web server and an application server?</p><div class="pp-ans"><p><span class="lg">FR</span> Le serveur Web retourne les ressources Web demandées ; le serveur d'application exécute une logique métier.</p><p><span class="lg">EN</span> The web server returns the requested web resources; the application server runs business logic.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6e-c0">web server vs application server</a></div></article>
+<article class="pp-item" id="e2526-q22"><div class="pp-h"><span class="pp-n">22</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">L'utilisateur saisit son nom et choisit ses centres d'intérêt dans une liste : schéma relationnel (pas de SQL).</p><p class="pp-en">The user enters a name and selects interests from a list: give the relational schema (no SQL).</p><div class="pp-ans"><p><span class="lg">FR</span> User(id_user, nom_user) · Centre(id_centre, nom_centre) · User_Centre(id_user, id_centre) (table de jonction).</p><p><span class="lg">EN</span> User(id_user, nom_user) · Centre(id_centre, nom_centre) · User_Centre(id_user, id_centre) (junction table).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c7c-c1">many-to-many and the junction table</a></div></article>
+<article class="pp-item" id="e2526-q23"><div class="pp-h"><span class="pp-n">23</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">3 verbes SQL du LMD.</p><p class="pp-en">3 SQL verbs of DML.</p><div class="pp-ans"><p><span class="lg">FR</span> SELECT, INSERT, UPDATE (et DELETE).</p><p><span class="lg">EN</span> SELECT, INSERT, UPDATE (and DELETE).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c7d-c2">DML: SELECT, INSERT, UPDATE, DELETE</a></div></article>
+<article class="pp-item" id="e2526-q24"><div class="pp-h"><span class="pp-n">24</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Langage de programmation pour mettre en place une SPA ?</p><p class="pp-en">Which programming language implements a SPA?</p><div class="pp-ans"><p><span class="lg">FR</span> JavaScript.</p><p><span class="lg">EN</span> JavaScript.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8a-c1">SPA</a></div></article>
+<article class="pp-item" id="e2526-q25"><div class="pp-h"><span class="pp-n">25</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Que signifie XMLHttpRequest.DONE ?</p><p class="pp-en">What does XMLHttpRequest.DONE mean?</p><div class="pp-ans"><p><span class="lg">FR</span> Une constante définie dans la classe XMLHttpRequest (valeur 4 : requête terminée).</p><p><span class="lg">EN</span> A constant defined in the XMLHttpRequest class (value 4: request finished).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8b-c3">readyState and XMLHttpRequest.DONE</a></div></article>
+<article class="pp-item" id="e2526-q26"><div class="pp-h"><span class="pp-n">26</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Pourquoi préfixer par /api un service Web exposé sur le même nom de domaine ?</p><p class="pp-en">Why prefix with /api a web service exposed on the same domain?</p><div class="pp-ans"><p><span class="lg">FR</span> Pour garder le même domaine pour la version consultable par les humains et celle consultable par les autres services (préfixée /api).</p><p><span class="lg">EN</span> To keep the same domain for the human-readable version and the version for other services (prefixed with /api).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8e-c3">good practice: /api prefix</a></div></article>
+<article class="pp-item" id="e2526-q27"><div class="pp-h"><span class="pp-n">27</span><span class="pp-pts">0.75 pt</span></div><p class="pp-fr">Commande Git pour soumettre un travail sur la branche main.</p><p class="pp-en">Git command to submit work on the main branch.</p><div class="pp-ans"><code>git push origin main</code></div><div class="pp-ref">Lesson: <a href="lesson.html#c9a-c2">push origin main</a></div></article>
+</section>
+<section class="sec" id="e2425"><div class="sec-h"><h2>2024-25 · Master 1 Big-Data A · 1h30 · V2</h2><a class="back" href="#top">&uarr; contents</a></div><p class="pp-pts">Janvier 2025 (QCM 5 pts + 3 exercices). Each answer is given in French and in English; “Lesson” links open the slide idea it comes from.</p>
+<article class="pp-item" id="e2425-q1.1"><div class="pp-h"><span class="pp-n">1.1</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Lequel de ces concepts correspond à l'adressage unique des machines sur un réseau ?</p><p class="pp-en">Which concept is the unique addressing of machines on a network?</p><ul class="pp-opts"><li>☐ Numéro de port <span class="en">/ Port number</span></li><li>☐ Adresse Web <span class="en">/ Web address</span></li><li class=ok>✓ Adresse IP <span class="en">/ IP address</span></li><li>☐ Autre réponse <span class="en">/ Other answer</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Adresse IP.</p><p><span class="lg">EN</span> IP address.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1b-c5">IP address</a></div></article>
+<article class="pp-item" id="e2425-q1.2"><div class="pp-h"><span class="pp-n">1.2</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Pour faire des titres, si nous utilisons H1 et H2, c'est :</p><p class="pp-en">If we use H1 and H2 for titles, it is:</p><ul class="pp-opts"><li>☐ Pour qu'un titre soit plus grand qu'un autre <span class="en">/ So one title is bigger than another</span></li><li class=ok>✓ Pour signifier qu'un titre a plus d'importance qu'un autre <span class="en">/ To show one title is more important than another</span></li><li>☐ Pour ordonner les titres <span class="en">/ To order the titles</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Pour signifier qu'un titre a plus d'importance qu'un autre.</p><p><span class="lg">EN</span> To show that one title is more important than another.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2c-c0">headings h1…h6</a></div></article>
+<article class="pp-item" id="e2425-q1.3"><div class="pp-h"><span class="pp-n">1.3</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Laquelle de ces propositions doit contenir l'attribut « Content-Type » ?</p><p class="pp-en">Which must contain the “Content-Type” attribute?</p><ul class="pp-opts"><li>☐ La requête HTTP <span class="en">/ The HTTP request</span></li><li>☐ La réponse HTTP <span class="en">/ The HTTP response</span></li><li class=ok>✓ Les deux <span class="en">/ Both</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Les deux : il décrit le corps du message, requête comme réponse.</p><p><span class="lg">EN</span> Both: it describes the body of the message, request or response.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5d-c2">Content-Type vs Accept</a></div></article>
+<article class="pp-item" id="e2425-q1.4"><div class="pp-h"><span class="pp-n">1.4</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Laquelle doit contenir l'attribut « Accept » ?</p><p class="pp-en">Which must contain the “Accept” attribute?</p><ul class="pp-opts"><li class=ok>✓ La requête HTTP <span class="en">/ The HTTP request</span></li><li>☐ La réponse HTTP <span class="en">/ The HTTP response</span></li><li>☐ Les deux <span class="en">/ Both</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> La requête HTTP (le client dit ce qu'il sait lire).</p><p><span class="lg">EN</span> The HTTP request (the client says what it can read).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5d-c2">Content-Type vs Accept</a></div></article>
+<article class="pp-item" id="e2425-q1.5"><div class="pp-h"><span class="pp-n">1.5</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Laquelle ne fait pas partie des spécifications de base d'un serveur Web ?</p><p class="pp-en">Which is NOT one of the basic duties of a web server?</p><ul class="pp-opts"><li>☐ Doit être toujours démarré <span class="en">/ Must always be started</span></li><li>☐ Doit être toujours à l'écoute des requêtes <span class="en">/ Must always listen for requests</span></li><li>☐ Doit répondre aux requêtes <span class="en">/ Must answer requests</span></li><li class=ok>✓ Doit assurer la persistance des données <span class="en">/ Must ensure data persistence</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Assurer la persistance des données.</p><p><span class="lg">EN</span> Ensuring data persistence.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5b-c0">3 duties of a web server</a></div></article>
+<article class="pp-item" id="e2425-q1.6"><div class="pp-h"><span class="pp-n">1.6</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Les sets en Python sont :</p><p class="pp-en">Python sets are:</p><ul class="pp-opts"><li class=ok>✓ pas de valeur en double, non ordonné, inchangeable <span class="en">/ no duplicates, unordered, unchangeable</span></li><li>☐ permettent valeur en double, ordonné, inchangeable <span class="en">/ allow duplicates, ordered, unchangeable</span></li><li>☐ permettent valeur en double, ordonné, changeable <span class="en">/ allow duplicates, ordered, changeable</span></li><li>☐ Autre <span class="en">/ Other</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Pas de valeur en double, non ordonnés, inchangeables.</p><p><span class="lg">EN</span> No duplicate values, unordered, unchangeable.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6b-c2">set</a></div></article>
+<article class="pp-item" id="e2425-q1.7"><div class="pp-h"><span class="pp-n">1.7</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Laquelle de ces déclarations est vraie ?</p><p class="pp-en">Which statement is true?</p><ul class="pp-opts"><li class=ok>✓ JavaScript est dynamique et faiblement typé <span class="en">/ JavaScript is dynamic and weakly typed</span></li><li>☐ JavaScript est dynamique et fortement typé <span class="en">/ JavaScript is dynamic and strongly typed</span></li><li>☐ JavaScript est statique et fortement typé <span class="en">/ JavaScript is static and strongly typed</span></li><li>☐ Autre réponse <span class="en">/ Other answer</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> JavaScript est un langage dynamique et faiblement typé.</p><p><span class="lg">EN</span> JavaScript is a dynamic, weakly typed language.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4b-c1">dynamic and weakly typed</a></div></article>
+<article class="pp-item" id="e2425-q1.8"><div class="pp-h"><span class="pp-n">1.8</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Laquelle de ces méthodes JavaScript ne permet pas de sélectionner un élément HTML ?</p><p class="pp-en">Which JavaScript method does NOT select an HTML element?</p><ul class="pp-opts"><li>☐ document.getElementsByTagName <span class="en">/ document.getElementsByTagName</span></li><li>☐ document.getElementsByClassName <span class="en">/ document.getElementsByClassName</span></li><li class=ok>✓ document.getElementByIdName <span class="en">/ document.getElementByIdName</span></li><li>☐ document.querySelectorAll <span class="en">/ document.querySelectorAll</span></li><li>☐ Les 3 le permettent <span class="en">/ All 3 can</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> document.getElementByIdName : elle n'existe pas (la vraie s'écrit getElementById).</p><p><span class="lg">EN</span> document.getElementByIdName: it does not exist (the real one is getElementById).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4g-c1">finding elements</a></div></article>
+<article class="pp-item" id="e2425-q1.9"><div class="pp-h"><span class="pp-n">1.9</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Quelle propriété modifier pour souligner un texte ?</p><p class="pp-en">Which property must be changed to underline text?</p><ul class="pp-opts"><li>☐ text-under-line <span class="en">/ text-under-line</span></li><li>☐ text-subline <span class="en">/ text-subline</span></li><li>☐ decoration <span class="en">/ decoration</span></li><li class=ok>✓ autre <span class="en">/ other</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> « Autre » : la propriété est text-decoration (underline), absente des choix.</p><p><span class="lg">EN</span> “Other”: the property is text-decoration (underline), which is not among the choices.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3c-c1">text properties</a></div></article>
+<article class="pp-item" id="e2425-q1.10"><div class="pp-h"><span class="pp-n">1.10</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Laquelle de ces techniques correspond à la commutation automatique ?</p><p class="pp-en">Which technique is automatic switching?</p><ul class="pp-opts"><li>☐ Mirroring <span class="en">/ Mirroring</span></li><li>☐ Bridging <span class="en">/ Bridging</span></li><li class=ok>✓ Switching <span class="en">/ Switching</span></li><li>☐ Autre réponse <span class="en">/ Other answer</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Switching.</p><p><span class="lg">EN</span> Switching.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1b-c3">Automatic switching</a></div></article>
+<article class="pp-item" id="e2425-q2.1"><div class="pp-h"><span class="pp-n">2.1</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Que représente Flask dans Python ? Une raison de l'adopter ? (1 pt)</p><p class="pp-en">What is Flask in Python? A reason to adopt it? (1 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Un micro-framework Web pour Python. Raison : léger (ou modulaire, facile à déployer).</p><p><span class="lg">EN</span> A web micro-framework for Python. Reason: lightweight (or modular, easy to deploy).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6f-c0">micro-framework</a></div></article>
+<article class="pp-item" id="e2425-q2.2"><div class="pp-h"><span class="pp-n">2.2</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Commande PIP pour vérifier si Flask est installé. (0.5 pt)</p><p class="pp-en">PIP command to check whether Flask is installed. (0.5 pt)</p><div class="pp-ans"><code>pip show flask</code></div><div class="pp-ref">Lesson: <a href="lesson.html#c6d-c1">pip</a></div></article>
+<article class="pp-item" id="e2425-q2.3"><div class="pp-h"><span class="pp-n">2.3</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Que représente Jinja dans Flask ? (0.5 pt)</p><p class="pp-en">What is Jinja in Flask? (0.5 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Un moteur de templates.</p><p><span class="lg">EN</span> A template engine.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6g-c0">Jinja</a></div></article>
+<article class="pp-item" id="e2425-q2.4"><div class="pp-h"><span class="pp-n">2.4</span><span class="pp-pts">3 pt</span></div><p class="pp-fr">Exemple d'utilisation de Jinja : liste de 3 dictionnaires (nom, prénom), route /index, liste HTML ordonnée (index.html). Code Python Flask et index.html. (3 pts)</p><p class="pp-en">Example of Jinja: a list of 3 dictionaries (nom, prénom), route /index, an ordered HTML list (index.html). Flask code and index.html. (3 pts)</p><div class="pp-ans"><div class="pv-out"><b>app.py (Flask)</b></div><pre class="pv-code" data-lang="py">from flask import Flask, render_template
+app = Flask(__name__)
+
+data = [{"nom": "nom1", "prenom": "prenom1"},
+        {"nom": "nom2", "prenom": "prenom2"},
+        {"nom": "nom3", "prenom": "prenom3"}]
+
+@app.route("/index")
+def index():
+    return render_template("index.html", data=data)</pre><div class="pv-out"><b>templates/index.html (Jinja)</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;ol&gt;
+    {% for d in data %}
+    &lt;li&gt;{{ d["nom"] }} , {{ d["prenom"] }}&lt;/li&gt;
+    {% endfor %}
+  &lt;/ol&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><div class="pv-out"><b>What the browser receives (status 200, real run)</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;ol&gt;
+    &lt;li&gt;nom1 , prenom1&lt;/li&gt;
+    &lt;li&gt;nom2 , prenom2&lt;/li&gt;
+    &lt;li&gt;nom3 , prenom3&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div><div class="pp-ref">Lesson: <a href="lesson.html#c6g-c0">Jinja</a> <a href="lesson.html#c6g-c1">passing data to a template</a> <a href="lesson.html#c6f-c1">route</a></div></article>
+<article class="pp-item" id="e2425-q3.1"><div class="pp-h"><span class="pp-n">3.1</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Différence entre un site statique et dynamique ? (1 pt)</p><p class="pp-en">Difference between a static and a dynamic site? (1 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Statique : contenu écrit en HTML à la conception. Dynamique : des parties sont générées par un langage de programmation.</p><p><span class="lg">EN</span> Static: content written in HTML at design time. Dynamic: parts are generated by a programming language.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1f-c1">Static site</a> <a href="lesson.html#c1f-c3">Dynamic site</a></div></article>
+<article class="pp-item" id="e2425-q3.2"><div class="pp-h"><span class="pp-n">3.2</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Comment améliorer la solution de l'exercice 2 (Q4) ? (1 pt)</p><p class="pp-en">How can the solution of exercise 2 (Q4) be improved? (1 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Obtenir les données brutes du serveur (AJAX) et les injecter avec JavaScript : on évite de mélanger HTML et langage de template (Jinja).</p><p><span class="lg">EN</span> Get the raw data from the server (AJAX) and inject it with JavaScript: no more mixing HTML with a template language (Jinja).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8a-c2">Non-SPA vs SPA exchange</a> <a href="lesson.html#c8c-c0">raw data</a></div></article>
+<article class="pp-item" id="e2425-q3.3"><div class="pp-h"><span class="pp-n">3.3</span><span class="pp-pts">1.5 pt</span></div><p class="pp-fr">2 formats de données et leur comparaison. (1.5 pt)</p><p class="pp-en">2 data formats and their comparison. (1.5 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> JSON et XML. JSON est préférable : plus léger, moins bavard.</p><p><span class="lg">EN</span> JSON and XML. JSON is preferable: lighter, less verbose.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8c-c1">JSON vs XML</a></div></article>
+<article class="pp-item" id="e2425-q3.4"><div class="pp-h"><span class="pp-n">3.4</span><span class="pp-pts">1.5 pt</span></div><p class="pp-fr">Ce qui change au niveau des attributs Accept et Content-Type des requêtes/réponses. (1.5 pt)</p><p class="pp-en">What changes in the Accept and Content-Type attributes of requests/responses? (1.5 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Requête : Accept: application/json. Réponse : Content-Type: application/json.</p><p><span class="lg">EN</span> Request: Accept: application/json. Response: Content-Type: application/json.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8c-c3">headers: Accept and Content-Type</a></div></article>
+<article class="pp-item" id="e2425-q4.1"><div class="pp-h"><span class="pp-n">4.1</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">3 conventions et 1 bonne pratique pour une API REST. (1 pt)</p><p class="pp-en">3 conventions and 1 good practice for a REST API. (1 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Conventions : nommage des routes, méthodes HTTP, codes de statut appropriés. Bonne pratique : préfixer par /api.</p><p><span class="lg">EN</span> Conventions: route naming, HTTP methods, appropriate status codes. Good practice: prefix with /api.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8e-c4">3 conventions + 1 good practice</a></div></article>
+<article class="pp-item" id="e2425-q4.2"><div class="pp-h"><span class="pp-n">4.2</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">2 raisons de préférer l'API au scraping. (1 pt)</p><p class="pp-en">2 reasons to prefer the API over scraping. (1 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Pratique : données propres, structurées, durables. Morale : le scraping peut ne pas être autorisé (droit d'auteur).</p><p><span class="lg">EN</span> Practical: clean, structured, durable data. Moral: scraping may not be allowed (copyright).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8d-c2">API instead of scraping</a></div></article>
+<article class="pp-item" id="e2425-q4.3"><div class="pp-h"><span class="pp-n">4.3</span><span class="pp-pts">3 pt</span></div><p class="pp-fr">Données dans la base DB_Persons : API qui expose les données brutes, puis tableau HTML avec JavaScript. Codes nécessaires. (3 pts)</p><p class="pp-en">Data in the DB_Persons database: an API exposing the raw data, then an HTML table filled with JavaScript. Required code. (3 pts)</p><div class="pp-ans"><div class="pv-out"><b>app.py (Flask + SQL)</b></div><pre class="pv-code" data-lang="py">from flask import Flask, jsonify, render_template
+import sqlite3
+app = Flask(__name__)
+
+def rows():
+    con = sqlite3.connect(":memory:")                 # stands for DB_Persons
+    con.execute("CREATE TABLE persons (nom TEXT, prenom TEXT)")
+    con.executemany("INSERT INTO persons VALUES (?, ?)", [("nom1", "prenom1"), ("nom2", "prenom2")])
+    cur = con.execute("SELECT nom, prenom FROM persons")      # SQL query
+    return [{"nom": n, "prenom": p} for n, p in cur.fetchall()]   # list of dictionaries
+
+@app.route("/api/data")
+def api_data():
+    return jsonify(rows())             # list of dicts -&gt; JSON text
+
+@app.route("/")
+def index():
+    return render_template("index.html")</pre><div class="pv-out"><b>templates/index.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;table border="1" id="tbl"&gt;&lt;/table&gt;
+  &lt;script src="/static/script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><div class="pv-out"><b>static/script.js</b></div><pre class="pv-code" data-lang="js">var httpRequest;
+function loadData() {
+  httpRequest = new XMLHttpRequest();
+  httpRequest.open("GET", "/api/data");
+  httpRequest.onreadystatechange = doGetPerson;
+  httpRequest.send();
+}
+function doGetPerson() {
+  if (httpRequest.readyState === 4 &amp;&amp; httpRequest.status === 200) {
+    var jsonData1 = JSON.parse(httpRequest.response);
+    doInsertRows(jsonData1);
+  }
+}
+function doInsertRows(persons) {
+  var table = document.getElementById("tbl");
+  for (var p of persons) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "&lt;td&gt;" + p.nom + "&lt;/td&gt;&lt;td&gt;" + p.prenom + "&lt;/td&gt;";
+    table.appendChild(tr);
+  }
+}
+loadData();</pre><div class="pv-out"><b>The table after the script ran (real run: Flask + SQLite + jsdom)</b></div><pre class="pv-code" data-lang="html">&lt;tr&gt;
+&lt;td&gt;nom1&lt;/td&gt;
+&lt;td&gt;prenom1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;nom2&lt;/td&gt;
+&lt;td&gt;prenom2&lt;/td&gt;
+&lt;/tr&gt;</pre></div><div class="pp-ref">Lesson: <a href="lesson.html#c8b-c2">XMLHttpRequest members</a> <a href="lesson.html#c8b-c3">readyState and XMLHttpRequest.DONE</a> <a href="lesson.html#c8c-c2">parsing</a> <a href="lesson.html#c7e-c0">connector and cursor</a></div></article>
+</section>
+<section class="sec" id="e2324"><div class="sec-h"><h2>2023-24 · Master 1 Big-Data A · 1h30</h2><a class="back" href="#top">&uarr; contents</a></div><p class="pp-pts">Janvier 2024 (QCM 9 pts + AJAX 5 pts + architecture 6 pts). Each answer is given in French and in English; “Lesson” links open the slide idea it comes from.</p>
+<article class="pp-item" id="e2324-q1.1"><div class="pp-h"><span class="pp-n">1.1</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Internet a été imaginé par…</p><p class="pp-en">The Internet was imagined by…</p><ul class="pp-opts"><li class=ok>✓ J.C.R Licklider, Robert Taylor et Larry Roberts <span class="en">/ J.C.R. Licklider, Robert Taylor and Larry Roberts</span></li><li>☐ Bill Gates <span class="en">/ Bill Gates</span></li><li>☐ Tim Berners-Lee <span class="en">/ Tim Berners-Lee</span></li><li>☐ Autre réponse <span class="en">/ Other answer</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> J.C.R. Licklider, Robert Taylor et Larry Roberts.</p><p><span class="lg">EN</span> J.C.R. Licklider, Robert Taylor and Larry Roberts.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1a-c0">Internet</a></div></article>
+<article class="pp-item" id="e2324-q1.2"><div class="pp-h"><span class="pp-n">1.2</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Comment HTTP traite-t-il les erreurs ?</p><p class="pp-en">How does HTTP handle errors?</p><ul class="pp-opts"><li class=ok>✓ En renvoyant un code d'erreur au client <span class="en">/ By returning an error code to the client</span></li><li>☐ En interrompant la transmission <span class="en">/ By interrupting the transmission</span></li><li>☐ En continuant la transmission <span class="en">/ By continuing the transmission</span></li><li>☐ En envoyant un message d'erreur au serveur <span class="en">/ By sending an error message to the server</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> En renvoyant un code d'erreur au client.</p><p><span class="lg">EN</span> By returning an error code to the client.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5d-c1">status codes</a></div></article>
+<article class="pp-item" id="e2324-q1.3"><div class="pp-h"><span class="pp-n">1.3</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Syntaxe pour définir une fonction Python à deux arguments x et y ?</p><p class="pp-en">Syntax to define a Python function with two arguments x and y?</p><ul class="pp-opts"><li class=ok>✓ def myFunc(x, y): <span class="en">/ def myFunc(x, y):</span></li><li>☐ function myFunc(x, y): <span class="en">/ function myFunc(x, y):</span></li><li>☐ def myFunc(x, y) { <span class="en">/ def myFunc(x, y) {</span></li><li>☐ myFunc(x, y) { <span class="en">/ myFunc(x, y) {</span></li></ul><div class="pp-ans"><code>def myFunc(x, y):</code></div><div class="pp-ref">Lesson: <a href="lesson.html#c6c-c0">function</a></div></article>
+<article class="pp-item" id="e2324-q1.4"><div class="pp-h"><span class="pp-n">1.4</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Sortie de ce code Python : numbers = [1,2,3,4,5] ; total = 0 ; for x in numbers: if x % 2 == 0: total = total + x ; print(total)</p><p class="pp-en">Output of this Python code: numbers = [1,2,3,4,5]; total = 0; for x in numbers: if x % 2 == 0: total = total + x; print(total)</p><ul class="pp-opts"><li class=ok>✓ 6 <span class="en">/ 6</span></li><li>☐ 9 <span class="en">/ 9</span></li><li>☐ 15 <span class="en">/ 15</span></li><li>☐ Le code contient une erreur <span class="en">/ The code contains an error</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> 6 (2 + 4 : seuls les pairs sont additionnés).</p><p><span class="lg">EN</span> 6 (2 + 4: only even numbers are added).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6c-c0">function</a></div></article>
+<article class="pp-item" id="e2324-q1.5"><div class="pp-h"><span class="pp-n">1.5</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Les sets en Python :</p><p class="pp-en">Python sets:</p><ul class="pp-opts"><li class=ok>✓ pas de valeur en double, non ordonné, inchangeable <span class="en">/ no duplicates, unordered, unchangeable</span></li><li>☐ permettent valeur en double, ordonné, inchangeable <span class="en">/ allow duplicates, ordered, unchangeable</span></li><li>☐ permettent valeur en double, ordonné, changeable <span class="en">/ allow duplicates, ordered, changeable</span></li><li>☐ Autre <span class="en">/ Other</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Pas de valeur en double, non ordonnés, inchangeables.</p><p><span class="lg">EN</span> No duplicate values, unordered, unchangeable.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6b-c2">set</a></div></article>
+<article class="pp-item" id="e2324-q1.6"><div class="pp-h"><span class="pp-n">1.6</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Différence entre un service Web REST et un service Web SOAP ?</p><p class="pp-en">Difference between a REST and a SOAP web service?</p><ul class="pp-opts"><li>☐ REST est basé XML et SOAP basé JSON <span class="en">/ REST is XML-based and SOAP is JSON-based</span></li><li>☐ REST est basé JSON et SOAP basé XML <span class="en">/ REST is JSON-based and SOAP is XML-based</span></li><li>☐ REST est basé XML &amp; JSON seulement et SOAP basé XML <span class="en">/ REST is only XML &amp; JSON and SOAP is XML</span></li><li class=ok>✓ REST admet n'importe quel format et SOAP est basé XML <span class="en">/ REST accepts any format and SOAP is XML-based</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> REST admet n'importe quel format, SOAP est basé sur XML.</p><p><span class="lg">EN</span> REST accepts any format, SOAP is based on XML.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8d-c1">SOAP vs REST</a></div></article>
+<article class="pp-item" id="e2324-q1.7"><div class="pp-h"><span class="pp-n">1.7</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Quand le serveur Web retourne du JSON, le navigateur devra…</p><p class="pp-en">When the web server returns JSON, the browser must…</p><ul class="pp-opts"><li>☐ le parser pour le lire comme un Set <span class="en">/ parse it to read it as a Set</span></li><li>☐ le parser pour le lire comme un tableau de dictionnaires <span class="en">/ parse it to read it as an array of dictionaries</span></li><li class=ok>✓ le parser pour le lire comme un tableau d'objets <span class="en">/ parse it to read it as an array of objects</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Le parser pour le lire comme un tableau d'objets (le corrigé marque aussi « tableau de dictionnaires », équivalent côté Python).</p><p><span class="lg">EN</span> Parse it to read it as an array of objects (the corrigé also marks “array of dictionaries”, the Python equivalent).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8c-c2">parsing</a></div></article>
+<article class="pp-item" id="e2324-q1.8"><div class="pp-h"><span class="pp-n">1.8</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">AJAX est une fonctionnalité JavaScript qui signifie :</p><p class="pp-en">AJAX is a JavaScript feature that stands for:</p><ul class="pp-opts"><li>☐ Asynchronous JavaScript XML <span class="en">/ Asynchronous JavaScript XML</span></li><li>☐ Autonomous JavaScript XML <span class="en">/ Autonomous JavaScript XML</span></li><li>☐ Asynchronous JavaScript XHTML <span class="en">/ Asynchronous JavaScript XHTML</span></li><li class=ok>✓ Je choisis une autre réponse <span class="en">/ I choose another answer</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Le corrigé coche « autre réponse » alors que la première proposition reprend l'intitulé des slides (« Asynchronous JavaScript XML »). Le nom complet exact est « Asynchronous JavaScript <i>And</i> XML ». Si on vous demande de l'écrire : « Asynchronous JavaScript And XML » ; en QCM, jamais « Autonomous » ni « XHTML ».</p><p><span class="lg">EN</span> The corrigé ticks “other answer” although the first option copies the slide wording (“Asynchronous JavaScript XML”). The exact full name is “Asynchronous JavaScript <i>And</i> XML”. If asked to write it: “Asynchronous JavaScript And XML”; in a QCM never “Autonomous” nor “XHTML”.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8b-c0">AJAX</a></div></article>
+<article class="pp-item" id="e2324-q1.9"><div class="pp-h"><span class="pp-n">1.9</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Laquelle de ces déclarations est vraie ?</p><p class="pp-en">Which statement is true?</p><ul class="pp-opts"><li>☐ Python est dynamique et faiblement typé <span class="en">/ Python is dynamic and weakly typed</span></li><li>☐ JavaScript est statique et fortement typé <span class="en">/ JavaScript is static and strongly typed</span></li><li class=ok>✓ Python est dynamique et fortement typé <span class="en">/ Python is dynamic and strongly typed</span></li></ul><div class="pp-ans"><p><span class="lg">FR</span> Python est un langage dynamique et fortement typé.</p><p><span class="lg">EN</span> Python is a dynamic, strongly typed language.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6a-c0">what Python is</a></div></article>
+<article class="pp-item" id="e2324-q2.1"><div class="pp-h"><span class="pp-n">2.1</span><span class="pp-pts">0.5 pt</span></div><p class="pp-fr">Corriger index.html pour rendre l'application opérationnelle (0.5 pt). Ligne 16 : &lt;script src="script.js"&gt;&lt;/scriipt&gt;</p><p class="pp-en">Fix index.html so the application works (0.5 pt). Line 16: &lt;script src="script.js"&gt;&lt;/scriipt&gt;</p><div class="pp-ans"><p><span class="lg">FR</span> <code>&lt;script src="script.js"&gt;&lt;/script&gt;</code> : la balise fermante était mal écrite.</p><p><span class="lg">EN</span> <code>&lt;script src="script.js"&gt;&lt;/script&gt;</code>: the closing tag was misspelt.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8f-c1">typo trap</a></div></article>
+<article class="pp-item" id="e2324-q2.2"><div class="pp-h"><span class="pp-n">2.2</span><span class="pp-pts">1.5 pt</span></div><p class="pp-fr">Expliquer en détail ce que fait cette application (1.5 pt).</p><p class="pp-en">Explain in detail what this web application does (1.5 pt).</p><div class="pp-ans"><p><span class="lg">FR</span> index.html : un formulaire pour saisir une valeur V et un bouton OK dont onclick exécute get() (défini dans script.js). get() : lit le champ, crée un XMLHttpRequest, ouvre une requête GET vers l'API « open.org », définit le traitement à la réception (stocker la réponse dans jsonData puis appeler showData(jsonData)), puis envoie. L'application récupère en JSON les données associées à V avec l'API, sous forme de SPA grâce à AJAX.</p><p><span class="lg">EN</span> index.html: a form to type a value V and an OK button whose onclick runs get() (defined in script.js). get(): reads the field, creates an XMLHttpRequest, opens a GET request to the “open.org” API, defines what to do on reception (store the response in jsonData, then call showData(jsonData)), then sends. The application fetches the data tied to V in JSON from the API, as a SPA thanks to AJAX.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8f-c0">explain an AJAX app</a> <a href="lesson.html#c8b-c1">the 6 steps</a></div></article>
+<article class="pp-item" id="e2324-q2.3"><div class="pp-h"><span class="pp-n">2.3</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">2 concepts clés du Web sur lesquels repose l'application (1 pt).</p><p class="pp-en">2 key web concepts the application is based on (1 pt).</p><div class="pp-ans"><p><span class="lg">FR</span> SPA (application mono-page) et AJAX (ou service Web REST / API).</p><p><span class="lg">EN</span> SPA (single page application) and AJAX (or REST web service / API).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8a-c1">SPA</a> <a href="lesson.html#c8b-c0">AJAX</a></div></article>
+<article class="pp-item" id="e2324-q2.4"><div class="pp-h"><span class="pp-n">2.4</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Implémenter showData(jsonData) : afficher chaque date et temp sous forme de paragraphe dans le div results (2 pts).</p><p class="pp-en">Implement showData(jsonData): show each date and temp as a paragraph in the results div (2 pts).</p><div class="pp-ans"><div class="pv-out"><b>showData</b></div><pre class="pv-code" data-lang="js">function showData(jsonData) {
+  jsonData = JSON.parse(jsonData);                   // text -&gt; JS object          (0.25)
+  var div = document.getElementById("results");      // find the div               (0.25)
+  div.innerHTML = "";                                // empty it                   (0.25)
+  for (var prev of jsonData["prevision"]) {          // loop over the forecasts    (0.25)
+    var chaine = prev["date"] + ": " + prev["temp"] + "°";   // text to show        (0.25)
+    var p = document.createElement("p");             // new paragraph              (0.25)
+    p.innerText = chaine;                            // fill it                    (0.25)
+    div.appendChild(p);                              // insert into the DOM        (0.25)
+  }
+}</pre><div class="pv-out"><b>Content of the div after showData(jsonData) (real run; jsdom has no innerText, so the test used textContent: same text in a browser)</b></div><pre class="pv-code" data-lang="html">&lt;p&gt;23/01/2024: 18°&lt;/p&gt;
+&lt;p&gt;24/01/2024: 14°&lt;/p&gt;
+&lt;p&gt;25/01/2024: 15°&lt;/p&gt;</pre><p class="pv-ex-note">Corrigé typos: it appended to <code>result</code> instead of <code>div</code>; here <code>div.appendChild(p)</code>.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4g-c1">finding elements</a> <a href="lesson.html#c4g-c3">create, add, remove</a> <a href="lesson.html#c8c-c2">parsing</a></div></article>
+<article class="pp-item" id="e2324-q3.1"><div class="pp-h"><span class="pp-n">3.1</span><span class="pp-pts">6 pt</span></div><p class="pp-fr">Application pour consulter, ajouter, modifier, supprimer les données d'une table Activité (Date, Expérience, Résultat) : architecture (schéma), choix technologiques et étapes (6 pts).</p><p class="pp-en">An application to view, add, edit and delete the rows of an Activité table (Date, Expérience, Résultat): architecture (diagram), technology choices and steps (6 pts).</p><div class="pp-ans"><figure class="fig"><svg class="pv" viewBox="0 0 560 150" style="--maxw:620px" role="img" aria-label="architecture"><defs><marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="hd"/></marker></defs><rect x="10" y="20" width="120" height="50" rx="6" class="c3"/><text x="70.0" y="42.0" class="mid dk">Browser</text><text x="70.0" y="56.0" class="mid dk">HTML + CSS + JS</text><rect x="220" y="20" width="120" height="50" rx="6" class="c4"/><text x="280.0" y="42.0" class="mid dk">Flask</text><text x="280.0" y="56.0" class="mid dk">REST service /api</text><rect x="430" y="20" width="120" height="50" rx="6" class="c2"/><text x="490.0" y="42.0" class="mid dk">MySQL</text><text x="490.0" y="56.0" class="mid dk">table Activité</text><line x1="130" y1="35" x2="220" y2="35" class="ar " marker-end="url(#mk)"/><line x1="220" y1="55" x2="130" y2="55" class="ar " marker-end="url(#mk)"/><line x1="340" y1="35" x2="430" y2="35" class="ar " marker-end="url(#mk)"/><line x1="430" y1="55" x2="340" y2="55" class="ar " marker-end="url(#mk)"/><text x="140" y="28" class="sm">XHR (AJAX)</text><text x="140" y="72" class="sm">JSON</text><text x="350" y="28" class="sm">SQL</text><text x="350" y="72" class="sm">rows</text><text x="10" y="110" class="sm">GET/POST/PUT/DELETE /api/activites  →  200 / 201 / 200 / 204</text></svg><figcaption>General architecture / Architecture générale</figcaption></figure><table class="pv-tbl"><tr><th>Technology / Technologie</th><th>Reason / Raison</th></tr>
+<tr><td>HTML</td><td>structure of the page / structure de la page</td></tr>
+<tr><td>CSS</td><td>look of the page / mise en forme</td></tr>
+<tr><td>JavaScript</td><td>client-side programming, interactivity / programmation côté client</td></tr>
+<tr><td>Python / Flask</td><td>server side and the REST web service / côté serveur et service Web REST</td></tr>
+<tr><td>AJAX</td><td>single-page application (no reload) / application mono-page</td></tr>
+<tr><td>MySQL</td><td>DBMS that stores the data / SGBD pour le stockage</td></tr></table><ol><li>Create the database and the table Activité (Date, Expérience, Résultat) in MySQL. / Créer la base et la table.</li>
+<li>Create the REST service with Flask: 4 endpoints for CRUD (GET, POST, PUT, DELETE). / Créer le service REST (4 points d'accès CRUD).</li>
+<li>Test the service with a neutral client (e.g. ARC, Postman). / Tester avec un client neutre.</li>
+<li>Build the web page with HTML and CSS. / Développer la page HTML et CSS.</li>
+<li>Implement view/add/edit/delete with JavaScript and AJAX. / Implémenter les fonctions CRUD avec JS et AJAX.</li>
+<li>Deploy and run the application. / Déployer et lancer.</li></ol><p class="pv-ex-note">The order matters (0.5 pt for keeping it).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8e-c4">3 conventions + 1 good practice</a> <a href="lesson.html#c7d-c2">DML: SELECT, INSERT, UPDATE, DELETE</a> <a href="lesson.html#c6f-c0">micro-framework</a> <a href="lesson.html#c8b-c0">AJAX</a></div></article>
+</section>
+<section class="sec" id="e2021"><div class="sec-h"><h2>2020-21 · M1-MIND · 1h · other specialty</h2><a class="back" href="#top">&uarr; contents</a></div><p class="pp-pts">Examen final (10 questions, French only). Each answer is given in French and in English; “Lesson” links open the slide idea it comes from.</p>
+<article class="pp-item" id="e2021-q1"><div class="pp-h"><span class="pp-n">1</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Citer les trois standards du web et définir chacun. (2 pts)</p><p class="pp-en">Name the three web standards and define each one. (2 pts)</p><div class="pp-ans"><p><span class="lg">FR</span> URL : ligne de texte qui localise une ressource (5 parties : protocole, identifiant:mot de passe, serveur, port, chemin). HTTP : protocole de transport utilisé par navigateurs et serveurs. HTML : langage de balisage qui structure les pages.</p><p><span class="lg">EN</span> URL: a line of text that locates a resource (5 parts: protocol, login:password, server, port, path). HTTP: the transport protocol browsers and servers use. HTML: the markup language that structures pages.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1c-c0">HTML</a> <a href="lesson.html#c1c-c1">HTTP</a> <a href="lesson.html#c1c-c2">URL</a></div></article>
+<article class="pp-item" id="e2021-q2"><div class="pp-h"><span class="pp-n">2</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Différence entre site statique et dynamique, avec un exemple chacun. (2 pts)</p><p class="pp-en">Difference between a static and a dynamic website, with one example each. (2 pts)</p><div class="pp-ans"><p><span class="lg">FR</span> Statique : même contenu à chaque visite (site de présentation). Dynamique : contenu différent selon l'interaction, depuis le même code source (inscription en ligne).</p><p><span class="lg">EN</span> Static: same content on every visit (presentation site). Dynamic: different content depending on the interaction, from the same source code (online registration).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1f-c1">Static site</a> <a href="lesson.html#c1f-c3">Dynamic site</a></div></article>
+<article class="pp-item" id="e2021-q3"><div class="pp-h"><span class="pp-n">3</span><span class="pp-pts">1 pt</span></div><p class="pp-fr">Différence entre DIV et SPAN. (1 pt)</p><p class="pp-en">Difference between DIV and SPAN. (1 pt)</p><div class="pp-ans"><p><span class="lg">FR</span> Deux conteneurs ; SPAN est inline, DIV est de type bloc.</p><p><span class="lg">EN</span> Both are containers; SPAN is inline, DIV is block.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2f-c0">div and span</a> <a href="lesson.html#c2f-c1">block vs inline</a></div></article>
+<article class="pp-item" id="e2021-q4"><div class="pp-h"><span class="pp-n">4</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Définir onblur et citer un élément où l'appliquer. (2 pts)</p><p class="pp-en">Define onblur and name an HTML element it applies to. (2 pts)</p><div class="pp-ans"><p><span class="lg">FR</span> Se déclenche quand un élément perd le focus ; ex. un champ de formulaire (input, select).</p><p><span class="lg">EN</span> Fires when an element loses focus; e.g. a form field (input, select).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4i-c1">events</a></div></article>
+<article class="pp-item" id="e2021-q5"><div class="pp-h"><span class="pp-n">5</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Différence entre sélecteur, propriété et valeur en CSS, avec un exemple. (2 pts)</p><p class="pp-en">Difference between selector, property and value in CSS, with an example. (2 pts)</p><div class="pp-ans"><p><span class="lg">FR</span> Le sélecteur choisit les éléments, la propriété le type de style, la valeur sa valeur. <code>p { color: blue; }</code> : p, color, blue.</p><p><span class="lg">EN</span> The selector picks the elements, the property the kind of style, the value its value. <code>p { color: blue; }</code>: p, color, blue.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3a-c1">rule: selector, property, value</a></div></article>
+<article class="pp-item" id="e2021-q6"><div class="pp-h"><span class="pp-n">6</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Rendu de la page HTML (p.t1 {text-align:center; text-decoration:underline;} ; &lt;h1 class="t1"&gt;Mon titre&lt;/h1&gt;&lt;p&gt;Premier paragraphe&lt;/p&gt;&lt;p class="t1"&gt;Deuxième paragraphe&lt;/p&gt;). (2 pts)</p><p class="pp-en">Rendering of the HTML page (p.t1 {text-align:center; text-decoration:underline;}; &lt;h1 class="t1"&gt;Mon titre&lt;/h1&gt;&lt;p&gt;Premier paragraphe&lt;/p&gt;&lt;p class="t1"&gt;Deuxième paragraphe&lt;/p&gt;). (2 pts)</p><div class="pp-ans"><div class="pv-out"><b>The page</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;style&gt;
+ p.t1 { text-align: center; text-decoration: underline; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1 class="t1"&gt;Mon titre&lt;/h1&gt;
+&lt;p&gt;Premier paragraphe&lt;/p&gt;
+&lt;p class="t1"&gt;Deuxième paragraphe&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><div class="pv-out"><b>Computed styles (real run in jsdom)</b></div><pre class="pv-code" data-lang="">Mon titre -&gt; align start, decoration none
+Premier paragraphe -&gt; align start, decoration none
+Deuxième paragraphe -&gt; align center, decoration underline</pre><p>The selector <code>p.t1</code> only matches a <b>p</b> with class t1. So <b>“Mon titre”</b> (an h1) is NOT styled: left-aligned, no underline. “Premier paragraphe” has no class: normal. <b>“Deuxième paragraphe”</b> is centred and underlined. / Le sélecteur <code>p.t1</code> ne vise que les p de classe t1 : le h1 n’est pas touché.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3b-c4">descendant and group</a> <a href="lesson.html#c3a-c1">rule: selector, property, value</a></div></article>
+<article class="pp-item" id="e2021-q7"><div class="pp-h"><span class="pp-n">7</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Résultat du clic sur « Generer » avec nom=Berkad, prénom=Amir, année bac=2019, spécialité=ISIL (num démarre à 100). (2 pts)</p><p class="pp-en">Result of clicking “Generer” with nom=Berkad, prénom=Amir, bac year=2019, specialty=ISIL (num starts at 100). (2 pts)</p><div class="pp-ans"><p><span class="lg">FR</span> Un nouveau champ input est créé avec la valeur <b>2019101ISIL</b> (année + num incrémenté à 101 + spécialité).</p><p><span class="lg">EN</span> A new input field is created with the value <b>2019101ISIL</b> (year + num incremented to 101 + specialty).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4g-c3">create, add, remove</a> <a href="lesson.html#c4h-c0">values from inputs are strings</a></div></article>
+<article class="pp-item" id="e2021-q8"><div class="pp-h"><span class="pp-n">8</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Rendu après clic sur « Cliquer » (x et y saisis ; résultat = x + y). (2 pts)</p><p class="pp-en">Rendering after clicking “Cliquer” (x and y typed; result = x + y). (2 pts)</p><div class="pp-ans"><p><span class="lg">FR</span> Le champ résultat contient la <b>concaténation</b> de x et y (ex. x=6, y=5 → 65) : .value est une chaîne.</p><p><span class="lg">EN</span> The result field holds the <b>concatenation</b> of x and y (e.g. x=6, y=5 → 65): .value is a string.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4h-c0">values from inputs are strings</a> <a href="lesson.html#c4e-c1">operators and ==</a></div></article>
+<article class="pp-item" id="e2021-q9"><div class="pp-h"><span class="pp-n">9</span><span class="pp-pts">2 pt</span></div><p class="pp-fr">Résultat du code Python : Result(struct) fait struct.append(x) pour x dans range(2,30,3) puis struct.reverse() ; print(struct). (2 pts)</p><p class="pp-en">Output of the Python code: Result(struct) appends x for x in range(2,30,3) then struct.reverse(); print(struct). (2 pts)</p><div class="pp-ans"><pre class="pv-code" data-lang="py">def Result(struct):
+    for x in range(2, 30, 3):
+        struct.append(x)
+    struct.reverse()
+struct = []
+Result(struct)
+print(struct)</pre><div class="pv-out"><b>Real output</b><pre class="pv-code">[29, 26, 23, 20, 17, 14, 11, 8, 5, 2]</pre></div><p><b>The printed corrigé is wrong</b> ([19,17,15,…]): <code>range(2,30,3)</code> gives 2, 5, 8, …, 29 (10 values) and reverse() flips them. / Le corrigé imprimé est faux.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6c-c1">range</a></div></article>
+<article class="pp-item" id="e2021-q10"><div class="pp-h"><span class="pp-n">10</span><span class="pp-pts">3 pt</span></div><p class="pp-fr">Détecter les manques et erreurs du code HTML donné et les corriger. (3 pts)</p><p class="pp-en">Find the omissions and errors in the given HTML code and fix them. (3 pts)</p><div class="pp-ans"><ul><li><b>Missing:</b> <code>&lt;meta charset="utf-8"&gt;</code> and <code>&lt;title&gt;</code> in the empty <code>&lt;head&gt;</code> (accents would break; no page title). / Manques : meta charset et title dans le head vide.</li><li><b>Error:</b> two opening parentheses “((” before the Javascript link (line 12). / Erreur : double parenthèse « (( ».</li><li><b>Good practice:</b> <code>lang="fr"</code> on html, <code>border</code> on the table so the grid shows. / Bonnes pratiques : lang, bordure.</li></ul><div class="pv-out"><b>Corrected page (tag balance checked by program)</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;HTML&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;HTML (HyperText Markup Language)&lt;/h1&gt;
+&lt;p style="background-color:blue"&gt;
+HTML est utilisé afin de créer et de représenter le contenu d'une page web
+et sa structure. D'autres technologies sont utilisées avec HTML pour
+décrire la présentation d'une page (&lt;a href="https://www.w3schools.com/css/"&gt;CSS&lt;/a&gt;)
+et/ou ses fonctionnalités interactives (&lt;a href="https://www.w3schools.com/javascript/"&gt;Javascript&lt;/a&gt;).
+&lt;/p&gt;
+&lt;table border="1"&gt;
+&lt;tr&gt;&lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Ayadi&lt;/td&gt;&lt;td&gt;Salima&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Boukhari&lt;/td&gt;&lt;td&gt;Aimen&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;img src="voiture.jpg" alt="une voiture"&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div><div class="pp-ref">Lesson: <a href="lesson.html#c2b-c2">meta charset and title</a> <a href="lesson.html#c2a-c3">nesting</a> <a href="lesson.html#c2g-c0">good practice</a></div></article>
+</section>
+<section class="sec" id="errata"><div class="note errata"><span class="tag">Errors found in the printed corrigés</span><ul>
+<li><b>2020-21 Q9:</b> the corrigé prints [19,17,15,…]; the real output of range(2,30,3) reversed is [29, 26, 23, 20, 17, 14, 11, 8, 5, 2] (checked by running it).</li>
+<li><b>2020-21 Q10:</b> the printed corrigé has no answer text; the list given here is mine (missing title and charset, double parenthesis).</li>
+<li><b>2023-24 Q1.8 (AJAX):</b> the corrigé ticks “other answer” while the first option copies the slide wording; keep “Asynchronous JavaScript XML” and, if asked to write it, “…And XML”.</li>
+<li><b>2023-24 Q1.7:</b> the corrigé marks both “array of dictionaries” and “array of objects” (the same thing, Python versus JavaScript naming).</li>
+<li><b>2023-24 Ex2 Q4:</b> the corrigé appends to <code>result</code> instead of the div, and the page has <code>&lt;/scriipt&gt;</code>.</li>
+<li><b>2024-25 Q1.9:</b> the correct choice is “autre”, because none of the printed properties is <code>text-decoration</code>.</li>
+<li><b>2025-26:</b> the corrigé gives “3.14” for the latest Python (Python 3.14.0 is what the slides say).</li>
+</ul></div></section><footer class="foot">PRAVAN · all answers were checked against the 2026-27 slides and, for code, by running it.</footer>
+</div>
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRAVAN · Mock 2 · the less obvious points (set B)</title>
+<meta name="cahier-kind" content="practice">
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (PRAVAN all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. Prefix pv- */
+.pv text{font-family:var(--font-body);fill:var(--text);font-size:12px}
+.pv .mono{font-family:var(--font-mono);font-size:11px}
+.pv .tm{fill:var(--text-muted);font-size:11px}
+.pv .sm{font-size:10px}
+.pv .bd{font-weight:700}
+.pv .mid{text-anchor:middle}
+.pv .end{text-anchor:end}
+.pv .dk{fill:var(--brand-ink)}
+.pv .figt{fill:var(--fig)}
+.pv .okt{fill:var(--correct)}
+.pv .badt{fill:var(--wrong)}
+.pv .box{fill:var(--surface-2);stroke:var(--border)}
+.pv .pane{fill:var(--surface);stroke:var(--border)}
+.pv .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.pv .c1{fill:var(--c1)} .pv .c2{fill:var(--c2)} .pv .c3{fill:var(--c3)} .pv .c4{fill:var(--c4)}
+.pv .now{fill:none;stroke:var(--wrong);stroke-width:2.4}
+.pv .ln{stroke:var(--text-muted);stroke-width:1.2;fill:none}
+.pv .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.pv .arm{stroke:var(--text-muted);stroke-width:1.5;fill:none}
+.pv .dash{stroke-dasharray:5 4}
+.pv .hd{fill:var(--fig)}
+.pv .hdm{fill:var(--text-muted)}
+.pv .okl{stroke:var(--correct);stroke-width:2;fill:none}
+.pv .dim{opacity:.3}
+.pv-code{margin:8px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font:400 var(--text-xs)/1.6 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--text);max-width:100%}
+.pv-out{margin-top:4px}
+.pv-out>b{font-size:var(--text-xs);color:var(--text-muted);font-weight:600}
+.pv-out .pv-code{margin-top:2px;border-left:3px solid var(--correct)}
+.cp-con code,.cp-mean code,.calc code,.plain code,.note code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);padding:0 .25em;border-radius:3px}
+.pv-eg{margin:var(--space-2) 0 0;background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:var(--text-sm)}
+.pv-eg>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.pv-eg p{margin:2px 0 0}
+.pv-tbl{border-collapse:collapse;margin:6px 0 0;font-size:var(--text-sm)}
+.pv-tbl th,.pv-tbl td{padding:4px 10px;border:1px solid var(--border);text-align:left;vertical-align:top}
+.pv-tbl th{background:var(--surface-2)}
+.pv-exam{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700;vertical-align:middle}
+.pv-ex-note{color:var(--text-muted);font-size:var(--text-xs)}
+.cp-con.cp-asked{border-left-color:var(--c1)}
+.cp-cons>.cp-con{min-width:0}
+.cp-term{flex-wrap:wrap}
+.cp-mean code,.plain code,.pv-eg code,.cy code{overflow-wrap:anywhere}
+.cp-con,.sec,.calc,.intro{min-width:0;max-width:100%}
+.pv-demo{margin-top:var(--space-3);display:grid;gap:var(--space-2);max-width:var(--measure)}
+
+.pv-tbl{display:block;overflow-x:auto;max-width:100%}
+.pp-item code,.ck-row code,.ck-row,.pp-item,.pp-ans{overflow-wrap:anywhere;min-width:0}
+.ck-row>*{min-width:0}
+
+.pp-bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin:var(--space-3) 0 var(--space-4);padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
+.pp-bar b{font-size:var(--text-lg)}
+.pp-item{margin:var(--space-3) 0;padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--fig);border-radius:var(--radius-md)}
+.pp-h{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-2)}
+.pp-n{display:inline-grid;place-items:center;min-width:2em;height:2em;padding:0 6px;border-radius:999px;background:var(--c1);color:var(--brand-ink);font-weight:700;font-size:var(--text-sm)}
+.pp-pts{color:var(--text-muted);font-size:var(--text-xs)}
+.pp-fr{margin:0;font-weight:600}
+.pp-en{margin:2px 0 0;color:var(--text-muted)}
+.pp-box{margin-top:var(--space-2);min-height:3.2em;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--surface-2)}
+.pp-opts{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;gap:4px}
+.pp-opts li{padding:4px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm)}
+.pp-opts li.ok{border-color:var(--correct);background:var(--surface-2);font-weight:600}
+.pp-opts li .en{color:var(--text-muted);font-weight:400}
+.pp-ans{margin-top:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-md);border-left:3px solid var(--correct)}
+.pp-ans p{margin:2px 0}
+.pp-ans .lg{display:inline-block;min-width:2.2em;font-size:var(--text-xs);font-weight:700;color:var(--text-muted)}
+.pp-ref{margin-top:4px;font-size:var(--text-xs);color:var(--text-muted)}
+.pp-ref a{margin-right:8px}
+.pp-item details>summary{cursor:pointer;margin-top:var(--space-2);font-weight:600}
+.pp-self{display:flex;gap:6px;align-items:center;margin-top:var(--space-2);font-size:var(--text-sm)}
+.pp-nav{display:flex;flex-wrap:wrap;gap:6px;margin:var(--space-3) 0}
+.pp-nav a{padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:var(--text-sm);text-decoration:none}
+.pp-timer{font-variant-numeric:tabular-nums;font-size:var(--text-lg)}
+
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero solo" id="top">
+  <div>
+    <div class="eyebrow">PRAVAN · Mock exam 2 · 28 questions · 90 min</div>
+    <h1>PRAVAN · Mock 2 · the less obvious points (set B)</h1>
+    <p class="lead">A mock exam in the style of the 2025-26 paper: short bilingual questions, one idea each. Together with the other mocks it covers every point of the course.</p>
+  </div>
+</header>
+<div class="pp-nav"><a href="lesson.html">Lesson</a><a href="practice.html">Practice</a><a href="solved-exams.html">Solved exams</a><a href="PRAVAN-prep.html">Pack home</a></div>
+<section class="sec"><div class="pp-bar" data-no-save><span>Time / Temps: <b class="pp-timer" id="pp-timer"></b></span><button class="b chk" id="pp-start" type="button">Start</button><span>Your score / Votre note: <b id="pp-score">0 / 20</b></span></div><p>Répondre brièvement. Answer briefly. 28 questions, 0.71 pt each (90 min). Write your answer on paper first, then open “Show answer”, and tick the box if you were right. Questions are in French and English, like the real exam.</p><article class="pp-item" id="mk2-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Quelle est la différence entre navigateur et serveur Web ? Pourquoi le W3C existe-t-il ?</p><p class="pp-en">What is the difference between a browser and a web server? Why does the W3C exist?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Le navigateur (client) demande et affiche les pages ; le serveur Web les stocke et les envoie. Le W3C publie les standards d'un Web ouvert (Berners-Lee n'a rien breveté).</p><p><span class="lg">EN</span> The browser (client) asks for and shows pages; the web server stores and sends them. The W3C publishes the standards of an open Web (Berners-Lee patented nothing).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1c-c3">Browser and web server</a> <a href="lesson.html#c1c-c4">W3C</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-1" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">Pourquoi deux sites construits avec les mêmes technologies ne se ressemblent-ils pas ?</p><p class="pp-en">Why do two sites built with the same technologies look different?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Contenu différent, style graphique différent (couleurs, polices) et fonctions interactives différentes (menus, formulaires, animations).</p><p><span class="lg">EN</span> Different content, different graphic style (colours, fonts) and different interactive functions (menus, forms, animations).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1d-c2">Why pages look different</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-2" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q3"><div class="pp-h"><span class="pp-n">3</span></div><p class="pp-fr">À quoi sert un certificat SSL/TLS ?</p><p class="pp-en">What is an SSL/TLS certificate for?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Prouver l'identité d'un site : une autorité de certification signe ses informations (domaine, clé publique, validité) ; le navigateur vérifie la signature.</p><p><span class="lg">EN</span> To prove a site's identity: a certificate authority signs its information (domain, public key, validity) and the browser checks the signature.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1e-c2">SSL/TLS certificate</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-3" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q4"><div class="pp-h"><span class="pp-n">4</span></div><p class="pp-fr">Qu'est-ce que la persistance des données et comment l'obtient-on ?</p><p class="pp-en">What is data persistence and how is it obtained?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Les données survivent aux rechargements et redémarrages ; on les stocke dans une base de données (MySQL, PostgreSQL).</p><p><span class="lg">EN</span> Data survives reloads and restarts; it is stored in a database (MySQL, PostgreSQL).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c1f-c4">Data persistence</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-4" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q5"><div class="pp-h"><span class="pp-n">5</span></div><p class="pp-fr">Quelle est la différence entre une balise, un élément et un attribut HTML ? Exemple.</p><p class="pp-en">What is the difference between an HTML tag, an element and an attribute? Example.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Balise : &lt;p&gt; ou &lt;/p&gt;. Élément : balise ouvrante + contenu + balise fermante. Attribut : info dans la balise ouvrante, ex. &lt;a href="x.html"&gt; (href).</p><p><span class="lg">EN</span> Tag: &lt;p&gt; or &lt;/p&gt;. Element: opening tag + content + closing tag. Attribute: extra information in the opening tag, e.g. &lt;a href="x.html"&gt; (href).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2a-c0">tag</a> <a href="lesson.html#c2a-c1">element</a> <a href="lesson.html#c2a-c2">attribute</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-5" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q6"><div class="pp-h"><span class="pp-n">6</span></div><p class="pp-fr">Que contient le &lt;head&gt; ? Et que dit &lt;!DOCTYPE html&gt; ?</p><p class="pp-en">What does &lt;head&gt; contain? And what does &lt;!DOCTYPE html&gt; say?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Le head contient titre, jeu de caractères, lien CSS, scripts (non affiché) ; le body le contenu visible. DOCTYPE : document HTML5.</p><p><span class="lg">EN</span> The head holds the title, character set, CSS link and scripts (not displayed); the body holds the visible content. DOCTYPE: this is an HTML5 document.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2b-c0">doctype</a> <a href="lesson.html#c2b-c1">html, head, body</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-6" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q7"><div class="pp-h"><span class="pp-n">7</span></div><p class="pp-fr">Quelle balise pour une liste à puces ? À numéros ? Et pour un élément ?</p><p class="pp-en">Which tag makes a bulleted list? A numbered list? And an item?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> ul (puces), ol (numéros), li (élément).</p><p><span class="lg">EN</span> ul (bullets), ol (numbers), li (item).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2c-c4">lists</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-7" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q8"><div class="pp-h"><span class="pp-n">8</span></div><p class="pp-fr">Donner les balises d'un tableau et expliquer colspan/rowspan.</p><p class="pp-en">Give the tags of a table and explain colspan/rowspan.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> table, tr (ligne), td (cellule), th (en-tête), caption (titre). colspan/rowspan : la cellule s'étend sur plusieurs colonnes/lignes.</p><p><span class="lg">EN</span> table, tr (row), td (data cell), th (header cell), caption (title). colspan/rowspan: the cell stretches over several columns/rows.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c2e-c0">table, tr, td, th</a> <a href="lesson.html#c2e-c1">colspan and rowspan</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-8" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q9"><div class="pp-h"><span class="pp-n">9</span></div><p class="pp-fr">Citer les 3 façons d'ajouter du CSS à une page.</p><p class="pp-en">Name the 3 ways to add CSS to a page.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> En ligne (attribut style), interne (balise &lt;style&gt; dans le head), externe (fichier .css lié par &lt;link rel="stylesheet"&gt;).</p><p><span class="lg">EN</span> Inline (style attribute), internal (&lt;style&gt; in the head), external (.css file linked with &lt;link rel="stylesheet"&gt;).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3a-c0">3 ways to add CSS</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-9" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q10"><div class="pp-h"><span class="pp-n">10</span></div><p class="pp-fr">Comment donner la couleur rouge à un texte de trois façons ?</p><p class="pp-en">Give three ways to write the colour red for a text.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> color: red; color: #ff0000; color: rgb(255,0,0);</p><p><span class="lg">EN</span> color: red; color: #ff0000; color: rgb(255,0,0);</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3c-c0">colours</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-10" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q11"><div class="pp-h"><span class="pp-n">11</span></div><p class="pp-fr">Différence entre position: static, relative et absolute ?</p><p class="pp-en">Difference between position: static, relative and absolute?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> static : flux normal ; relative : décalé de sa place en gardant son espace ; absolute : placé par rapport au parent positionné, hors du flux.</p><p><span class="lg">EN</span> static: normal flow; relative: shifted from its place but keeps its space; absolute: placed against the positioned parent, out of the flow.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3e-c2">position</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-11" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q12"><div class="pp-h"><span class="pp-n">12</span></div><p class="pp-fr">Qu'est-ce que l'héritage en CSS ? Donner un exemple.</p><p class="pp-en">What is inheritance in CSS? Give an example.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Un enfant reprend la valeur de son parent pour certaines propriétés (color, font) sauf règle contraire.</p><p><span class="lg">EN</span> A child takes its parent's value for some properties (color, font) unless a rule says otherwise.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c3g-c1">inheritance</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-12" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q13"><div class="pp-h"><span class="pp-n">13</span></div><p class="pp-fr">Pourquoi un script placé dans le &lt;head&gt; ne trouve-t-il pas les éléments ? Donner deux corrections.</p><p class="pp-en">Why can't a script placed in the &lt;head&gt; find the elements? Give two fixes.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Il s'exécute avant que le body existe. Corrections : script en fin de body, attribut defer, ou attendre l'événement load.</p><p><span class="lg">EN</span> It runs before the body exists. Fixes: put the script at the end of body, use the defer attribute, or wait for the load event.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4a-c2">script in the head: classic beginner error</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-13" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q14"><div class="pp-h"><span class="pp-n">14</span></div><p class="pp-fr">Que s'affiche-t-il ? console.log('A'); setTimeout(()=&gt;console.log('B'),0); Promise.resolve().then(()=&gt;console.log('C')); console.log('D');</p><p class="pp-en">What is printed? console.log('A'); setTimeout(()=&gt;console.log('B'),0); Promise.resolve().then(()=&gt;console.log('C')); console.log('D');</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> A D C B : le code synchrone d'abord, puis la promesse (file prioritaire), puis le timer.</p><p><span class="lg">EN</span> A D C B: synchronous code first, then the promise (priority queue), then the timer.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4c-c3">promises run first (beyond the slides)</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-14" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q15"><div class="pp-h"><span class="pp-n">15</span></div><p class="pp-fr">Citer les types primitifs de JavaScript et deux types complexes.</p><p class="pp-en">Name the primitive types of JavaScript and two complex types.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> number, string, boolean, undefined, null ; complexes : tableau [ ] et objet { }.</p><p><span class="lg">EN</span> number, string, boolean, undefined, null; complex: array [ ] and object { }.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4e-c0">types</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-15" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q16"><div class="pp-h"><span class="pp-n">16</span></div><p class="pp-fr">Citer 3 formes de fonction en JavaScript. Qu'est-ce qu'un callback ?</p><p class="pp-en">Name 3 forms of function in JavaScript. What is a callback?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Déclaration (hoisted), expression, fonction fléchée (a,b)=>a+b. Callback : fonction passée en argument et appelée plus tard.</p><p><span class="lg">EN</span> Declaration (hoisted), expression, arrow function (a,b)=>a+b. Callback: a function passed as an argument and called later.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4f-c0">function forms</a> <a href="lesson.html#c4f-c1">callback</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-16" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q17"><div class="pp-h"><span class="pp-n">17</span></div><p class="pp-fr">Différence entre innerHTML et innerText ? Comment écrit-on background-color en JS ?</p><p class="pp-en">Difference between innerHTML and innerText? How is background-color written in JS?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> innerHTML : contenu lu comme HTML ; innerText : texte brut. element.style.backgroundColor (tiret supprimé, lettre suivante en majuscule).</p><p><span class="lg">EN</span> innerHTML: content read as HTML; innerText: plain text. element.style.backgroundColor (dash removed, next letter capitalised).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4g-c2">content, style, attributes, classes</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-17" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q18"><div class="pp-h"><span class="pp-n">18</span></div><p class="pp-fr">Citer deux bonnes pratiques JavaScript du cours.</p><p class="pp-en">Give two JavaScript good practices from the course.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Utiliser ===, let/const, "use strict", les méthodes map/filter/reduce, indenter, Git.</p><p><span class="lg">EN</span> Use ===, let/const, "use strict", map/filter/reduce, indent, Git.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c4i-c2">good practice</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-18" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q19"><div class="pp-h"><span class="pp-n">19</span></div><p class="pp-fr">Que désigne « 127.0.0.1:5000 » ? Quel est le port habituel d'un serveur Web ?</p><p class="pp-en">What does “127.0.0.1:5000” denote? What is the usual port of a web server?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> localhost (sa propre machine, client et serveur), port 5000 (Flask). Un serveur Web utilise souvent le port 80.</p><p><span class="lg">EN</span> localhost (your own machine, both client and server), port 5000 (Flask). A web server usually uses port 80.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5b-c1">ip:port</a> <a href="lesson.html#c5b-c3">localhost</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-19" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q20"><div class="pp-h"><span class="pp-n">20</span></div><p class="pp-fr">Citer 4 types de champ &lt;input&gt; et la balise d'une liste déroulante.</p><p class="pp-en">Name 4 &lt;input&gt; types and the tag of a drop-down list.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> text, password, number, email, radio, checkbox, submit ; liste : &lt;select&gt; avec des &lt;option&gt;.</p><p><span class="lg">EN</span> text, password, number, email, radio, checkbox, submit; list: &lt;select&gt; with &lt;option&gt;.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c5e-c1">input types</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-20" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q21"><div class="pp-h"><span class="pp-n">21</span></div><p class="pp-fr">Qu'est-ce qu'une liste de dictionnaires et comment la convertir en JSON ?</p><p class="pp-en">What is a list of dictionaries and how do you convert it to JSON?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Ex. [{"nom": "Doe"}, …] : exactement la forme du JSON. json.dumps(liste) donne le texte JSON ; json.loads fait l'inverse.</p><p><span class="lg">EN</span> E.g. [{"nom": "Doe"}, …]: exactly the shape of JSON. json.dumps(list) gives the JSON text; json.loads does the reverse.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6b-c3">dict and list of dicts</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-21" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q22"><div class="pp-h"><span class="pp-n">22</span></div><p class="pp-fr">Écrire une route Flask « /page1 » qui renvoie le texte « Bonjour ».</p><p class="pp-en">Write a Flask route “/page1” that returns the text “Bonjour”.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> @app.route("/page1")<br>def page1():<br>    return "Bonjour"</p><p><span class="lg">EN</span> @app.route("/page1")<br>def page1():<br>    return "Bonjour"</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6f-c1">route</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-22" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q23"><div class="pp-h"><span class="pp-n">23</span></div><p class="pp-fr">Comment lire la valeur « valeur1 » reçue en GET dans Flask ? De quel type est-elle ?</p><p class="pp-en">How do you read the value “valeur1” received by GET in Flask? What type is it?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> request.args.get("valeur1") ; c'est une chaîne : convertir avec int(…).</p><p><span class="lg">EN</span> request.args.get("valeur1"); it is a string: convert with int(…).</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c6h-c0">request.args (GET)</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-23" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q24"><div class="pp-h"><span class="pp-n">24</span></div><p class="pp-fr">Dans PERSON(id, Nom, Prenom, Points), que sont table, ligne, colonne et clé primaire ?</p><p class="pp-en">In PERSON(id, Nom, Prenom, Points), what are table, row, column and primary key?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Table PERSON ; ligne = un enregistrement ; colonne = une propriété ; clé primaire id = valeur unique par ligne.</p><p><span class="lg">EN</span> Table PERSON; row = one record; column = one property; primary key id = a unique value for each row.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c7b-c0">table, row, column</a> <a href="lesson.html#c7b-c1">primary key</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-24" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q25"><div class="pp-h"><span class="pp-n">25</span></div><p class="pp-fr">À quoi sert une jointure SQL ?</p><p class="pp-en">What is a SQL join for?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Combiner les lignes de deux tables grâce à la clé pour obtenir toute l'information dans un seul résultat.</p><p><span class="lg">EN</span> To combine rows of two tables through the key so you get all the information in one result.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c7d-c3">SQL join</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-25" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q26"><div class="pp-h"><span class="pp-n">26</span></div><p class="pp-fr">Que renvoie le serveur dans une application classique et dans une SPA ?</p><p class="pp-en">What does the server return in a classic app and in a SPA?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Classique : une page complète text/html. SPA : des données brutes (JSON) que JavaScript insère.</p><p><span class="lg">EN</span> Classic: a complete text/html page. SPA: raw data (JSON) that JavaScript inserts.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8a-c2">Non-SPA vs SPA exchange</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-26" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q27"><div class="pp-h"><span class="pp-n">27</span></div><p class="pp-fr">Pourquoi envoyer des données brutes plutôt que des pages ? Quel en-tête demande du JSON et lequel l'annonce ?</p><p class="pp-en">Why send raw data instead of pages? Which header asks for JSON and which one announces it?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Le consommateur choisit la présentation et le format. Requête : Accept: application/json ; réponse : Content-Type: application/json.</p><p><span class="lg">EN</span> The consumer chooses presentation and format. Request: Accept: application/json; response: Content-Type: application/json.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8c-c0">raw data</a> <a href="lesson.html#c8c-c3">headers: Accept and Content-Type</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-27" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+<article class="pp-item" id="mk2-q28"><div class="pp-h"><span class="pp-n">28</span></div><p class="pp-fr">Pour la table PERSON, donner pour chaque opération CRUD la route REST, le verbe et le code de statut.</p><p class="pp-en">For the PERSON table, give for each CRUD operation the REST route, verb and status code.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><p><span class="lg">FR</span> Lire : GET /api/persons → 200. Ajouter : POST /api/persons → 201. Modifier : PUT /api/persons/&lt;id&gt; → 200. Supprimer : DELETE /api/persons/&lt;id&gt; → 204.</p><p><span class="lg">EN</span> Read: GET /api/persons → 200. Add: POST /api/persons → 201. Update: PUT /api/persons/&lt;id&gt; → 200. Delete: DELETE /api/persons/&lt;id&gt; → 204.</p></div><div class="pp-ref">Lesson: <a href="lesson.html#c8e-c0">rule 1: name the resource</a> <a href="lesson.html#c8e-c1">rule 2: the right verb</a> <a href="lesson.html#c8e-c2">rule 3: the right status</a></div></details><label class="pp-self"><input type="checkbox" id="mk2-ok-28" class="pp-ok" data-pts="0.7142857142857143"><span>I got it right / J’ai juste</span></label></article>
+</section><footer class="foot">PRAVAN · all answers were checked against the 2026-27 slides and, for code, by running it.</footer>
+</div>
+<script>
+/* mock exam: self-marking, timer */
+(function(){
+  var boxes=document.querySelectorAll('.pp-ok'), out=document.getElementById('pp-score'), T=20;
+  function upd(){var g=0;boxes.forEach(function(b){if(b.checked)g+=parseFloat(b.dataset.pts);});if(out)out.textContent=(Math.round(g*100)/100)+' / '+T;}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});upd();
+  document.addEventListener('studyhub:restored',upd);
+  var tm=document.getElementById('pp-timer'),bt=document.getElementById('pp-start'),left=90*60,iv=null;
+  function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+  if(tm){tm.textContent=fmt(left);bt.addEventListener('click',function(){if(iv){clearInterval(iv);iv=null;bt.textContent='Resume';return;}bt.textContent='Pause';iv=setInterval(function(){left=Math.max(0,left-1);tm.textContent=fmt(left);if(!left){clearInterval(iv);iv=null;bt.textContent='Time is up';}},1000);});}
+})();
+</script>
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>

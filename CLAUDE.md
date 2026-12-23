@@ -59,7 +59,7 @@ Naming: module and chapter folders lowercase (`thor`, `ch1`, `ch1-2` for a remak
 
 ## build.py
 - Each folder in `modules/` (skip names starting with `.` or `_`) is a module; each subfolder of a module is a chapter. Modules with no chapters are hidden. Code defaults to the folder name uppercased; chapter label is derived from the folder (`ch1` -> Chapter 1, `ch1-2` -> Chapters 1–2), title from `module.json` `chapters`.
-- Pages: every `*.html` in a chapter, lessons first; `practice` in the filename = practice page. HTML inside `td/` is treated as practice too.
+- Pages: every `*.html` in a chapter, lessons first; `practice` in the filename = practice page. HTML inside `td/` is treated as practice too. A page can also say so in its head, `<meta name="cahier-kind" content="practice">`, so a multi-page pack keeps its file names and relative links (PRAVAN exam-prep: the plan and the mocks); `entry` in that content lists the page first in its chapter.
 - Build into `.dist_new/`, then swap into `dist/`. Copy `assets/` and each module folder (minus `module.json` and dotfiles), and generate `index.html` from the template.
 - Every remake is normalized into dist: the current `study-hub:base` block (without its tokens copy), theme script and toggle replace whatever the page shipped with, CDN font links are dropped, and `var(--accent)` in page CSS becomes `var(--fig)`. A redesign needs no page edits. Source HTML stays untouched.
 - Lint every page and print warnings (never fail the build): base styles missing, missing theme script/toggle, `localStorage` use in a remake; on practice pages, fields without an id, radios without name/value, duplicate ids.
