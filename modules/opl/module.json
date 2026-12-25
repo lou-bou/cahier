@@ -5,6 +5,7 @@
   "order": 2,
   "chapters": {
     "ch1-2": "Linear programming (Programmation linéaire)",
-    "ch3": "Simplex Method"
+    "ch3": "Simplex Method",
+    "exam-prep": "Exam prep"
   }
 }
