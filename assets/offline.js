@@ -1,17 +1,20 @@
 /* Cahier home: Download everything. Puts every page and every PDF on this device, so the whole site
  * opens without a connection. Pages go in the service worker's current cache (it precaches them on
  * install; this fills any it missed), PDFs in "cahier-pinned", the same never-trimmed cache as the
- * ribbon toggles, so their ribbons show as kept. Files already here are skipped, so running it again
- * only fetches what is new. */
+ * ribbon toggles, so their ribbons show as kept. The list of PDFs is read again from the server, so
+ * an old copy of this page still gets the newest uploads. Files already here are skipped unless their
+ * size changed (a file replaced under the same name); copies of files the site no longer has go. */
 (function () {
   "use strict";
   var box = document.getElementById("offline"), list = document.getElementById("offline-pdfs");
   if (!box || !list || !("caches" in window) || !("serviceWorker" in navigator)) return;
   var PINNED = "cahier-pinned", FILES = "cahier-files", WORKERS = 3, MAX_FAILS_IN_A_ROW = 5;
   var pdfs = JSON.parse(list.textContent);
+  function setList(l) { pdfs = l; total = l.reduce(function (a, p) { return a + p[1]; }, 0); }
   var btn = document.getElementById("off-btn"), txt = document.getElementById("off-txt");
   var pg = document.getElementById("off-pg"), fill = document.getElementById("off-fill"), num = document.getElementById("off-n");
-  var label = btn.lastChild, total = pdfs.reduce(function (a, p) { return a + p[1]; }, 0), running = false;
+  var label = btn.lastChild, total = 0, running = false;
+  setList(pdfs);
   box.hidden = false;
 
   function mb(b) { return (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + " MB"; }
@@ -35,8 +38,30 @@
       } else if (have) {
         say(have + " of " + pdfs.length + " PDFs are on this device. Download the rest (" + mb(total) + " in all) so everything opens without a connection.");
         label.textContent = "Download the rest";
+      } else {
+        say("Every lesson, sheet and PDF (" + pdfs.length + " PDFs, " + mb(total) + ") on this device, so it all opens without a connection.");
+        label.textContent = "Download everything";
       }
     }).catch(function () {});
+  }
+
+  // The newest list, from the server's home page; this page may be an old copy.
+  function freshList() {
+    return fetch("/", { credentials: "same-origin", cache: "no-cache" }).then(function (r) {
+      if (!r.ok || r.redirected) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (html) {
+      var el = new DOMParser().parseFromString(html, "text/html").getElementById("offline-pdfs");
+      if (!el) return false;
+      setList(JSON.parse(el.textContent));
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  // A kept copy whose size differs from the server's file was replaced under the same name.
+  function stale(cache, p) {
+    return cache.match(p[0]).then(function (r) { return r ? r.blob() : null; })
+      .then(function (b) { return !!b && b.size !== p[1]; }).catch(function () { return false; });
   }
 
   // The service worker knows this version's pages and the cache they belong in.
@@ -67,12 +92,27 @@
     say("Getting ready…");
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     var jobs = [], done = 0, bytes = 0, fails = 0, inRow = 0, stop = null, pinned, filesCache;
-    Promise.all([precacheList(), keptSet(), caches.open(PINNED), caches.open(FILES)]).then(function (r) {
-      var info = r[0], kept = r[1];
-      pinned = r[2]; filesCache = r[3];
-      var need = pdfs.filter(function (p) { return !kept[p[0]]; });
+    var changed = [];
+    Promise.all([precacheList(), freshList(), keptSet(), caches.open(PINNED), caches.open(FILES)]).then(function (r) {
+      var info = r[0], current = r[1], kept = r[2];
+      pinned = r[3]; filesCache = r[4];
+      var listed = {};
+      pdfs.forEach(function (p) { listed[p[0]] = true; });
+      // copies of PDFs the site no longer has; only with the server's own list, never an old one
+      return Promise.all(Object.keys(kept).filter(function (u) { return current && !listed[u]; })
+        .map(function (u) { return pinned.delete(u); }))
+        .then(function () {
+          return Promise.all(pdfs.filter(function (p) { return kept[p[0]]; }).map(function (p) {
+            return stale(pinned, p).then(function (s) { if (s) changed.push(p[0]); });
+          }));
+        }).then(function () { return info; });
+    }).then(function (info) {
+      var old = {};
+      changed.forEach(function (u) { old[u] = true; });
+      return keptSet().then(function (kept) {
+      var need = pdfs.filter(function (p) { return !kept[p[0]] || old[p[0]]; });
       var needBytes = need.reduce(function (a, p) { return a + p[1]; }, 0);
-      need.forEach(function (p) { jobs.push({ url: p[0], size: p[1], pdf: true }); });
+      need.forEach(function (p) { jobs.push({ url: p[0], size: p[1], pdf: true, old: !!old[p[0]] }); });
       var pages = info && info.pages ? info.pages : [];
       return Promise.all(pages.map(function (u) {
         return caches.match(path(u)).then(function (hit) { if (!hit) jobs.unshift({ url: u, size: 0, cache: info.cache }); });
@@ -81,6 +121,7 @@
         return navigator.storage.estimate().then(function (est) {
           if (est.quota && est.quota - est.usage < needBytes * 1.1) stop = "Not enough space on this device: it needs about " + mb(needBytes) + ".";
         });
+      });
       });
     }).then(function () {
       if (stop || !jobs.length) return;
@@ -95,9 +136,11 @@
       function one(job) {
         var put;
         if (job.pdf) {
-          // a PDF opened lately is already in the recent-files cache: copy it, no download
-          put = filesCache.match(job.url).then(function (hit) {
-            return hit || get(job.url);
+          // a PDF opened lately is already in the recent-files cache: copy it, no download (unless
+          // it's being replaced, or that copy is the wrong size too)
+          put = (job.old ? filesCache.delete(job.url).then(function () { return null; }) : filesCache.match(job.url)).then(function (hit) {
+            if (!hit) return get(job.url, job.old);
+            return hit.clone().blob().then(function (b) { return b.size === job.size ? hit : get(job.url); });
           }).then(function (r) { return pinned.put(job.url, r); });
         } else {
           put = Promise.all([caches.open(job.cache), get(job.url, true)]).then(function (r) { return r[0].put(path(job.url), r[1]); });
@@ -131,4 +174,5 @@
 
   btn.addEventListener("click", run);
   status();
+  freshList().then(function () { if (!running) status(); });
 })();

@@ -61,7 +61,11 @@ self.addEventListener("fetch", function (e) {
   }
   var isDoc = /\.pdf$/i.test(url.pathname);
   var storing = Promise.resolve();
-  var network = fetch(req).then(function (r) {
+  // Ask the server every time (a 304 when nothing changed): with no Cache-Control from Caddy the
+  // browser may otherwise reuse an old copy of a page for a while and miss new uploads. Versioned
+  // /assets/ URLs never change, so those may come from the browser's cache.
+  var fresh = url.pathname.indexOf("/assets/") === 0 ? req : new Request(req, { cache: "no-cache" });
+  var network = fetch(fresh).then(function (r) {
     if (storable(r)) {
       var copy = r.clone();
       storing = caches.open(isDoc ? FILES : PAGES).then(function (cache) {
