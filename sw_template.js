@@ -30,6 +30,11 @@ self.addEventListener("activate", function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+// The home page's Download everything asks which pages this version precaches, and where they go.
+self.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "cahier-precache" && e.ports && e.ports[0]) e.ports[0].postMessage({ pages: PRECACHE, cache: PAGES });
+});
+
 function offlinePage() {
   return new Response(
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +

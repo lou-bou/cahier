@@ -19,7 +19,7 @@ import os
 import re
 import shutil
 import sys
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MODULES = os.path.join(ROOT, "modules")
@@ -622,7 +622,34 @@ def render_module_page(tpl, module, nav):
                 PAGETITLE=f'{e(module["code"])} · {e(module["title"] or module["code"])}', MAIN=main)
 
 
-def render_home(tpl, modules):
+def offline_list(out_root):
+    """Every PDF the build publishes, [[url, bytes], ...], for the home page's Download everything."""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(out_root):
+        dirnames[:] = sorted(d for d in dirnames if d != "_download" and not (dirpath == out_root and d in ("assets", "upload")))
+        for fn in sorted(filenames):
+            if fn.lower().endswith(".pdf"):
+                path = os.path.join(dirpath, fn)
+                url = "/" + os.path.relpath(path, out_root).replace(os.sep, "/")
+                out.append([quote(url), os.path.getsize(path)])
+    return out
+
+
+def offline_section(pdfs):
+    """Home: save every page and PDF on this device (assets/offline.js). Pages are precached by the
+    service worker already; this makes sure, and keeps the PDFs in cahier-pinned, which is never trimmed."""
+    size = sum(n for _, n in pdfs)
+    data = json.dumps(pdfs, ensure_ascii=False).replace("</", "<\\/")
+    return ('<h2 class="section">Offline</h2>'
+            '<div class="off" id="offline" data-no-save hidden><div class="off-main">'
+            f'<p class="off-txt" id="off-txt">Every lesson, sheet and PDF ({len(pdfs)} PDFs, {size / 1e6:.0f} MB) on this device, so it all opens without a connection.</p>'
+            '<div class="pg off-pg" id="off-pg" hidden><span class="pg-track"><span class="pg-fill" id="off-fill"></span></span><span id="off-n"></span></div>'
+            '</div><button class="pbtn" id="off-btn" type="button">' + icon("download") + 'Download everything</button></div>'
+            f'<script type="application/json" id="offline-pdfs">{data}</script>'
+            f'<script src="{asset("offline.js")}" defer></script>')
+
+
+def render_home(tpl, modules, pdfs=()):
     title = html.escape(site_title())
     cat = {f'{m["slug"]}/{c["slug"]}/{p["file"]}': {"course": m["title"] or m["code"], "chapter": chapter_name(c),
                                                     "href": f'/{m["slug"]}/{c["slug"]}/{p["file"]}'}
@@ -630,7 +657,7 @@ def render_home(tpl, modules):
     catalog = '<script type="application/json" id="catalog">' + json.dumps(cat, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     cards = "".join(render_card(m) for m in modules) or '<p class="none">No courses yet.</p>'
     main = ('<div id="continue"><div class="empty-card">Nothing started yet. Open a lesson below and your place will be kept here.</div></div>'
-            f'<h2 class="section">Courses</h2><div class="grid">{cards}</div>')
+            f'<h2 class="section">Courses</h2><div class="grid">{cards}</div>' + offline_section(list(pdfs)))
     return fill(tpl, **shell(modules, "home"), HEAD="", CATALOG=catalog, PAGETITLE=title, MAIN=main)
 
 
@@ -1198,7 +1225,7 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
-    page("", render_home(tpl, modules))
+    page("", render_home(tpl, modules, offline_list(NEW)))
     page("search", render_search(tpl, modules))
     page("viewer", render_viewer())
     page("upload", render_upload(tpl, every, modules))
