@@ -1,5 +1,6 @@
 /* Cahier PDF viewer: PDF.js, self-hosted. Remembers the last page per PDF with the same ribbon logic as
- * lessons: a chip offers to resume, nothing jumps on its own. URL: /viewer/?f=<path>&t=<title>&b=<back>.
+ * lessons: a chip offers to resume, nothing jumps on its own. URL: /viewer/?f=<path>&t=<title>&b=<back>[&p=<page>].
+ * p= opens at that page (a link to one exam's solutions inside a longer PDF), in place of the resume chip.
  * The page is stored like an answer: module + "<chapter>/pdfs", key p:pdf:<cours|td>/<file>. */
 import * as pdfjs from "/assets/pdfjs/pdf.min.mjs";
 
@@ -117,7 +118,13 @@ if (!valid) {
       window.addEventListener("pagehide", save);
       document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
-      const last = await saved();
+      const start = parseInt(params.get("p"), 10);
+      const last = start > 0 && start <= doc.numPages ? null : await saved();
+      if (last === null && start > 1) {
+        current = start;
+        $("count").textContent = `${start} / ${doc.numPages}`;
+        holders[start - 1].scrollIntoView({ block: "start" });
+      }
       if (last && last.p > 1 && last.p <= doc.numPages) {
         sent = last.p;
         const chip = $("resume");
