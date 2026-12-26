@@ -1,0 +1,13 @@
+# /etc/systemd/system/studysite-push.service
+# Started by studysite-push.path. Same script and log as the cron job.
+[Unit]
+Description=Study Hub: pull and build after a push
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=lou
+WorkingDirectory=/srv/studysite
+ExecStart=/srv/studysite/deploy/update.sh
+StandardOutput=append:/home/lou/logs/studysite-update.log
+StandardError=append:/home/lou/logs/studysite-update.log

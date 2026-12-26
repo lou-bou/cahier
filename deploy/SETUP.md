@@ -13,6 +13,7 @@ user (`lou`); `sudo` only where shown. Section 10 lists the traps I already fell
 | `server.py` | answers API + upload/edit/move/delete queue | `studysite-api.service`, `127.0.0.1:8001`, sandboxed |
 | `deploy/ingest.py` | publishes uploads, edits, moves and deletes: place, build, commit, push | `studysite-ingest.path` → `.service`, as `lou` |
 | `deploy/update.sh` | pulls new commits + builds; pushes stuck server commits | cron, every 5 min |
+| `deploy/studysite-push.path/.service` | runs `update.sh` right after a push from `~/apps/cahier` (watches its origin/main ref) | systemd; install: copy both to /etc/systemd/system, `systemctl enable --now studysite-push.path` |
 | cloudflared | tunnel from Cloudflare to `localhost:8088` | `cloudflared.service` |
 | Backup | `answers.db` → Google Drive, one copy per day of the month (up to 31) | cron, 03:00 |
 

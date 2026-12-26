@@ -1,0 +1,13 @@
+# /etc/systemd/system/studysite-push.path
+# Deploy at once after a push from the working copy on the ThinkPad (~/apps/cahier): git rewrites
+# its origin/main ref when the push lands, and this starts update.sh. Cron stays as the fallback
+# (pushes from other machines, a run skipped because the lock was held).
+[Unit]
+Description=Study Hub: deploy right after a push from ~/apps/cahier
+
+[Path]
+PathChanged=/home/lou/apps/cahier/.git/refs/remotes/origin/main
+Unit=studysite-push.service
+
+[Install]
+WantedBy=multi-user.target
