@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion Persons</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Gestion Persons</h1>
+
+  <!-- the table: one row per person, the first column is the row number -->
+  <table id="tablePersons">
+    <thead>
+      <tr><th>Numéro</th><th>Nom</th><th>Prénom</th><th>Points</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <!-- summary line: number of rows and total of points (filled by JavaScript) -->
+  <p id="summary"></p>
+
+  <!-- the form that adds a person -->
+  <form id="formAdd">
+    <label>Nom <input type="text" id="nom" name="nom" required></label>
+    <label>Prénom <input type="text" id="prenom" name="prenom" required></label>
+    <label>Points <input type="number" id="points" name="points" required></label>
+    <button type="submit" id="btnAdd">Ajouter</button>
+  </form>
+
+  <script src="script.js"></script>
+</body>
+</html>

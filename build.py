@@ -504,6 +504,8 @@ def build_module(module, out_root, base, warnings, theme=None, nav=()):
             for f in filenames:
                 if not f.lower().endswith(".html") or not visible(f):
                     continue
+                if depth and not in_td:
+                    continue  # HTML in any other subfolder is a file, not a page (PRAVAN's project/ solutions): copied as it is
                 rel = f if depth == 0 else os.path.join(rel_dir, f).replace(os.sep, "/")
                 page = f"{ch['slug']}/{rel}"
                 snippet = "\n" + back_button(module) + "\n" + download_button(module, page)

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion Persons</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Gestion Persons</h1>
+  <!-- one form around the table: the button sends the checked rows to /deletePerson -->
+  <form action="/deletePerson" method="post">
+    <table id="tablePersons">
+      <thead><tr><th></th><th>Numéro</th><th>Nom</th><th>Prénom</th><th>Points</th></tr></thead>
+      <tbody>
+        {% for p in persons %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ loop.index0 }}"></td>
+          <td>{{ loop.index }}</td><td>{{ p.nom }}</td><td>{{ p.prenom }}</td><td>{{ p.points }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">Aucune personne.</td></tr>   {# shown when the list is empty #}
+        {% endfor %}
+      </tbody>
+    </table>
+    <p id="summary">{{ persons|length }} personne(s), total de points : {{ total }}</p>
+    <a href="/formAdd">Ajouter</a>
+    <button type="submit" id="btnDelete">Supprimer la sélection</button>
+  </form>
+</body>
+</html>

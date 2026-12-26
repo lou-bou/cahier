@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRAVAN · Guided project</title>
+<meta name="cahier-kind" content="practice">
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (PRAVAN all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. Prefix pv- */
+.pv text{font-family:var(--font-body);fill:var(--text);font-size:12px}
+.pv .mono{font-family:var(--font-mono);font-size:11px}
+.pv .tm{fill:var(--text-muted);font-size:11px}
+.pv .sm{font-size:10px}
+.pv .bd{font-weight:700}
+.pv .mid{text-anchor:middle}
+.pv .end{text-anchor:end}
+.pv .dk{fill:var(--brand-ink)}
+.pv .figt{fill:var(--fig)}
+.pv .okt{fill:var(--correct)}
+.pv .badt{fill:var(--wrong)}
+.pv .box{fill:var(--surface-2);stroke:var(--border)}
+.pv .pane{fill:var(--surface);stroke:var(--border)}
+.pv .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.pv .c1{fill:var(--c1)} .pv .c2{fill:var(--c2)} .pv .c3{fill:var(--c3)} .pv .c4{fill:var(--c4)}
+.pv .now{fill:none;stroke:var(--wrong);stroke-width:2.4}
+.pv .ln{stroke:var(--text-muted);stroke-width:1.2;fill:none}
+.pv .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.pv .arm{stroke:var(--text-muted);stroke-width:1.5;fill:none}
+.pv .dash{stroke-dasharray:5 4}
+.pv .hd{fill:var(--fig)}
+.pv .hdm{fill:var(--text-muted)}
+.pv .okl{stroke:var(--correct);stroke-width:2;fill:none}
+.pv .dim{opacity:.3}
+.pv-code{margin:8px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font:400 var(--text-xs)/1.6 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--text);max-width:100%}
+.pv-out{margin-top:4px}
+.pv-out>b{font-size:var(--text-xs);color:var(--text-muted);font-weight:600}
+.pv-out .pv-code{margin-top:2px;border-left:3px solid var(--correct)}
+.cp-con code,.cp-mean code,.calc code,.plain code,.note code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);padding:0 .25em;border-radius:3px}
+.pv-eg{margin:var(--space-2) 0 0;background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:var(--text-sm)}
+.pv-eg>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.pv-eg p{margin:2px 0 0}
+.pv-tbl{border-collapse:collapse;margin:6px 0 0;font-size:var(--text-sm)}
+.pv-tbl th,.pv-tbl td{padding:4px 10px;border:1px solid var(--border);text-align:left;vertical-align:top}
+.pv-tbl th{background:var(--surface-2)}
+.pv-exam{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--c4);color:var(--brand-ink);font-size:var(--text-xs);font-weight:700;vertical-align:middle}
+.pv-ex-note{color:var(--text-muted);font-size:var(--text-xs)}
+.cp-con.cp-asked{border-left-color:var(--c4)}
+.cp-cons>.cp-con{min-width:0}
+.cp-term{flex-wrap:wrap}
+.cp-mean code,.plain code,.pv-eg code,.cy code{overflow-wrap:anywhere}
+.cp-con,.sec,.calc,.intro{min-width:0;max-width:100%}
+.pv-demo{margin-top:var(--space-3);display:grid;gap:var(--space-2);max-width:var(--measure)}
+
+.pv-tbl{display:block;overflow-x:auto;max-width:100%}
+.pp-item code,.ck-row code,.ck-row,.pp-item,.pp-ans{overflow-wrap:anywhere;min-width:0}
+.ck-row>*{min-width:0}
+
+.pp-bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin:var(--space-3) 0 var(--space-4);padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
+.pp-bar b{font-size:var(--text-lg)}
+.pp-item{margin:var(--space-3) 0;padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--fig);border-radius:var(--radius-md)}
+.pp-h{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-2)}
+.pp-n{display:inline-grid;place-items:center;min-width:2em;height:2em;padding:0 6px;border-radius:999px;background:var(--c4);color:var(--brand-ink);font-weight:700;font-size:var(--text-sm)}
+.pp-pts{color:var(--text-muted);font-size:var(--text-xs)}
+.pp-fr{margin:0;font-weight:600}
+.pp-en{margin:2px 0 0;color:var(--text-muted)}
+.pp-box{margin-top:var(--space-2);min-height:3.2em;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--surface-2)}
+.pp-opts{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;gap:4px}
+.pp-opts li{padding:4px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm)}
+.pp-opts li.ok{border-color:var(--correct);background:var(--surface-2);font-weight:600}
+.pp-opts li .en{color:var(--text-muted);font-weight:400}
+.pp-ans{margin-top:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-md);border-left:3px solid var(--correct)}
+.pp-ans p{margin:2px 0}
+.pp-ans .lg{display:inline-block;min-width:2.2em;font-size:var(--text-xs);font-weight:700;color:var(--text-muted)}
+.pp-ref{margin-top:4px;font-size:var(--text-xs);color:var(--text-muted)}
+.pp-ref a{margin-right:8px}
+.pp-item details>summary{cursor:pointer;margin-top:var(--space-2);font-weight:600}
+.pp-self{display:flex;gap:6px;align-items:center;margin-top:var(--space-2);font-size:var(--text-sm)}
+.pp-nav{display:flex;flex-wrap:wrap;gap:6px;margin:var(--space-3) 0}
+.pp-nav a{padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:var(--text-sm);text-decoration:none}
+.pp-timer{font-variant-numeric:tabular-nums;font-size:var(--text-lg)}
+p code,li code,.note code,summary code{overflow-wrap:anywhere}
+.sec,.note,.pp-item{min-width:0;max-width:100%}
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero solo" id="top">
+  <div>
+    <div class="eyebrow">PRAVAN · Exam prep · Guided project</div>
+    <h1>Gestion Persons: one project, all chapters</h1>
+    <p class="lead">Build one small site in 8 steps, about 2 hours: HTML, CSS and JavaScript, then Flask and Jinja, forms, MySQL, JSON, a REST API, AJAX and git. After each step, answer the paper questions without the computer.</p>
+  </div>
+</header>
+<nav class="toc"><span class="part">Steps</span><a href="#s0">0 · Setup</a><a href="#s1">1 · Static page</a><a href="#s2">2 · Flask+Jinja</a><a href="#s3">3 · Forms</a><a href="#s4">4 · MySQL</a><a href="#s5">5 · JSON</a><a href="#s6">6 · REST API</a><a href="#s7">7 · AJAX SPA</a><a href="#s8">8 · git</a></nav>
+<div class="pp-bar" data-no-save><span>Paper questions right: <b id="pp-score">0 / 21</b></span></div><section class="sec" id="s0"><div class="sec-h"><h2>0. Before you start</h2></div>
+<div class="note"><span class="tag">What you build</span><p>One small site, <b>Gestion Persons</b>, that grows step by step: a table of persons (nom, prénom, points) with a form to add, change and delete them. It is the same application as TP 4, 6, 7 and 8, so every step matches a chapter of the course. At step 1 everything runs in the browser. At step 4 the data live in MySQL. At step 7 the page talks to the server with AJAX and never reloads.</p></div>
+<h3>What you need (once)</h3>
+<ol><li>Python 3 and two packages: <code>pip install flask mysql-connector-python</code>.</li><li>A running MySQL server on <code>localhost</code>, port <b>3306</b>, user <b>root</b>, password <b>pass_root</b> (the values of TP 7). If your password is different, change it in <code>get_db()</code>.</li><li>A code editor and a browser. Use a private window when you test JavaScript so the browser does not keep an old <code>script.js</code> in its cache (TP 8 says the same).</li><li>One folder per step: <code>step1</code> to <code>step7</code>. Each step is a copy of the previous one with changes, like the TP.</li></ol>
+<h3>How to work</h3>
+<ol><li>Read “Goal” and “Do this”. Try to write the code <b>yourself</b>, looking only at the course.</li><li>Open “Show the solution” only to compare or when stuck. Every solution file was really run.</li><li>Do the <b>On paper</b> questions without the computer: the exam is on paper.</li><li>Tick “Step done”. Total time: about 2 hours if you type everything, 3 with the paper questions.</li></ol>
+<p class="pp-pts">The solution files are in the zip next to this page, folder <code>project/</code>. Honest note: I ran the code on MariaDB 10.11, a MySQL-compatible server, with <code>mysql-connector-python</code>. The SQL, the connector calls and the <code>%s</code> placeholders are the same as with MySQL 8. I could not run it on your Windows machine.</p></section>
+<section class="sec" id="s1"><div class="sec-h"><h2>1. A static page with JavaScript (client side only)</h2></div><p class="pp-pts">Chapters: 2 HTML, 3 CSS, 4 JavaScript · about 15 min</p><div class="note"><span class="tag">Goal</span><p>A page with a table, a summary line and a form. The data are a JavaScript array. Adding a person changes the DOM and nothing else. <b>No server code yet</b>: you open <code>index.html</code> straight from the folder.</p></div><h3>Do this</h3><ol><li>Create <code>index.html</code>, <code>style.css</code>, <code>script.js</code>.</li><li>In the HTML: a table with the columns Numéro, Nom, Prénom, Points, a <code>&lt;p id="summary"&gt;</code>, and a form with three inputs (ids <code>nom</code>, <code>prenom</code>, <code>points</code>) and a submit button.</li><li>In <code>script.js</code>: an array of two objects <code>{nom, prenom, points}</code>; a function <code>render()</code> that rebuilds the table body and the summary (number of rows, total of points).</li><li>Listen to the form’s <code>submit</code> event, call <code>e.preventDefault()</code>, push the new person into the array, call <code>render()</code>.</li></ol><h3>It works when</h3><p>The page shows “2 personne(s), total de points : 27”. After adding Kaci / Nour / 10 it shows 3 rows and “37”. If you reload, the new row is gone: the data only exist in the browser’s memory. (Checked in Chrome.)</p><details><summary>Show the solution (try first!) · Afficher la solution</summary><div class="pv-out"><b>step1/index.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Gestion Persons&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Gestion Persons&lt;/h1&gt;
+
+  &lt;!-- the table: one row per person, the first column is the row number --&gt;
+  &lt;table id="tablePersons"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;Numéro&lt;/th&gt;&lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;th&gt;Points&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody id="tbody"&gt;&lt;/tbody&gt;
+  &lt;/table&gt;
+
+  &lt;!-- summary line: number of rows and total of points (filled by JavaScript) --&gt;
+  &lt;p id="summary"&gt;&lt;/p&gt;
+
+  &lt;!-- the form that adds a person --&gt;
+  &lt;form id="formAdd"&gt;
+    &lt;label&gt;Nom &lt;input type="text" id="nom" name="nom" required&gt;&lt;/label&gt;
+    &lt;label&gt;Prénom &lt;input type="text" id="prenom" name="prenom" required&gt;&lt;/label&gt;
+    &lt;label&gt;Points &lt;input type="number" id="points" name="points" required&gt;&lt;/label&gt;
+    &lt;button type="submit" id="btnAdd"&gt;Ajouter&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><div class="pv-out"><b>step1/script.js</b></div><pre class="pv-code" data-lang="js">// script.js: step 1. Everything happens in the browser (client side).
+// The data live in a JavaScript array of objects. A page reload loses them.
+var persons = [
+  { nom: "Benali", prenom: "Sara", points: 15 },
+  { nom: "Haddad", prenom: "Ali", points: 12 }
+];
+
+// draw the table and the summary from the array
+function render() {
+  var tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";                       // empty the table body first
+  var total = 0;
+  persons.forEach(function (p, i) {           // loop over the array
+    var tr = document.createElement("tr");    // create a row
+    tr.innerHTML = "&lt;td&gt;" + (i + 1) + "&lt;/td&gt;&lt;td&gt;" + p.nom + "&lt;/td&gt;&lt;td&gt;" +
+                   p.prenom + "&lt;/td&gt;&lt;td&gt;" + p.points + "&lt;/td&gt;";
+    tbody.appendChild(tr);                    // add the row to the DOM
+    total += p.points;
+  });
+  document.getElementById("summary").textContent =
+    persons.length + " personne(s), total de points : " + total;
+}
+
+// when the form is submitted, add the person to the array
+document.getElementById("formAdd").addEventListener("submit", function (e) {
+  e.preventDefault();                         // do not reload the page
+  persons.push({
+    nom: document.getElementById("nom").value,
+    prenom: document.getElementById("prenom").value,
+    points: parseInt(document.getElementById("points").value, 10)
+  });
+  e.target.reset();                           // clear the fields
+  render();
+});
+
+render();                                     // first display</pre></details><h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj1-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Why does the new person disappear when you reload the page? Where do the data live? <i>(Pourquoi la personne disparaît-elle au rechargement ?)</i></p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">The data are only in a JavaScript array, in the browser’s memory (client side). Nothing was sent to a server, so a reload starts again from the first array. (Les données sont dans la mémoire du navigateur; rien n’est envoyé au serveur.)</div></details><label class="pp-self"><input type="checkbox" id="pj1-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj1-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">What does <code>e.preventDefault()</code> do in the submit handler? What would happen without it?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">It cancels the default action of the event. A form submit normally sends a request and reloads the page. Without it, the page would reload and the array would be lost.</div></details><label class="pp-self"><input type="checkbox" id="pj1-ok-2" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><label class="pp-self"><input type="checkbox" id="pj-done-1"><span>Step 1 done</span></label></section>
+<section class="sec" id="s2"><div class="sec-h"><h2>2. Flask and Jinja: the server builds the page</h2></div><p class="pp-pts">Chapters: 6 Python and Flask · about 15 min</p><div class="note"><span class="tag">Goal</span><p>Move the table to a Flask server. The list of persons becomes a Python list of dictionaries. The page is built by a <b>Jinja template</b> (modèle) from this list. Still no database.</p></div><h3>Do this</h3><ol><li>Create <code>app.py</code>, a folder <code>templates/</code> with <code>index.html</code> and a folder <code>static/</code> with <code>style.css</code>.</li><li>In <code>app.py</code>: <code>app = Flask(__name__)</code>, the list <code>persons</code>, and a route <code>@app.route("/")</code> that calls <code>render_template("index.html", persons=persons, total=total)</code>.</li><li>In the template: <code>{% for p in persons %}</code> to make one row per person, <code>{{ loop.index }}</code> for the number, <code>{{ p.nom }}</code> for the values, <code>{{ persons|length }}</code> for the count.</li><li>Run <code>python app.py</code> and open <code>http://localhost:5000/</code>.</li></ol><h3>It works when</h3><p>The browser shows the same table as step 1, but the HTML was <b>produced by Python</b>: use “View source” and you see the finished rows, not a loop.</p><details><summary>Show the solution (try first!) · Afficher la solution</summary><div class="pv-out"><b>step2/app.py</b></div><pre class="pv-code" data-lang="py"># app.py: step 2. The first Flask server. Data = a Python list of dictionaries.
+from flask import Flask, render_template   # Flask = the server, render_template = fills a template
+
+app = Flask(__name__)                      # create the application
+
+# data in memory: lost when the server stops
+persons = [
+    {"nom": "Benali", "prenom": "Sara", "points": 15},
+    {"nom": "Haddad", "prenom": "Ali", "points": 12},
+]
+
+@app.route("/")                            # route: the address "/" runs this function
+def index():
+    total = sum(p["points"] for p in persons)          # total of points
+    # the template receives the list and the total, and builds the final HTML
+    return render_template("index.html", persons=persons, total=total)
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)         # the server listens on port 5000</pre><div class="pv-out"><b>step2/templates/index.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Gestion Persons&lt;/title&gt;
+  &lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Gestion Persons&lt;/h1&gt;
+  &lt;table id="tablePersons"&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Numéro&lt;/th&gt;&lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;th&gt;Points&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;
+      {# Jinja loop: one row per person; loop.index counts from 1 #}
+      {% for p in persons %}
+      &lt;tr&gt;&lt;td&gt;{{ loop.index }}&lt;/td&gt;&lt;td&gt;{{ p.nom }}&lt;/td&gt;&lt;td&gt;{{ p.prenom }}&lt;/td&gt;&lt;td&gt;{{ p.points }}&lt;/td&gt;&lt;/tr&gt;
+      {% endfor %}
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+  &lt;p id="summary"&gt;{{ persons|length }} personne(s), total de points : {{ total }}&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></details><h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj2-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Write a route <code>/hello</code> that shows a template <code>hello.html</code> with the variable <code>name = "Sara"</code>, and the line of the template that prints it.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><pre class="pv-code" data-lang="py">@app.route("/hello")
+def hello():
+    return render_template("hello.html", name="Sara")
+
+# hello.html
+&lt;h1&gt;Hello {{ name }}&lt;/h1&gt;</pre></div></details><label class="pp-self"><input type="checkbox" id="pj2-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj2-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">What is a template engine? Name the one used by Flask. <i>(moteur de modèles)</i></p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">A program that takes an HTML template with holes ({{ … }}, {% … %}) and data, and produces the finished HTML. Flask uses <b>Jinja</b>. The browser only receives the result.</div></details><label class="pp-self"><input type="checkbox" id="pj2-ok-2" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><label class="pp-self"><input type="checkbox" id="pj-done-2"><span>Step 2 done</span></label></section>
+<section class="sec" id="s3"><div class="sec-h"><h2>3. Forms and redirect: add and delete on the server</h2></div><p class="pp-pts">Chapters: 5 HTTP and forms, 6 Flask · about 20 min</p><div class="note"><span class="tag">Goal</span><p>Add a page <code>/formAdd</code> with a form, a route <code>/addPerson</code> that receives it, and a delete button that sends the checked rows. Data are still in the Python list.</p></div><h3>Do this</h3><ol><li>Route <code>/formAdd</code> (GET) that shows <code>formAdd.html</code>. The inputs need the <code>name</code> attributes <code>nom</code>, <code>prenom</code>, <code>points</code>.</li><li>Route <code>/addPerson</code> with <code>methods=["POST"]</code>: read <code>request.form["nom"]</code> etc., convert points with <code>int()</code>, append to the list, <code>return redirect("/")</code>.</li><li>In <code>index.html</code>, wrap the table in <code>&lt;form action="/deletePerson" method="post"&gt;</code>; each row gets a checkbox <code>name="ids"</code>. Route <code>/deletePerson</code> uses <code>request.form.getlist("ids")</code>.</li><li>Add the {% else %} branch of the for loop to show “Aucune personne.” when the list is empty.</li></ol><h3>It works when</h3><p>Add Kaci: you land back on <code>/</code> and the table shows 3 rows and total 37. Select two rows and delete: the table updates. Stop and restart the server: everything is back to the first two persons (the list is in memory).</p><details><summary>Show the solution (try first!) · Afficher la solution</summary><div class="pv-out"><b>step3/app.py</b></div><pre class="pv-code" data-lang="py"># app.py: step 3. Forms: add and delete a person. Data still in a Python list.
+from flask import Flask, render_template, request, redirect   # request = data sent by the browser
+
+app = Flask(__name__)
+
+persons = [
+    {"nom": "Benali", "prenom": "Sara", "points": 15},
+    {"nom": "Haddad", "prenom": "Ali", "points": 12},
+]
+
+@app.route("/")
+def index():
+    total = sum(p["points"] for p in persons)
+    return render_template("index.html", persons=persons, total=total)
+
+@app.route("/formAdd")                      # GET: only shows the empty form
+def form_add():
+    return render_template("formAdd.html")
+
+@app.route("/addPerson", methods=["POST"])  # POST: receives the filled form
+def add_person():
+    # request.form holds the fields, the keys are the name="" attributes of the inputs
+    persons.append({
+        "nom": request.form["nom"],
+        "prenom": request.form["prenom"],
+        "points": int(request.form["points"]),   # form values are always strings
+    })
+    return redirect("/")                    # send the browser back to the list (new GET /)
+
+@app.route("/deletePerson", methods=["POST"])
+def delete_person():
+    # getlist: all the values of the checked boxes with name="ids"
+    ids = sorted((int(i) for i in request.form.getlist("ids")), reverse=True)
+    for i in ids:                           # delete from the end so the other positions do not move
+        del persons[i]
+    return redirect("/")
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)</pre><div class="pv-out"><b>step3/templates/index.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Gestion Persons&lt;/title&gt;
+  &lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Gestion Persons&lt;/h1&gt;
+  &lt;!-- one form around the table: the button sends the checked rows to /deletePerson --&gt;
+  &lt;form action="/deletePerson" method="post"&gt;
+    &lt;table id="tablePersons"&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Numéro&lt;/th&gt;&lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;th&gt;Points&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for p in persons %}
+        &lt;tr&gt;
+          &lt;td&gt;&lt;input type="checkbox" name="ids" value="{{ loop.index0 }}"&gt;&lt;/td&gt;
+          &lt;td&gt;{{ loop.index }}&lt;/td&gt;&lt;td&gt;{{ p.nom }}&lt;/td&gt;&lt;td&gt;{{ p.prenom }}&lt;/td&gt;&lt;td&gt;{{ p.points }}&lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan="5"&gt;Aucune personne.&lt;/td&gt;&lt;/tr&gt;   {# shown when the list is empty #}
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+    &lt;p id="summary"&gt;{{ persons|length }} personne(s), total de points : {{ total }}&lt;/p&gt;
+    &lt;a href="/formAdd"&gt;Ajouter&lt;/a&gt;
+    &lt;button type="submit" id="btnDelete"&gt;Supprimer la sélection&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><div class="pv-out"><b>step3/templates/formAdd.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Ajouter une personne&lt;/title&gt;
+  &lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Ajouter une personne&lt;/h1&gt;
+  &lt;!-- method="post": the data travel in the body of the request, not in the address --&gt;
+  &lt;form action="/addPerson" method="post"&gt;
+    &lt;label&gt;Nom &lt;input type="text" id="nom" name="nom" required&gt;&lt;/label&gt;
+    &lt;label&gt;Prénom &lt;input type="text" id="prenom" name="prenom" required&gt;&lt;/label&gt;
+    &lt;label&gt;Points &lt;input type="number" id="points" name="points" required&gt;&lt;/label&gt;
+    &lt;button type="submit"&gt;Ajouter&lt;/button&gt;
+    &lt;a href="/"&gt;Annuler&lt;/a&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></details><h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj3-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Why does <code>/addPerson</code> end with <code>redirect("/")</code> and not <code>render_template("index.html")</code>?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">After a POST, a redirect makes the browser send a new GET to <code>/</code>. If the page were rendered directly, reloading it would send the POST again and add the person twice. (Redirection après un POST.)</div></details><label class="pp-self"><input type="checkbox" id="pj3-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj3-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">Difference between GET and POST for a form: where do the data travel and what do you use each for?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">GET puts the values in the address (query string), visible, limited, used to read. POST puts them in the body of the request, not in the address, used to send data that changes something (add, update, delete).</div></details><label class="pp-self"><input type="checkbox" id="pj3-ok-2" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj3-q3"><div class="pp-h"><span class="pp-n">3</span></div><p class="pp-fr">A form field has no <code>name</code> attribute. What does <code>request.form</code> contain for it?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">Nothing: only fields that have a <code>name</code> are sent. The server would raise an error (400) when you read the key.</div></details><label class="pp-self"><input type="checkbox" id="pj3-ok-3" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><label class="pp-self"><input type="checkbox" id="pj-done-3"><span>Step 3 done</span></label></section>
+<section class="sec" id="s4"><div class="sec-h"><h2>4. MySQL: the data survive a restart</h2></div><p class="pp-pts">Chapters: 7 Databases · about 30 min</p><div class="note"><span class="tag">Goal</span><p>Create the database <code>db_persons</code> and the table <code>person</code> in the MySQL client, practise the four SQL actions, then change Flask to read and write MySQL instead of the list. Add the update form.</p></div><h3>Do this</h3><ol><li>Open the MySQL client (<code>mysql -u root -p</code>) and run <code>schema.sql</code> (<code>source schema.sql;</code> or <code>mysql -u root -p &lt; schema.sql</code>). Then type by hand: <code>SHOW TABLES;</code>, <code>DESCRIBE person;</code>, <code>SELECT * FROM person;</code>.</li><li>Try the four actions of <code>crud-demo.sql</code> one by one: <code>INSERT</code>, <code>SELECT … WHERE</code>, <code>UPDATE … WHERE</code>, <code>DELETE … WHERE</code>.</li><li>Copy <code>step3</code> to <code>step4</code>. Add <code>import mysql.connector</code> and a <code>get_db()</code> function (host, port, user, password, database).</li><li>Rewrite each route with the same pattern: <b>connect → cursor → execute (with %s) → fetch or commit → close</b>. List = <code>SELECT</code> + <code>fetchall()</code>. Add, update and delete need <code>db.commit()</code>.</li><li>Add <code>/formUpdate/&lt;int:id&gt;</code> (shows the form filled with the row) and <code>/updatePerson</code> (POST, runs <code>UPDATE … WHERE id=%s</code>). The ids in the table are now the MySQL ids.</li></ol><h3>It works when</h3><p>Add a person, stop the server, start it again: the person is still there. In the MySQL client <code>SELECT * FROM person;</code> shows the same rows as the page.</p><details><summary>Show the solution (try first!) · Afficher la solution</summary><div class="pv-out"><b>schema.sql</b></div><pre class="pv-code" data-lang="sql">-- schema.sql: run it with   mysql -u root -p &lt; schema.sql
+DROP DATABASE IF EXISTS db_persons;            -- re-running this file resets everything
+CREATE DATABASE IF NOT EXISTS db_persons;     -- the database
+USE db_persons;                               -- work inside it
+CREATE TABLE IF NOT EXISTS person (           -- the table
+  id INT AUTO_INCREMENT PRIMARY KEY,          -- unique number, given by MySQL
+  nom VARCHAR(50) NOT NULL,
+  prenom VARCHAR(50) NOT NULL,
+  points INT NOT NULL
+);
+INSERT INTO person (nom, prenom, points) VALUES ('Benali', 'Sara', 15), ('Haddad', 'Ali', 12);</pre><div class="pv-out"><b>Real output of the client (SHOW TABLES, DESCRIBE, SELECT, INSERT, UPDATE, DELETE, COUNT)</b></div><pre class="pv-code" data-lang="txt">+----------------------+
+| Tables_in_db_persons |
++----------------------+
+| person               |
++----------------------+
++--------+-------------+------+-----+---------+----------------+
+| Field  | Type        | Null | Key | Default | Extra          |
++--------+-------------+------+-----+---------+----------------+
+| id     | int(11)     | NO   | PRI | NULL    | auto_increment |
+| nom    | varchar(50) | NO   |     | NULL    |                |
+| prenom | varchar(50) | NO   |     | NULL    |                |
+| points | int(11)     | NO   |     | NULL    |                |
++--------+-------------+------+-----+---------+----------------+
++----+--------+--------+--------+
+| id | nom    | prenom | points |
++----+--------+--------+--------+
+|  1 | Benali | Sara   |     15 |
+|  2 | Haddad | Ali    |     12 |
++----+--------+--------+--------+
++----+--------+--------+--------+
+| id | nom    | prenom | points |
++----+--------+--------+--------+
+|  1 | Benali | Sara   |     15 |
+|  2 | Haddad | Ali    |     12 |
+|  3 | Kaci   | Nour   |     10 |
++----+--------+--------+--------+
++----+--------+--------+
+| id | nom    | points |
++----+--------+--------+
+|  1 | Benali |     15 |
+|  2 | Haddad |     18 |
++----+--------+--------+
++---+-------+
+| n | total |
++---+-------+
+| 2 |    33 |
++---+-------+</pre><div class="pv-out"><b>crud-demo.sql</b></div><pre class="pv-code" data-lang="sql">-- crud-demo.sql: the four basic SQL actions (type them one by one in the MySQL client)
+USE db_persons;
+INSERT INTO person (nom, prenom, points) VALUES ('Benali', 'Sara', 15), ('Haddad', 'Ali', 12);   -- C: create
+SELECT * FROM person;                                          -- R: read
+UPDATE person SET points = 18 WHERE nom = 'Haddad';            -- U: update
+DELETE FROM person WHERE nom = 'Haddad';                       -- D: delete</pre><div class="pv-out"><b>step4/app.py</b></div><pre class="pv-code" data-lang="py"># app.py: step 4. Same pages, but the data now live in MySQL (they survive a restart).
+import mysql.connector                      # the connector: the Python module that talks to MySQL
+from flask import Flask, render_template, request, redirect
+
+app = Flask(__name__)
+
+def get_db():
+    # open a connection with the parameters of the TP
+    return mysql.connector.connect(host="localhost", port=3306, user="root",
+                                   password="pass_root", database="db_persons")
+
+@app.route("/")
+def index():
+    db = get_db()
+    cur = db.cursor(dictionary=True)        # the cursor runs SQL; dictionary=True gives rows as dicts
+    cur.execute("SELECT id, nom, prenom, points FROM person ORDER BY id")   # READ
+    persons = cur.fetchall()                # list of dictionaries
+    db.close()
+    total = sum(p["points"] for p in persons)
+    return render_template("index.html", persons=persons, total=total)
+
+@app.route("/formAdd")
+def form_add():
+    return render_template("formAdd.html")
+
+@app.route("/addPerson", methods=["POST"])
+def add_person():
+    db = get_db()
+    cur = db.cursor()
+    # %s = placeholder: the connector inserts the values safely (protects against SQL injection)
+    cur.execute("INSERT INTO person (nom, prenom, points) VALUES (%s, %s, %s)",   # CREATE
+                (request.form["nom"], request.form["prenom"], int(request.form["points"])))
+    db.commit()                             # a write is only saved after commit()
+    db.close()
+    return redirect("/")
+
+@app.route("/formUpdate/&lt;int:id&gt;")          # &lt;int:id&gt; = a number taken from the address
+def form_update(id):
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, nom, prenom, points FROM person WHERE id = %s", (id,))
+    person = cur.fetchone()                 # one row (or None)
+    db.close()
+    return render_template("formUpdate.html", p=person)
+
+@app.route("/updatePerson", methods=["POST"])
+def update_person():
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("UPDATE person SET nom=%s, prenom=%s, points=%s WHERE id=%s",     # UPDATE
+                (request.form["nom"], request.form["prenom"],
+                 int(request.form["points"]), int(request.form["id"])))
+    db.commit()
+    db.close()
+    return redirect("/")
+
+@app.route("/deletePerson", methods=["POST"])
+def delete_person():
+    db = get_db()
+    cur = db.cursor()
+    for i in request.form.getlist("ids"):   # the id of every checked row
+        cur.execute("DELETE FROM person WHERE id = %s", (int(i),))                # DELETE
+    db.commit()
+    db.close()
+    return redirect("/")
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)</pre><div class="pv-out"><b>step4/templates/index.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Gestion Persons&lt;/title&gt;
+  &lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Gestion Persons&lt;/h1&gt;
+  &lt;!-- one form around the table: the button sends the checked rows to /deletePerson --&gt;
+  &lt;form action="/deletePerson" method="post"&gt;
+    &lt;table id="tablePersons"&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Numéro&lt;/th&gt;&lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;th&gt;Points&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for p in persons %}
+        &lt;tr&gt;
+          &lt;td&gt;&lt;input type="checkbox" name="ids" value="{{ p.id }}"&gt;&lt;/td&gt;
+          &lt;td&gt;{{ loop.index }}&lt;/td&gt;&lt;td&gt;{{ p.nom }}&lt;/td&gt;&lt;td&gt;{{ p.prenom }}&lt;/td&gt;&lt;td&gt;{{ p.points }}&lt;/td&gt;&lt;td&gt;&lt;a href="/formUpdate/{{ p.id }}"&gt;Modifier&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan="6"&gt;Aucune personne.&lt;/td&gt;&lt;/tr&gt;   {# shown when the list is empty #}
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+    &lt;p id="summary"&gt;{{ persons|length }} personne(s), total de points : {{ total }}&lt;/p&gt;
+    &lt;a href="/formAdd"&gt;Ajouter&lt;/a&gt;
+    &lt;button type="submit" id="btnDelete"&gt;Supprimer la sélection&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><div class="pv-out"><b>step4/templates/formUpdate.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Modifier une personne&lt;/title&gt;
+  &lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Modifier une personne&lt;/h1&gt;
+  &lt;form action="/updatePerson" method="post"&gt;
+    &lt;input type="hidden" name="id" value="{{ p.id }}"&gt;   &lt;!-- tells the server which row --&gt;
+    &lt;label&gt;Nom &lt;input type="text" id="nom" name="nom" value="{{ p.nom }}" required&gt;&lt;/label&gt;
+    &lt;label&gt;Prénom &lt;input type="text" id="prenom" name="prenom" value="{{ p.prenom }}" required&gt;&lt;/label&gt;
+    &lt;label&gt;Points &lt;input type="number" id="points" name="points" value="{{ p.points }}" required&gt;&lt;/label&gt;
+    &lt;button type="submit"&gt;Enregistrer&lt;/button&gt;
+    &lt;a href="/"&gt;Annuler&lt;/a&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></details><h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj4-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Write the SQL to (a) insert a person Sara / Benali / 15, (b) give 20 points to the person with id 1, (c) list the persons with more than 12 points, (d) delete the person with id 2.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><pre class="pv-code" data-lang="sql">INSERT INTO person (nom, prenom, points) VALUES ('Benali', 'Sara', 15);
+UPDATE person SET points = 20 WHERE id = 1;
+SELECT * FROM person WHERE points &gt; 12;
+DELETE FROM person WHERE id = 2;</pre></div></details><label class="pp-self"><input type="checkbox" id="pj4-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj4-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">Write the Flask code that inserts the values received from a form into the table <code>person</code> and goes back to the list. Use the connector.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><pre class="pv-code" data-lang="py">db = mysql.connector.connect(host="localhost", port=3306, user="root", password="pass_root", database="db_persons")
+cur = db.cursor()
+cur.execute("INSERT INTO person (nom, prenom, points) VALUES (%s, %s, %s)",
+            (request.form["nom"], request.form["prenom"], int(request.form["points"])))
+db.commit()
+db.close()
+return redirect("/")</pre></div></details><label class="pp-self"><input type="checkbox" id="pj4-ok-2" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj4-q3"><div class="pp-h"><span class="pp-n">3</span></div><p class="pp-fr">What happens if you forget <code>db.commit()</code> after an INSERT? And why use <code>%s</code> and not build the SQL with <code>+</code>?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">Without <code>commit()</code> the change is not saved: the insert seems to work but is lost. The <code>%s</code> placeholders let the connector insert the values safely, which prevents SQL injection (a value like <code>x'; DROP TABLE person; --</code> stays plain text).</div></details><label class="pp-self"><input type="checkbox" id="pj4-ok-3" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj4-q4"><div class="pp-h"><span class="pp-n">4</span></div><p class="pp-fr">What are the default host and port of a MySQL server, and what do <code>fetchall()</code> and <code>fetchone()</code> return?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">localhost, port 3306. <code>fetchall()</code> returns the list of all rows, <code>fetchone()</code> the next row (or None).</div></details><label class="pp-self"><input type="checkbox" id="pj4-ok-4" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><label class="pp-self"><input type="checkbox" id="pj-done-4"><span>Step 4 done</span></label></section>
+<section class="sec" id="s5"><div class="sec-h"><h2>5. Return JSON: the route /dataJson</h2></div><p class="pp-pts">Chapters: 6 Flask, 8 AJAX (JSON) · about 10 min</p><div class="note"><span class="tag">Goal</span><p>Add a route that does not return a page but <b>data</b> in JSON format. This is what AJAX will use later.</p></div><h3>Do this</h3><ol><li>Copy <code>step4</code> to <code>step5</code>. Import <code>jsonify</code> from Flask.</li><li>Add <code>/dataJson</code>: read all rows (as dictionaries) and <code>return jsonify(persons)</code>.</li><li>Open <code>http://localhost:5000/dataJson</code> in the browser.</li></ol><h3>It works when</h3><p>The browser shows text like <code>[{"id":1,"nom":"Benali","points":15,"prenom":"Sara"}, …]</code>. In the developer tools (Network tab) the response header says <code>Content-Type: application/json</code>. Note that Flask sorts the keys alphabetically: JSON objects have no order.</p><details><summary>Show the solution (try first!) · Afficher la solution</summary><div class="pv-out"><b>step5/app.py (the new route; the rest is step 4)</b></div><pre class="pv-code" data-lang="py">@app.route("/dataJson")
+def data_json():
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, nom, prenom, points FROM person ORDER BY id")
+    persons = cur.fetchall()
+    db.close()
+    return jsonify(persons)                 # Content-Type: application/json, body = [{"id":1,...},...]</pre></details><h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj5-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">What is JSON and what is the difference with a Python dictionary or a JavaScript object? <i>(JSON = JavaScript Object Notation)</i></p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">JSON is a text format to exchange data (keys in double quotes, values: string, number, true/false/null, array, object). It is only text; Python and JavaScript turn it into a dictionary or an object when they read it (json.loads / JSON.parse) and back (jsonify / JSON.stringify).</div></details><label class="pp-self"><input type="checkbox" id="pj5-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><label class="pp-self"><input type="checkbox" id="pj-done-5"><span>Step 5 done</span></label></section>
+<section class="sec" id="s6"><div class="sec-h"><h2>6. A REST web service: the API</h2></div><p class="pp-pts">Chapters: 8 AJAX, SPA and REST · about 25 min</p><div class="note"><span class="tag">Goal</span><p>Make a <b>web service</b>: addresses that return and accept JSON only. One address for the resource (<code>/api/persons</code>) and the HTTP <b>method</b> tells the action. You test it with <code>curl</code> (or the ARC tool of TP 8), without any page.</p></div><h3>Do this</h3><ol><li>New folder <code>step6</code> with only <code>app.py</code> (no template).</li><li>Write 5 routes: <code>GET /api/persons</code> (list), <code>GET /api/persons/&lt;id&gt;</code> (one), <code>POST /api/persons</code> (create), <code>PUT /api/persons/&lt;id&gt;</code> (update), <code>DELETE /api/persons/&lt;id&gt;</code>.</li><li>Read the JSON sent by the client with <code>request.get_json()</code>. Return <code>jsonify(...)</code> and the right <b>status code</b>: 201 after a creation, 404 when the id does not exist.</li><li>Start the server and test every route with the commands below (a second terminal).</li></ol><h3>It works when</h3><p>The six commands below give exactly the answers shown (run for real on the code of this step). Look at the status line of each answer: 200, 201, 404.</p><details><summary>Show the solution (try first!) · Afficher la solution</summary><div class="pv-out"><b>step6/app.py</b></div><pre class="pv-code" data-lang="py"># app.py: step 6. A REST web service for the table person: only JSON, no HTML page.
+# REST idea: one address per resource (/api/persons), the HTTP method says the action:
+#   GET = read, POST = create, PUT = update, DELETE = delete
+import mysql.connector
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+def get_db():
+    return mysql.connector.connect(host="localhost", port=3306, user="root",
+                                   password="pass_root", database="db_persons")
+
+@app.route("/api/persons", methods=["GET"])           # list all
+def list_persons():
+    db = get_db(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, nom, prenom, points FROM person ORDER BY id")
+    rows = cur.fetchall(); db.close()
+    return jsonify(rows)                              # status 200 by default
+
+@app.route("/api/persons/&lt;int:id&gt;", methods=["GET"])  # read one
+def get_person(id):
+    db = get_db(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, nom, prenom, points FROM person WHERE id = %s", (id,))
+    row = cur.fetchone(); db.close()
+    if row is None:
+        return jsonify({"error": "not found"}), 404   # the status code tells what happened
+    return jsonify(row)
+
+@app.route("/api/persons", methods=["POST"])          # create
+def create_person():
+    data = request.get_json()                         # the JSON body sent by the client
+    db = get_db(); cur = db.cursor()
+    cur.execute("INSERT INTO person (nom, prenom, points) VALUES (%s, %s, %s)",
+                (data["nom"], data["prenom"], int(data["points"])))
+    db.commit()
+    new_id = cur.lastrowid                            # the id MySQL just gave
+    db.close()
+    return jsonify({"id": new_id, **data}), 201       # 201 = created
+
+@app.route("/api/persons/&lt;int:id&gt;", methods=["PUT"])  # update
+def update_person(id):
+    data = request.get_json()
+    db = get_db(); cur = db.cursor()
+    cur.execute("UPDATE person SET nom=%s, prenom=%s, points=%s WHERE id=%s",
+                (data["nom"], data["prenom"], int(data["points"]), id))
+    db.commit(); changed = cur.rowcount; db.close()
+    if changed == 0:
+        return jsonify({"error": "not found"}), 404
+    return jsonify({"id": id, **data})
+
+@app.route("/api/persons/&lt;int:id&gt;", methods=["DELETE"])   # delete
+def delete_person(id):
+    db = get_db(); cur = db.cursor()
+    cur.execute("DELETE FROM person WHERE id = %s", (id,))
+    db.commit(); deleted = cur.rowcount; db.close()
+    if deleted == 0:
+        return jsonify({"error": "not found"}), 404
+    return jsonify({"deleted": id})
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)</pre><pre class="pv-code" data-lang="sh">curl -i http://localhost:5000/api/persons</pre><div class="pv-out"><b>Real output</b><pre class="pv-code">HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"id":1,"nom":"Benali","points":15,"prenom":"Sara"},{"id":2,"nom":"Haddad","points":12,"prenom":"Ali"}]</pre></div><pre class="pv-code" data-lang="sh">curl -i http://localhost:5000/api/persons/99</pre><div class="pv-out"><b>Real output</b><pre class="pv-code">HTTP/1.1 404 NOT FOUND
+Content-Type: application/json
+
+{"error":"not found"}</pre></div><pre class="pv-code" data-lang="sh">curl -i -X POST -H "Content-Type: application/json" -d '{"nom":"Kaci","prenom":"Nour","points":10}' http://localhost:5000/api/persons</pre><div class="pv-out"><b>Real output</b><pre class="pv-code">HTTP/1.1 201 CREATED
+Content-Type: application/json
+
+{"id":3,"nom":"Kaci","points":10,"prenom":"Nour"}</pre></div><pre class="pv-code" data-lang="sh">curl -i -X PUT -H "Content-Type: application/json" -d '{"nom":"Kaci","prenom":"Nour","points":11}' http://localhost:5000/api/persons/3</pre><div class="pv-out"><b>Real output</b><pre class="pv-code">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":3,"nom":"Kaci","points":11,"prenom":"Nour"}</pre></div><pre class="pv-code" data-lang="sh">curl -i -X DELETE http://localhost:5000/api/persons/3</pre><div class="pv-out"><b>Real output</b><pre class="pv-code">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"deleted":3}</pre></div><pre class="pv-code" data-lang="sh">curl -i -X DELETE http://localhost:5000/api/persons/3</pre><div class="pv-out"><b>Real output</b><pre class="pv-code">HTTP/1.1 404 NOT FOUND
+Content-Type: application/json
+
+{"error":"not found"}</pre></div></details><h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj6-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">REST: which HTTP method and which address do you use to (a) list the persons, (b) create one, (c) update person 3, (d) delete person 3?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><pre class="pv-code" data-lang="txt">GET    /api/persons
+POST   /api/persons          (JSON body)
+PUT    /api/persons/3        (JSON body)
+DELETE /api/persons/3</pre></div></details><label class="pp-self"><input type="checkbox" id="pj6-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj6-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">What do the status codes 200, 201, 404 and 500 mean?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">200 OK (success). 201 Created (a new resource was created). 404 Not Found (no such address or id). 500 Internal Server Error (an error in the server code).</div></details><label class="pp-self"><input type="checkbox" id="pj6-ok-2" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj6-q3"><div class="pp-h"><span class="pp-n">3</span></div><p class="pp-fr">What does REST mean and what is a web service? <i>(service web)</i></p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">REST (Representational State Transfer) is a style of web service: each resource has an address (URI), the HTTP method gives the action, and the data are usually exchanged as JSON. A web service is a server program that answers requests from other programs, with data and not with pages.</div></details><label class="pp-self"><input type="checkbox" id="pj6-ok-3" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><label class="pp-self"><input type="checkbox" id="pj-done-6"><span>Step 6 done</span></label></section>
+<section class="sec" id="s7"><div class="sec-h"><h2>7. AJAX: a Single Page App</h2></div><p class="pp-pts">Chapters: 4 JavaScript, 8 AJAX, SPA and REST · about 30 min</p><div class="note"><span class="tag">Goal</span><p>Put the table back on a page, but now the page is <b>empty</b> when it arrives and JavaScript fills it by calling the API of step 6, <b>without any reload</b>. This is a Single Page App (SPA).</p></div><h3>Do this</h3><ol><li>Copy <code>step6</code> to <code>step7</code>. Add a route <code>/</code> that returns <code>render_template("index.html")</code> with no data. Put <code>style.css</code> and <code>script.js</code> in <code>static/</code>.</li><li>In <code>script.js</code> write one helper <code>ajax(method, url, body, done)</code> with <code>XMLHttpRequest</code>: <code>open</code>, <code>setRequestHeader</code>, <code>onload</code>, <code>send</code>. Use <code>JSON.parse(xhr.responseText)</code> to read the answer.</li><li>Write <code>load()</code> (GET, then draw the table), the form <code>submit</code> handler (POST, then <code>load()</code>) and the delete button (one DELETE per checked row, then <code>load()</code>).</li><li>Open the page with the Network tab open (XHR filter) and watch the requests.</li></ol><h3>It works when</h3><p>You add and delete persons and <b>the page never reloads</b>: the Network tab shows only XHR requests (GET, POST, DELETE) and no new document. (Checked in Chrome: 0 page navigations after the first load; the table went 2 → 3 → 2 rows and the summary 27 → 37 → 22.)</p><details><summary>Show the solution (try first!) · Afficher la solution</summary><div class="pv-out"><b>step7/templates/index.html</b></div><pre class="pv-code" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Gestion Persons (SPA)&lt;/title&gt;
+  &lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Gestion Persons&lt;/h1&gt;
+  &lt;table id="tablePersons"&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Numéro&lt;/th&gt;&lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;th&gt;Points&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody id="tbody"&gt;&lt;/tbody&gt;             &lt;!-- filled by script.js --&gt;
+  &lt;/table&gt;
+  &lt;p id="summary"&gt;&lt;/p&gt;
+  &lt;p id="message" class="error"&gt;&lt;/p&gt;
+
+  &lt;form id="formAdd"&gt;
+    &lt;label&gt;Nom &lt;input type="text" id="nom" name="nom" required&gt;&lt;/label&gt;
+    &lt;label&gt;Prénom &lt;input type="text" id="prenom" name="prenom" required&gt;&lt;/label&gt;
+    &lt;label&gt;Points &lt;input type="number" id="points" name="points" required&gt;&lt;/label&gt;
+    &lt;button type="submit" id="btnAdd"&gt;Ajouter&lt;/button&gt;
+    &lt;button type="button" id="btnDelete"&gt;Supprimer la sélection&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;script src="{{ url_for('static', filename='script.js') }}"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><div class="pv-out"><b>step7/static/script.js</b></div><pre class="pv-code" data-lang="js">// script.js: step 7. AJAX: the page asks the server for data and updates itself, with no reload.
+// AJAX = Asynchronous JavaScript And XML (JSON is used today). The request does not freeze the page.
+
+// small helper: send one request, call done(status, data) when the answer arrives
+function ajax(method, url, body, done) {
+  var xhr = new XMLHttpRequest();                    // the object that makes the request
+  xhr.open(method, url);                             // 1. choose method and address
+  xhr.setRequestHeader("Content-Type", "application/json");
+  xhr.onload = function () {                         // 3. runs later, when the answer is here
+    done(xhr.status, JSON.parse(xhr.responseText));  // JSON text -&gt; JavaScript object
+  };
+  xhr.onerror = function () {                        // network problem
+    document.getElementById("message").textContent = "Serveur injoignable.";
+  };
+  xhr.send(body ? JSON.stringify(body) : null);      // 2. send (object -&gt; JSON text)
+}
+
+// draw the table from an array of persons
+function render(persons) {
+  var tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  var total = 0;
+  persons.forEach(function (p, i) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = '&lt;td&gt;&lt;input type="checkbox" class="sel" value="' + p.id + '"&gt;&lt;/td&gt;' +
+                   "&lt;td&gt;" + (i + 1) + "&lt;/td&gt;&lt;td&gt;" + p.nom + "&lt;/td&gt;&lt;td&gt;" + p.prenom + "&lt;/td&gt;&lt;td&gt;" + p.points + "&lt;/td&gt;";
+    tbody.appendChild(tr);
+    total += p.points;
+  });
+  document.getElementById("summary").textContent =
+    persons.length + " personne(s), total de points : " + total;
+}
+
+// GET /api/persons then draw
+function load() {
+  ajax("GET", "/api/persons", null, function (status, data) {
+    if (status === 200) { render(data); }
+  });
+}
+
+// POST /api/persons with the form values, then reload the list
+document.getElementById("formAdd").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var person = {
+    nom: document.getElementById("nom").value,
+    prenom: document.getElementById("prenom").value,
+    points: parseInt(document.getElementById("points").value, 10)
+  };
+  ajax("POST", "/api/persons", person, function (status) {
+    if (status === 201) { e.target.reset(); load(); }          // 201 = created
+    else { document.getElementById("message").textContent = "Erreur " + status; }
+  });
+});
+
+// DELETE /api/persons/&lt;id&gt; for each checked row, then reload the list
+document.getElementById("btnDelete").addEventListener("click", function () {
+  var boxes = document.querySelectorAll(".sel:checked");
+  var left = boxes.length;
+  if (left === 0) { return; }
+  boxes.forEach(function (b) {
+    ajax("DELETE", "/api/persons/" + b.value, null, function () {
+      left -= 1;
+      if (left === 0) { load(); }                              // reload once all deletes are done
+    });
+  });
+});
+
+load();                                                         // first display</pre></details><h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj7-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Write, with <code>XMLHttpRequest</code>, a GET request to <code>/api/persons</code> that shows the number of persons in the console. <i>(Sans recharger la page.)</i></p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><pre class="pv-code" data-lang="js">var xhr = new XMLHttpRequest();
+xhr.open("GET", "/api/persons");
+xhr.onload = function () {
+  var persons = JSON.parse(xhr.responseText);
+  console.log(persons.length);
+};
+xhr.send();</pre></div></details><label class="pp-self"><input type="checkbox" id="pj7-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj7-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">What does AJAX stand for, and what is its advantage compared to the form of step 3? <i>(avantage)</i></p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">Asynchronous JavaScript And XML (JSON is used today). The browser asks the server for data in the background and updates only part of the page: no full reload, the page stays usable, less data is transferred.</div></details><label class="pp-self"><input type="checkbox" id="pj7-ok-2" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj7-q3"><div class="pp-h"><span class="pp-n">3</span></div><p class="pp-fr">Why does the code that uses the answer sit inside <code>xhr.onload</code> and not just after <code>xhr.send()</code>?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">The request is asynchronous: <code>send()</code> returns immediately and the answer arrives later. The line after <code>send()</code> runs before the answer exists. The <code>onload</code> function is called when the answer is here (callback).</div></details><label class="pp-self"><input type="checkbox" id="pj7-ok-3" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj7-q4"><div class="pp-h"><span class="pp-n">4</span></div><p class="pp-fr">Multi Page App versus Single Page App: what changes for the browser and the server?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans">MPA: each click is a request for a whole new HTML page. SPA: the HTML page is loaded once, then JavaScript asks the server only for data (JSON) through the API and changes the DOM. The server becomes a web service.</div></details><label class="pp-self"><input type="checkbox" id="pj7-ok-4" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><label class="pp-self"><input type="checkbox" id="pj-done-7"><span>Step 7 done</span></label></section>
+<section class="sec" id="s8"><div class="sec-h"><h2>8. Put the project under git (extra chapter)</h2></div><p class="pp-pts">Chapter: Extra · Git · about 10 min</p>
+<div class="note"><span class="tag">Goal</span><p>Keep the history of your project and send it to a remote repository.</p></div>
+<h3>Do this</h3><ol><li>Inside your project folder: <code>git init</code>, then <code>git status</code> (all files are “untracked”).</li><li><code>git add .</code> then <code>git commit -m "step 7: SPA"</code>.</li><li>Change one line, <code>git status</code> (modified), <code>git add</code>, <code>git commit</code>, then <code>git log --oneline</code>.</li><li><code>git remote add origin &lt;url&gt;</code> and <code>git push -u origin main</code> (needs an empty repository on GitHub or GitLab).</li></ol>
+<h3>On paper, no computer · Sur papier</h3><p>Close the editor. Write the answer, then open it.</p><article class="pp-item" id="pj8-q1"><div class="pp-h"><span class="pp-n">1</span></div><p class="pp-fr">Give the git commands to save the current files as a commit with the message “first version” and then send it to the remote called origin.</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><pre class="pv-code" data-lang="sh">git add .
+git commit -m "first version"
+git push origin main</pre></div></details><label class="pp-self"><input type="checkbox" id="pj8-ok-1" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article><article class="pp-item" id="pj8-q2"><div class="pp-h"><span class="pp-n">2</span></div><p class="pp-fr">What is the difference between <code>git add</code>, <code>git commit</code> and <code>git push</code>?</p><div class="pp-box" aria-hidden="true"></div><details><summary>Show answer · Afficher la réponse</summary><div class="pp-ans"><code>add</code> puts the changes in the staging area (index). <code>commit</code> saves them as a snapshot in the local history. <code>push</code> sends the local commits to the remote repository.</div></details><label class="pp-self"><input type="checkbox" id="pj8-ok-2" class="pp-ok" data-pts="1"><span>I got it right / J’ai juste</span></label></article>
+<label class="pp-self"><input type="checkbox" id="pj-done-8"><span>Step 8 done</span></label></section>
+<footer class="foot">PRAVAN · all answers were checked against the 2026-27 slides and, for code, by running it.</footer>
+</div>
+<script>
+(function(){var boxes=document.querySelectorAll('.pp-ok'),out=document.getElementById('pp-score'),T=21;
+function upd(){var g=0;boxes.forEach(function(b){if(b.checked)g++;});if(out)out.textContent=g+' / '+T;}
+boxes.forEach(function(b){b.addEventListener('change',upd);});upd();document.addEventListener('studyhub:restored',upd);})();
+</script><script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>

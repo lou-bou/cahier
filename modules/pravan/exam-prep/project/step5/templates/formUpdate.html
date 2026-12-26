@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Modifier une personne</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Modifier une personne</h1>
+  <form action="/updatePerson" method="post">
+    <input type="hidden" name="id" value="{{ p.id }}">   <!-- tells the server which row -->
+    <label>Nom <input type="text" id="nom" name="nom" value="{{ p.nom }}" required></label>
+    <label>Prénom <input type="text" id="prenom" name="prenom" value="{{ p.prenom }}" required></label>
+    <label>Points <input type="number" id="points" name="points" value="{{ p.points }}" required></label>
+    <button type="submit">Enregistrer</button>
+    <a href="/">Annuler</a>
+  </form>
+</body>
+</html>

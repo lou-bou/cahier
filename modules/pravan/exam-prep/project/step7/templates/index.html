@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion Persons (SPA)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Gestion Persons</h1>
+  <table id="tablePersons">
+    <thead><tr><th></th><th>Numéro</th><th>Nom</th><th>Prénom</th><th>Points</th></tr></thead>
+    <tbody id="tbody"></tbody>             <!-- filled by script.js -->
+  </table>
+  <p id="summary"></p>
+  <p id="message" class="error"></p>
+
+  <form id="formAdd">
+    <label>Nom <input type="text" id="nom" name="nom" required></label>
+    <label>Prénom <input type="text" id="prenom" name="prenom" required></label>
+    <label>Points <input type="number" id="points" name="points" required></label>
+    <button type="submit" id="btnAdd">Ajouter</button>
+    <button type="button" id="btnDelete">Supprimer la sélection</button>
+  </form>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

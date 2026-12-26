@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ajouter une personne</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Ajouter une personne</h1>
+  <!-- method="post": the data travel in the body of the request, not in the address -->
+  <form action="/addPerson" method="post">
+    <label>Nom <input type="text" id="nom" name="nom" required></label>
+    <label>Prénom <input type="text" id="prenom" name="prenom" required></label>
+    <label>Points <input type="number" id="points" name="points" required></label>
+    <button type="submit">Ajouter</button>
+    <a href="/">Annuler</a>
+  </form>
+</body>
+</html>

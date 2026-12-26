@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion Persons</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Gestion Persons</h1>
+  <table id="tablePersons">
+    <thead><tr><th>Numéro</th><th>Nom</th><th>Prénom</th><th>Points</th></tr></thead>
+    <tbody>
+      {# Jinja loop: one row per person; loop.index counts from 1 #}
+      {% for p in persons %}
+      <tr><td>{{ loop.index }}</td><td>{{ p.nom }}</td><td>{{ p.prenom }}</td><td>{{ p.points }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p id="summary">{{ persons|length }} personne(s), total de points : {{ total }}</p>
+</body>
+</html>
