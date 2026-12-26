@@ -10,9 +10,9 @@ user (`lou`); `sudo` only where shown. Section 10 lists the traps I already fell
 |---|---|---|
 | `build.py` | `modules/` → `dist/` (static site) | by `update.sh`, `ingest.py`, or by hand |
 | Caddy | serves `dist/`, proxies `/api/*` | `caddy.service`, `127.0.0.1:8088` |
-| `server.py` | answers API + upload/edit/move/delete queue | `studysite-api.service`, `127.0.0.1:8001`, sandboxed |
+| `server.py` | answers API + upload/edit/move/delete queue | Docker container `studysite-api` (`docker-compose.yml`), `127.0.0.1:8011` → 8001 inside, read-only, uid 1000 |
 | `deploy/ingest.py` | publishes uploads, edits, moves and deletes: place, build, commit, push | `studysite-ingest.path` → `.service`, as `lou` |
-| `deploy/update.sh` | pulls new commits + builds; pushes stuck server commits | cron, every 5 min |
+| `deploy/update.sh` | pulls new commits + builds; rebuilds the API container when its code changed; pushes stuck server commits | cron, every 5 min, and `studysite-push.path` |
 | `deploy/studysite-push.path/.service` | runs `update.sh` right after a push from `~/apps/cahier` (watches its origin/main ref) | systemd; install: copy both to /etc/systemd/system, `systemctl enable --now studysite-push.path` |
 | cloudflared | tunnel from Cloudflare to `localhost:8088` | `cloudflared.service` |
 | Backup | `answers.db` → Google Drive, one copy per day of the month (up to 31) | cron, 03:00 |
@@ -26,7 +26,8 @@ backup is the only copy that survives losing the machine.
 sudo apt update && sudo apt install -y git python3 sqlite3 caddy rclone
 ```
 
-No pip packages: everything is Python standard library.
+Plus Docker Engine with the compose plugin (docs.docker.com/engine/install/debian), and `sudo usermod -aG docker $USER`
+so cron's `update.sh` can rebuild the API. No pip packages: everything is Python standard library.
 
 ## 2. Deploy key (read and write)
 
@@ -52,8 +53,7 @@ GIT_SSH_COMMAND="ssh -i ~/.ssh/studysite_deploy -o IdentitiesOnly=yes" git clone
 cd /srv/studysite && git config core.sshCommand "ssh -i ~/.ssh/studysite_deploy -o IdentitiesOnly=yes" && python3 build.py
 ```
 
-The code must live in `/srv/studysite`: the units, Caddyfile and cron lines use that path, and the API's
-sandbox (`ProtectHome=true`) can't see anything under `/home`.
+The code must live in `/srv/studysite`: the ingest units, Caddyfile and cron lines use that path.
 
 Test that pushing will work without a prompt:
 
@@ -63,16 +63,19 @@ git -c core.sshCommand="ssh -o BatchMode=yes -i ~/.ssh/studysite_deploy -o Ident
 
 ## 4. Answers API
 
-The unit says `User=lou`; the `sed` swaps in the current login if it differs.
+The API runs in Docker (`Dockerfile`, `docker-compose.yml`): `python:3.13-slim` with only `server.py`,
+`add.py` and `tasks.py` baked in; `data/` is mounted read-write and `modules/` read-only; port
+`127.0.0.1:8011`. It runs as uid 1000, the same user as `ingest.py`, because both write `data/`. If your
+login isn't uid 1000, put `STUDYSITE_UID=…` and `STUDYSITE_GID=…` (from `id`) in a `.env` next to the
+compose file.
 
 ```bash
-sudo sed "s/^User=lou/User=$USER/" deploy/studysite-api.service | sudo tee /etc/systemd/system/studysite-api.service >/dev/null
-```
-```bash
-sudo systemctl daemon-reload && sudo systemctl enable --now studysite-api && sleep 2 && curl -s localhost:8001/api/health
+cd /srv/studysite && docker compose up -d --build && sleep 5 && curl -s localhost:8011/api/health
 ```
 
-Expect `{"ok": true}`. Moving from another server? Restore the answers first (section 9).
+Expect `{"ok": true}`. `docker ps` shows it `(healthy)` after ~30 s. `restart: unless-stopped` brings it
+back after a reboot. Logs: `docker logs studysite-api`. Moving from another server? Restore the answers
+first (section 9).
 
 ## 5. Upload worker
 
@@ -141,7 +144,7 @@ it needs a way through Access without the email PIN:
    prints a JSON list; without the headers you get Access's login page instead.
 
 **Moving the board in from Tack (once).** On the Tack server: `cd ~/tack && make backup`, copy the newest
-`backups/tack-*.db.gz` to this machine, then `sudo systemctl restart studysite-api` (new tables) and
+`backups/tack-*.db.gz` to this machine, then `docker restart studysite-api` (new tables) and
 `python3 deploy/migrate_tack.py /path/to/tack-<stamp>.db.gz --dry-run`, then again without `--dry-run`.
 It only reads Tack's file and can be run again safely. Do it before opening the Tasks tab, or the tab
 offers to create an empty board (an empty board is set aside by the migration anyway).
@@ -162,11 +165,12 @@ sqlite3 /srv/studysite/data/answers.db ".backup /home/$USER/answers-backup.db" &
 Install both cron lines (keeps any other jobs, drops old copies of these):
 
 ```bash
-(crontab -l 2>/dev/null | grep -v -e 'studysite' -e 'answers.db'; echo "*/5 * * * * /srv/studysite/deploy/update.sh >> \$HOME/studysite-update.log 2>&1"; echo '0 3 * * * sqlite3 /srv/studysite/data/answers.db ".backup /home/'$USER'/answers-backup.db" && rclone copyto /home/'$USER'/answers-backup.db gdrive:study-hub-backup/answers-$(date +\%d).db') | crontab -
+mkdir -p ~/logs && (crontab -l 2>/dev/null | grep -v -e 'studysite' -e 'answers.db'; echo "*/5 * * * * /srv/studysite/deploy/update.sh >> \$HOME/logs/studysite-update.log 2>&1"; echo '0 3 * * * sqlite3 /srv/studysite/data/answers.db ".backup /home/'$USER'/answers-backup.db" && rclone copyto /home/'$USER'/answers-backup.db gdrive:study-hub-backup/answers-$(date +\%d).db') | crontab -
 ```
 
 In a crontab `%` must be written `\%`; on the command line it must not. `crontab -l` should show each
-line once. An empty `~/studysite-update.log` is normal: it only logs when there was something to do.
+line once. An empty `~/logs/studysite-update.log` is normal: it only logs when there was something to do.
+A logrotate rule for `~/logs/*.log` (weekly, keep 4, compress, `su lou lou`) keeps it small.
 
 **Laptop as server:** keep it awake with the lid closed:
 
@@ -179,13 +183,13 @@ Reboot once afterwards; it also proves every service comes back on its own.
 ## 9. Moving to a new server
 
 1. On the old server, if it still runs: `cd /srv/studysite && git status && git log @{u}..` must show
-   nothing (no unpushed upload commits), then stop it: `sudo systemctl stop studysite-api`.
+   nothing (no unpushed upload commits), then stop it: `cd /srv/studysite && docker compose down`.
 2. Get the answers: copy `/srv/studysite/data/answers.db` straight from the old machine (best), or the
    latest backup: `rclone lsl gdrive:study-hub-backup` then
    `rclone copyto gdrive:study-hub-backup/answers-<DD>.db /srv/studysite/data/answers.db` (`DD` = day of
    the month; `lsl` shows which copy is newest).
 3. Put it in place **before** starting the API (section 4), with the API stopped if it's already running.
-   Check: `curl -s localhost:8001/api/summary`.
+   Check: `curl -s localhost:8011/api/summary`.
 4. Point the tunnel at the new machine (move or recreate it) and stop `cloudflared` on the old one.
 5. Old server: remove its deploy key from GitHub.
 
@@ -194,9 +198,10 @@ Reboot once afterwards; it also proves every service comes back on its own.
 - **Blank page through the tunnel, fine with curl.** Caddy's site address must be `http://:8088`, not
   `http://localhost:8088`: the tunnel sends `Host: cahier.boussaid.me`, and an unmatched host gets an empty
   200 from Caddy.
-- **"not found" from a new API route.** `update.sh` pulls code but can't restart services. After a pull
-  that changes `server.py` or `add.py`, run `sudo systemctl restart studysite-api` (check the code first
-  arrived: `git log --oneline -1`). `ingest.py` and `build.py` changes need nothing: they start fresh each run.
+- **"not found" from a new API route.** `update.sh` rebuilds the container when a pull changes
+  `server.py`, `add.py`, `tasks.py` or the Docker files; check `~/logs/studysite-update.log` for
+  "rebuilt studysite-api". By hand: `cd /srv/studysite && docker compose up -d --build`. `ingest.py` and
+  `build.py` changes need nothing: they start fresh each run.
 - **Push rejected on the laptop.** The server commits uploads and deletes, so `git pull` before working in
   the repo. `add.py` does it itself.
 - **Uploads stuck on "Queued…".** The watcher isn't running: `systemctl status studysite-ingest.path`.
@@ -206,8 +211,8 @@ Reboot once afterwards; it also proves every service comes back on its own.
   login is off). Check the server's real address with `ip -4 addr`; `192.168.100.19` is the ThinkPad's
   Ethernet and `.79` its Wi-Fi at home.
 - **Nook says Cahier "didn't answer" / "sign-in required".** The service token expired or lost its
-  Service Auth policy (§7), or `server.py` wasn't restarted after a pull that added the Tasks routes.
-- **`curl` right after `systemctl restart` prints nothing.** The API needs a second to start; `sleep 2`.
+  Service Auth policy (§7), or the container wasn't rebuilt after a pull that added the Tasks routes.
+- **`curl` right after `docker compose up` prints nothing.** The API needs a few seconds to start; `sleep 5`.
 - **Remakes made in the claude.ai project** must use the current `remake_template.html`. When the template's
   base styles change, re-upload it to the project, or the build warns "base styles differ".
 - **Installing the app (PWA).** Android: Chrome menu → Install app. iPhone: Safari → Share → Add to Home Screen; it may need its own Access login. Every page already carries the manifest, so there's nothing to set up on the server.
@@ -219,10 +224,10 @@ Reboot once afterwards; it also proves every service comes back on its own.
 ## Checklist
 
 ```bash
-curl -s localhost:8001/api/health; curl -s -o /dev/null -w " caddy %{http_code}\n" localhost:8088/
+curl -s localhost:8011/api/health; curl -s -o /dev/null -w " caddy %{http_code}\n" localhost:8088/
 ```
 ```bash
-systemctl is-active studysite-api caddy cloudflared studysite-ingest.path; crontab -l | grep -c studysite
+docker ps --filter name=studysite-api --format '{{.Status}}'; systemctl is-active caddy cloudflared studysite-ingest.path; crontab -l | grep -c studysite
 ```
 
 Then from outside: log in at `https://cahier.boussaid.me`, save an answer on a practice page, reload

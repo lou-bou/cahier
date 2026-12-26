@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pull and rebuild when the repo has new commits, and push uploads the server committed but
 # couldn't push. Run from cron on the ThinkPad:
-#   */5 * * * * /srv/studysite/deploy/update.sh >> $HOME/studysite-update.log 2>&1
+#   */5 * * * * /srv/studysite/deploy/update.sh >> $HOME/logs/studysite-update.log 2>&1
 set -e
 cd "$(dirname "$0")/.."
 exec 9>.update.lock

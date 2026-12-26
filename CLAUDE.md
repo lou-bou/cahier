@@ -50,7 +50,8 @@ assets/tasks/                         Tasks: board.mjs (/tasks/: the boards, and
 deploy/migrate_tack.py                one-off: copy a board from Tack's database
 tests/test_tasks.py                   `python3 -m unittest discover tests`
 site.json                             optional {"title","subtitle"}
-deploy/Caddyfile, deploy/studysite-api.service
+Dockerfile, docker-compose.yml        answers API container (127.0.0.1:8011)
+deploy/Caddyfile
 data/answers.db                       my answers, never committed, never rsynced
 dist/                                 generated, never committed
 ```
@@ -117,8 +118,8 @@ Runs as my user outside the API sandbox, holding `.update.lock` (shared with upd
 A 3px amber bar at the top, and `p:read` = `{s, f, m, t, h, n, d, i}`: section id, fraction through it (so the spot survives different phone and desktop layouts), furthest percent, time, section heading and number, device name and id. Saved 2 s after scrolling and on leaving, only once the reader has actually moved, so opening a lesson and leaving keeps the place; going back to the top keeps the last section. A device copy (`studyhub-read:<module>/<page>`) covers offline, and the newer of device and server wins. It never jumps on its own: a ribbon chip under the hero offers "Resume at §4 · Title". Only `?resume=1` from the Continue card lands directly.
 
 ## Deploy (Debian ThinkPad)
-- Code in `/srv/studysite`. Caddy: global `auto_https off`, site `http://:8088` (any Host, since the tunnel sends cahier.boussaid.me), `bind 127.0.0.1`, `root * /srv/studysite/dist`, `encode zstd gzip`, `handle /api/*` -> `reverse_proxy 127.0.0.1:8001`, otherwise `file_server`.
-- systemd unit `studysite-api.service` running `python3 /srv/studysite/server.py` as my user, `Restart=on-failure`, `ReadWritePaths=/srv/studysite/data`.
+- Code in `/srv/studysite`. Caddy: global `auto_https off`, site `http://:8088` (any Host, since the tunnel sends cahier.boussaid.me), `bind 127.0.0.1`, `root * /srv/studysite/dist`, `encode zstd gzip`, `handle /api/*` -> `reverse_proxy 127.0.0.1:8011` (the API container), otherwise `file_server`.
+- Answers API in Docker: `docker compose up -d --build` in /srv/studysite (`python:3.13-slim`, uid 1000, read-only root, `data/` rw and `modules/` ro mounts, `127.0.0.1:8011` -> 8001, healthcheck `/api/health`, `restart: unless-stopped`). `deploy/update.sh` rebuilds it when server code or the Docker files change.
 - `studysite-ingest.path` (DirectoryNotEmpty=/srv/studysite/data/inbox) starts `studysite-ingest.service` (oneshot, my user, `deploy/ingest.py`). The ThinkPad's deploy key has write access; `core.sshCommand` in /srv/studysite points git at it.
 - cloudflared: existing locally-managed tunnel `home-server` (`/etc/cloudflared/config.yml`, also serves `ssh.boussaid.me`). Ingress `cahier.boussaid.me` -> `http://localhost:8088`, DNS via `cloudflared tunnel route dns`. Access application (Public DNS, One-time PIN) with an Allow policy for my email only. Port 8080 is taken by qBittorrent.
 - Update flow: remakes are made in my claude.ai project (REMAKE_BRIEF.md + remake_template.html as knowledge), then uploaded at `/upload/` (live at once, committed and pushed by the server), or added with `python3 add.py <module> <chapter> FILE... [--title] [--td FILE...]` on my main machine (pulls, copies, builds, commits, pushes). On the ThinkPad, cron runs `deploy/update.sh` every 5 minutes (fetch, `pull --rebase --autostash` + build when behind, push when ahead; no restart needed). A push from the ThinkPad's working copy (`~/apps/cahier`) deploys at once: `studysite-push.path` watches its `.git/refs/remotes/origin/main` and starts `update.sh` (`studysite-push.service`, same log); cron covers the rest. Because the server commits too, always `git pull` before working in the repo on the laptop. Never overwrite `data/`.
