@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSAD · Chapters 1–4 · Practice</title>
+<script>/* study-hub:theme */(function(){var r=document.documentElement;try{var t=localStorage.getItem("studyhub-theme");if(t)r.setAttribute("data-theme",t);}catch(e){}document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("theme-toggle");if(b)b.addEventListener("click",function(){var c=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var n=c==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("studyhub-theme",n);}catch(e){}});});})();</script>
+<style>
+/* study-hub:base v3 — shared by every remake. build.py swaps in the current copy, so uploads never drift */
+/* tokens: a copy of assets/tokens.css so a page previews on its own; the build links the real file */
+/* Cahier design tokens. Light ("paper") is the default; dark ("night ink") follows.
+   Theme switch: <html data-theme="light|dark">; no attribute = follow the OS. */
+
+:root {
+  /* Brand (theme-independent) */
+  --brand-paper: #F3EBDD;
+  --brand-ink:   #1E2A44;
+  --brand-amber: #D9952B;   /* ribbon: progress, "resume", bookmarks */
+  --brand-green: #3D6B5A;   /* correct / completed */
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, serif;          /* headings, lesson titles */
+  --font-body:    "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17 body — reading app, slightly larger */
+  --text-lg: 1.375rem;   /* 22 */
+  --text-xl: 1.875rem;   /* 30 */
+  --text-2xl: 2.5rem;    /* 40 lesson hero */
+  --leading-body: 1.65;
+  --measure: 68ch;       /* max line length for lesson text */
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  /* Shape — quiet, paper-like */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion — minimal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Light / paper (default) */
+  --bg:          #F7F1E6;
+  --surface:     #FFFCF6;
+  --surface-2:   #EFE6D6;
+  --border:      #E2D8C6;
+  --text:        #1E2A44;
+  --text-muted:  #5C6475;
+  --accent:      var(--brand-amber);   /* fills: ribbon, progress bars */
+  --accent-text: #8A5A12;              /* amber text/links on paper (AA) */
+  --link:        #1E4FA0;
+  --correct:     #3D6B5A;
+  --correct-bg:  #E3EEE8;
+  --wrong:       #B4443A;
+  --wrong-bg:    #F6E2DF;
+  --note-bg:     #FBF0D9;              /* "In plain words" / worked example boxes */
+  --focus:       #1E4FA0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #141C2E;
+    --surface:     #1B2540;
+    --surface-2:   #233052;
+    --border:      #2E3A5C;
+    --text:        #F3EBDD;
+    --text-muted:  #A9B0C0;
+    --accent:      #E5A945;
+    --accent-text: #F0BE6A;
+    --link:        #8DB4F5;
+    --correct:     #6FA88F;
+    --correct-bg:  #1F3A33;
+    --wrong:       #E07A6E;
+    --wrong-bg:    #43262A;
+    --note-bg:     #2A2A3A;
+    --focus:       #8DB4F5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:          #141C2E;
+  --surface:     #1B2540;
+  --surface-2:   #233052;
+  --border:      #2E3A5C;
+  --text:        #F3EBDD;
+  --text-muted:  #A9B0C0;
+  --accent:      #E5A945;
+  --accent-text: #F0BE6A;
+  --link:        #8DB4F5;
+  --correct:     #6FA88F;
+  --correct-bg:  #1F3A33;
+  --wrong:       #E07A6E;
+  --wrong-bg:    #43262A;
+  --note-bg:     #2A2A3A;
+  --focus:       #8DB4F5;
+  color-scheme: dark;
+}
+
+/* Project additions, not in the brand kit. */
+:root {
+  /* Figures in lessons. Amber means "my place" only, so diagrams use these. */
+  --fig: #1E4FA0; --fig-soft: #DCE6F5;
+  --c1: #E8C98C; --c2: #E3AE9B; --c3: #AFCDB8; --c4: #B9C6E0;  /* dark text sits on all of them */
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, serif;
+  --primary: var(--text); --on-primary: var(--bg);             /* main buttons: ink, never amber */
+  /* Names older remakes use in their own CSS, mapped onto this theme. */
+  --ink: var(--text); --muted: var(--text-muted); --faint: var(--text-muted);
+  --line: var(--border); --line-strong: var(--border); --sunken: var(--surface-2); --hover: var(--surface-2);
+  --code-bg: var(--surface-2); --ok: var(--correct); --ok-soft: var(--correct-bg); --hi: var(--wrong); --hi-soft: var(--wrong-bg);
+  --accent-soft: var(--fig-soft);
+  --f-display: var(--font-display); --f-body: var(--font-body); --f-mono: var(--font-mono); --f-math: var(--font-math);
+  --l0: #8FA8D3; --l1: #A9BDDF; --l2: #C2D1E8; --l3: #D9E3F1; --l4: #ECF1F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --fig: #8DB4F5; --fig-soft: #233052; }
+}
+:root[data-theme="dark"] { --fig: #8DB4F5; --fig-soft: #233052; }
+/* /tokens */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:var(--text-md); line-height:var(--leading-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px var(--space-8); margin:0;
+}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a,button,label,summary,input,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm)}
+.en{font-weight:600}
+.fr{color:var(--text-muted);font-style:italic;font-weight:400}
+sub,sup{line-height:0}
+.m{font-family:var(--font-math);font-style:italic}
+.ov{text-decoration:overline}
+.eq{font-family:var(--font-math);font-size:var(--text-md);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;overflow-x:auto;white-space:pre}
+.res{display:inline-block;background:var(--correct-bg);color:var(--text);border-radius:var(--radius-sm);padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
+.toggle{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.toggle svg{width:20px;height:20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--space-6);align-items:center;padding-bottom:var(--space-6)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+h1{font-family:var(--font-display);font-weight:600;font-variation-settings:"opsz" 72;font-size:clamp(1.875rem,4.4vw,var(--text-2xl));line-height:1.12;letter-spacing:-.01em;margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+.lead{font-size:var(--text-lg);line-height:1.4;color:var(--text-muted);max-width:var(--measure);margin:0 0 var(--space-4)}
+.how{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none;max-width:var(--measure)}
+.how li{display:flex;gap:var(--space-3);align-items:baseline;font-size:var(--text-sm)}
+.how .tag{flex:0 0 auto;min-width:10em}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.pill{background:var(--surface-2);color:var(--text);border-radius:var(--radius-sm);padding:2px 10px;font:600 var(--text-xs) var(--font-body);font-variant-numeric:tabular-nums}
+.herofig{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);min-width:0;overflow-x:auto}
+.herofig svg{display:block;width:100%;height:auto;min-width:var(--minw,0)}
+.herofig figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2)}
+
+/* resume chip: the ribbon marks my place */
+.resume-chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0 0 var(--space-5);padding:var(--space-2) var(--space-4) var(--space-2) var(--space-3);background:var(--note-bg);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text);font:600 var(--text-sm)/1.3 var(--font-body);text-align:left;cursor:pointer}
+.resume-chip svg{flex-shrink:0;width:9px;height:22px}
+
+/* contents */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-5);padding-block:var(--space-5) var(--space-2);border-top:1px solid var(--border)}
+.part h3{font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted);margin:0 0 var(--space-2)}
+.part ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.part a{display:flex;gap:var(--space-3);text-decoration:none;color:var(--text);padding:var(--space-1) 0;font-size:var(--text-sm)}
+.part a small{display:block;color:var(--text-muted);font-size:var(--text-xs);line-height:1.35}
+.part .n{font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);min-width:1.6em}
+.part .sc{margin-left:auto;font:400 var(--text-xs)/1.9 var(--font-mono);color:var(--text-muted);white-space:nowrap}
+
+/* sections */
+.sec{margin-top:var(--space-7);padding-top:var(--space-6);border-top:1px solid var(--border);scroll-margin-top:var(--space-3)}
+.sec-h{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.num{font:600 var(--text-xl)/1.15 var(--font-display);color:var(--text-muted)}
+.sec h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl);line-height:1.15;margin:0;text-wrap:balance;min-width:0}
+.sec h2 .fr{font-family:var(--font-body);font-size:.6em}
+.sec h3{font-family:var(--font-display);font-weight:500;font-size:var(--text-lg);line-height:1.2;margin:var(--space-5) 0 var(--space-2)}
+.sec h3 .fr{font-family:var(--font-body);font-size:.75em}
+.sec>p,.sec>ul,.sec>ol{max-width:var(--measure)}
+.back{margin-left:auto;font-size:var(--text-xs);color:var(--text-muted);text-decoration:none}
+.secscore{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.tag{display:inline-block;font:600 var(--text-xs)/1.3 var(--font-body);color:var(--text-muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);margin-top:var(--space-5)}
+.plain{margin-top:var(--space-5);background:var(--note-bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4)}
+.intro .plain{margin-top:0;align-self:start}
+.plain p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+.defs{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;gap:var(--space-3);min-width:0}
+.intro .defs{margin-top:0}
+.defs li{display:grid;gap:1px;font-size:var(--text-sm)}
+.defs .mean{color:var(--text-muted)}
+.defs .eg{color:var(--text-muted);font-size:var(--text-sm)}
+.defs .eg::before{content:"e.g. ";font-weight:600;color:var(--text)}
+.callout{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.callout>b:first-child{color:var(--text)}
+.callout ol,.callout ul{margin:6px 0 2px;padding-left:22px}
+.callout li{margin:var(--space-1) 0}
+details.more{margin-top:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4);background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600}
+
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-5)}
+.figs figure{flex:1 1 250px;max-width:430px;min-width:0;margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3)}
+figure.fig{margin:var(--space-5) 0 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-3);overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:var(--minw,0);max-width:var(--maxw,560px);margin-inline:auto}
+figcaption{font-size:var(--text-xs);color:var(--text-muted);margin-top:var(--space-2);line-height:1.45}
+
+/* worked example */
+.calc{margin-top:var(--space-5);background:var(--note-bg);border-radius:var(--radius-md);padding:var(--space-4)}
+.calc>.tag{color:var(--text)}
+.calc>p{margin:10px 0 0}
+.calc ol{margin:10px 0 0;padding-left:22px}
+.calc li{margin:var(--space-2) 0}
+.calc li>b:first-child{color:var(--text)}
+.calc figure.fig,.calc .figs figure{background:var(--surface)}
+.calc code{background:var(--surface)}
+ul.ln{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+ul.ln li{padding-left:1.1em;text-indent:-1.1em;overflow-wrap:anywhere}
+ul.ln li::before{content:"\203A\00a0";color:var(--text-muted);font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin-top:var(--space-3);max-width:100%}
+table.t{border-collapse:collapse;font:400 var(--text-sm)/1.45 var(--font-body);font-variant-numeric:tabular-nums;min-width:260px}
+table.t th{font-weight:600;text-align:left;color:var(--text-muted)}
+table.t th,table.t td{padding:6px 14px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.t.mono{font-family:var(--font-mono);font-size:var(--text-xs)}
+table.t.mono th,table.t.mono td{white-space:nowrap}
+table.t.grid th,table.t.grid td{padding:6px 10px;border:1px solid var(--border)}
+table.t.grid th{background:var(--surface-2);color:var(--text)}
+table.t .c,table.t.center th,table.t.center td{text-align:center}
+table.t.center .l{text-align:left}
+table.t td.ok{color:var(--correct);font-weight:600}
+table.t td.bad,table.t td.x{color:var(--wrong);font-weight:600}
+table.t tr.best td{background:var(--correct-bg);font-weight:600}
+
+/* notes and footer */
+.note{margin-top:var(--space-5);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.note.errata{background:var(--surface-2);border-color:transparent;color:var(--text-muted)}
+.note.errata>.tag{color:var(--text-muted)}
+.note ul,.note ol{margin:var(--space-2) 0 0;padding-left:1.2em;display:grid;gap:var(--space-2);font-size:var(--text-sm)}
+.foot{margin-top:var(--space-7);padding-top:var(--space-4);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--text-muted)}
+
+/* practice */
+.prog{display:flex;align-items:center;gap:var(--space-3);max-width:460px;margin-top:var(--space-4);font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.prog .track{flex:1;height:6px;border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.prog .fill{display:block;height:100%;width:0;background:var(--accent);transition:width var(--dur-med) var(--ease-out)}
+.legend{display:flex;gap:var(--space-2) var(--space-4);flex-wrap:wrap;margin-top:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.setmeta{margin:6px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+.prob{margin-top:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);scroll-margin-top:var(--space-3);transition:border-color var(--dur-med) var(--ease-out)}
+.prob.ok{border-color:var(--correct)}
+.prob.bad{border-color:var(--wrong)}
+.ph{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.pid{font:400 var(--text-sm) var(--font-mono);color:var(--text-muted)}
+.ph .pt{font:600 var(--text-md)/1.35 var(--font-body);margin:0;min-width:0;flex:1 1 16em}
+.lvl{font:600 var(--text-xs)/1 var(--font-body);padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-muted)}
+.lw,.ls,.lc{background:var(--surface-2);color:var(--text-muted)}
+.lc{color:var(--text)}
+.done{margin-left:auto;display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--text-muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--correct);cursor:pointer}
+.pq{margin-top:10px;max-width:var(--measure)}
+.pq>p,.prob>p{margin:10px 0 0}
+.parts{margin:var(--space-2) 0 0;padding-left:1.4em;display:grid;gap:var(--space-1)}
+.pfs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
+.pfs figure{flex:1 1 200px;max-width:340px;min-width:0;margin:0;background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-3) var(--space-2)}
+.prob details{margin-top:var(--space-3)}
+.prob summary{cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);font:600 var(--text-sm) var(--font-body);color:var(--text);padding:var(--space-1) var(--space-3) var(--space-1) var(--space-2);border-radius:var(--radius-sm);list-style:none}
+.prob summary::-webkit-details-marker{display:none}
+.prob summary::before{content:"\203A";font-size:1.2em;line-height:1;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-out)}
+.prob details[open]>summary::before{transform:rotate(90deg)}
+.sol{margin-top:var(--space-2);background:var(--surface-2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-4) var(--space-3);font-size:var(--text-sm)}
+.sol p{margin:10px 0 0;max-width:var(--measure)}
+.sol li>b:first-child{color:var(--text)}
+.sol .pfs figure,.sol .eq{background:var(--surface)}
+.sol code{background:var(--surface)}
+.aid{margin-top:var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);padding:10px var(--space-3);font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6;overflow-x:auto}
+.aid>b:first-child{color:var(--text)}
+.prob input[type=text]{width:100%;min-width:56px;max-width:90px;font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob textarea{width:100%;font:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob select{font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text)}
+.prob input.ok,.prob select.ok{border-color:var(--correct);background:var(--correct-bg)}
+.prob input.bad,.prob select.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+table.t.inp td{padding:3px 6px 3px 0}
+.scalars{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin:var(--space-3) 0 0}
+label.sc{display:flex;align-items:center;gap:var(--space-2)}
+label.sc>span{font-weight:600;min-width:34px}
+label.sc small{color:var(--text-muted);font-size:var(--text-xs)}
+.mc{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0}
+label.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-med) var(--ease-out)}
+label.opt.ok{border-color:var(--correct);background:var(--correct-bg)}
+label.opt.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+label.opt.reveal{border-color:var(--correct)}
+/* correct and wrong are never colour alone */
+label.opt.ok::after{content:"\2713\00a0 Correct";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+label.opt.bad::after{content:"\2715\00a0Wrong";margin-left:auto;font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.prob.ok>.ph::after{content:"\2713\00a0 Correct";font-size:var(--text-xs);font-weight:600;color:var(--correct)}
+.prob.bad>.ph::after{content:"\2715\00a0Wrong";font-size:var(--text-xs);font-weight:600;color:var(--wrong)}
+.fb.ok::before{content:"\2713\00a0"}
+.fb.bad::before{content:"\2715\00a0"}
+label.opt input{margin-top:6px;accent-color:var(--primary)}
+.chips-set{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+label.chipbox{position:relative;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 12px;cursor:pointer;background:var(--surface);font-size:var(--text-sm)}
+label.chipbox:has(input:checked){border-color:var(--text);background:var(--text);color:var(--bg)}
+label.chipbox input{position:absolute;opacity:0;pointer-events:none}
+.chips-set.ok label.chipbox:has(input:checked){border-color:var(--correct);background:var(--correct-bg);color:var(--correct)}
+.chips-set.bad{outline:2px solid var(--wrong);outline-offset:3px;border-radius:var(--radius-sm)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+.b{font:600 var(--text-sm) var(--font-body);min-height:36px;padding:6px var(--space-4);border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease-out)}
+.b.chk{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.fb{font-size:var(--text-sm);font-weight:600}
+.fb.ok{color:var(--correct)} .fb.bad{color:var(--wrong)}
+.solution,.expl{margin-top:var(--space-3);border-top:1px solid var(--border);padding-top:10px;font-size:var(--text-sm)}
+.solution>p,.expl>p{margin:6px 0}
+.expl{color:var(--text-muted)}
+
+/* live figure: a process played step by step (REMAKE_BRIEF.md, "Live figures") */
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+figure.fig.live svg{max-width:none;max-height:72vh}
+.live-side{display:grid;gap:var(--space-3);min-width:0}
+.live-side .aid,.live-side .actions{margin-top:0}
+.live-val{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.live-val b{font:600 var(--text-xl) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.live input[type=range]{width:100%;margin:0;accent-color:var(--fig)}
+.live-status{min-height:4.4em;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-left:3px solid var(--fig);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:var(--text-sm)}
+.live-status.ok{border-color:var(--correct);background:var(--correct-bg)}
+.live-status.bad{border-color:var(--wrong);background:var(--wrong-bg)}
+.live-status.ok b{color:var(--correct)} .live-status.bad b{color:var(--wrong)}
+.live table.t{width:100%;min-width:0}
+.live tr.past td{color:var(--text-muted)}
+.live figcaption p{margin:var(--space-2) 0 0;max-width:var(--measure)}
+/* the site zooms pages 125% / 150% on wide screens: keep the whole drawing on screen */
+@media (min-width:1200px){figure.fig.live svg{max-height:58vh}}
+@media (min-width:1500px){figure.fig.live svg{max-height:48vh}}
+
+@media (hover:hover){
+  .toggle:hover,.b:hover,label.opt:hover,.prob summary:hover{background:var(--surface-2)}
+  .b.chk:hover{background:var(--primary);opacity:.88}
+  .part a:hover,.back:hover{color:var(--link)}
+  label.opt.ok:hover{background:var(--correct-bg)} label.opt.bad:hover{background:var(--wrong-bg)}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .live-grid{grid-template-columns:minmax(0,1fr)}
+  figure.fig.live svg{max-height:60vh}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .how li{flex-direction:column;gap:2px}
+  body{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.toggle{display:none}body{background:#fff}}
+/* /study-hub:base */
+</style>
+<style>
+
+/* page-specific (VT all chapters). Tokens only; text on --c1..--c4 uses the dark brand ink. */
+.vt text{font-family:var(--font-body)}
+.vt .t{fill:var(--text);font-size:12px;font-weight:500}
+.vt .tb{fill:var(--text);font-size:13px;font-weight:700}
+.vt .tm{fill:var(--text-muted);font-size:11px}
+.vt .sm{font-size:10px}
+.vt .mid{text-anchor:middle}
+.vt .end{text-anchor:end}
+.vt .dk{fill:var(--brand-ink)}
+.vt .figt{fill:var(--fig)}
+.vt .okt{fill:var(--correct)}
+.vt .badt{fill:var(--wrong)}
+.vt .box{fill:var(--surface-2);stroke:var(--border)}
+.vt .pane{fill:var(--surface);stroke:var(--border)}
+.vt .soft{fill:var(--fig-soft);stroke:var(--fig)}
+.vt .c1{fill:var(--c1)} .vt .c2{fill:var(--c2)} .vt .c3{fill:var(--c3)} .vt .c4{fill:var(--c4)}
+.vt .now{stroke:var(--wrong);stroke-width:2.6}
+.vt .ln{stroke:var(--text-muted);stroke-width:1.3;fill:none}
+.vt .ar{stroke:var(--fig);stroke-width:1.8;fill:none}
+.vt .dash{stroke-dasharray:5 4}
+.vt .hd{fill:var(--fig)}
+.vt .hdm{fill:var(--text-muted)}
+.vt .barf{fill:var(--fig)}
+.vt .barn{fill:var(--text-muted);opacity:.35}
+.vt .okf{fill:var(--correct)}
+.vt .badf{fill:var(--wrong)}
+.vt .dim{opacity:.3}
+.vt .tok{fill:var(--wrong)}
+.vt .node{fill:var(--surface);stroke:var(--text-muted);stroke-width:1.6}
+.vt .nodecur{stroke:var(--wrong);stroke-width:3.4}
+.vt .far{fill:var(--c2)}
+.vt .ctr{fill:var(--c3)}
+.vt .ed{stroke:var(--text-muted);stroke-width:1.6}
+.vt .ed.on{stroke:var(--fig);stroke-width:2.6}
+.vt .cell{fill:var(--surface);stroke:var(--border)}
+.vt .tmb{fill:var(--text-muted);font-size:11px;font-weight:600}
+.vt g,.vt rect,.vt circle{transition:opacity var(--dur-med) var(--ease-out)}
+.vt-ex{margin-top:var(--space-4);background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:var(--text-sm)}
+.vt-ex>b:first-child{display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:2px}
+.vt-ex p{margin:var(--space-1) 0 0}
+.vt-steps{margin:10px 0 0;padding-left:1.4em;display:grid;gap:var(--space-2)}
+.vt-steps li>b:first-child{color:var(--text)}
+.calc .scroll table.t{background:transparent}
+.vt-tf{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.vt-tf label.opt{padding:5px 14px}
+.vt-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin-top:10px}
+.vt-row>span{flex:1 1 20em;min-width:0}
+pre.algo{margin:var(--space-2) 0 0;font:400 13px/1.7 var(--font-mono);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);white-space:pre}
+.sa-k{font-family:var(--font-mono);overflow-wrap:anywhere;word-break:break-all}
+</style>
+</head>
+<body>
+<button class="toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg></button>
+<div class="wrap">
+<header class="hero" id="top">
+  <div>
+    <div class="eyebrow">SSAD · Chapters 1–4 · Practice</div>
+    <h1>Practise chapters 1 to 4</h1>
+    <p class="lead">Sort, compute, choose and write, as in the exams. <span class="fr">(Exercices)</span></p>
+    <div class="prog" aria-live="polite"><span id="prog-txt">0 / 0 done</span><span class="track"><span class="fill" id="prog-bar"></span></span></div>
+  </div>
+  <figure class="herofig"><svg class="vt" viewBox="-2 -2 644 58" role="img" aria-label="Kinds of exercise" style="--minw:500px"><rect x="0" y="0" width="315" height="54" rx="8" class="c1"/><text x="157.5" y="22" class="tb mid dk">A–D</text><text x="157.5" y="41" class="t mid dk">one set per chapter</text><rect x="325" y="0" width="315" height="54" rx="8" class="c2"/><text x="482.5" y="22" class="tb mid dk">E–F</text><text x="482.5" y="41" class="t mid dk">exam style</text></svg><figcaption>Do your weakest chapter first.</figcaption></figure>
+</header>
+<nav class="toc" aria-label="Contents"><div class="part"><h3>Sets</h3><ul><li><a href="#a"><span class="n">A</span><span>Introduction</span></a></li><li><a href="#b"><span class="n">B</span><span>Classical ciphers</span></a></li><li><a href="#c"><span class="n">C</span><span>Symmetric</span></a></li><li><a href="#d"><span class="n">D</span><span>Public key</span></a></li><li><a href="#e"><span class="n">E</span><span>Quiz</span></a></li><li><a href="#f"><span class="n">F</span><span>Open questions</span></a></li></ul></div></nav>
+
+<section class="sec" id="a">
+  <div class="sec-h"><span class="num">A</span><h2>Chapter 1: introduction <span class="fr">(introduction)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Objectives, attacks, malware and classic exam traps.</p>
+<article class="prob" id="p-A1">
+  <div class="ph"><span class="pid">A1</span><span class="pt">Attack family</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A1"><span>done</span></label></div>
+  <div class="pq"><p>Which family of attack?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A1-1">Someone changes a 09 into a 19</label></td><td><select id="q-A1-1" data-ans="2"><option value="">choose…</option><option value="0">Interception</option><option value="1">Interruption</option><option value="2">Modification</option><option value="3">Fabrication</option></select></td></tr><tr><td><label for="q-A1-2">A student copies the database of marks</label></td><td><select id="q-A1-2" data-ans="0"><option value="">choose…</option><option value="0">Interception</option><option value="1">Interruption</option><option value="2">Modification</option><option value="3">Fabrication</option></select></td></tr><tr><td><label for="q-A1-3">A fake message is inserted as if from the professor</label></td><td><select id="q-A1-3" data-ans="3"><option value="">choose…</option><option value="0">Interception</option><option value="1">Interruption</option><option value="2">Modification</option><option value="3">Fabrication</option></select></td></tr><tr><td><label for="q-A1-4">A flood of fake requests keeps the site down</label></td><td><select id="q-A1-4" data-ans="1"><option value="">choose…</option><option value="0">Interception</option><option value="1">Interruption</option><option value="2">Modification</option><option value="3">Fabrication</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Someone changes a 09 into a 19: <b>Modification</b></li><li>A student copies the database of marks: <b>Interception</b></li><li>A fake message is inserted as if from the professor: <b>Fabrication</b></li><li>A flood of fake requests keeps the site down: <b>Interruption</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-A2">
+  <div class="ph"><span class="pid">A2</span><span class="pt">Security objective</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A2"><span>done</span></label></div>
+  <div class="pq"><p>Which objective?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A2-1">The server answers when needed</label></td><td><select id="q-A2-1" data-ans="2"><option value="">choose…</option><option value="0">Confidentiality</option><option value="1">Integrity</option><option value="2">Availability</option><option value="3">Authentication</option><option value="4">Non-repudiation</option></select></td></tr><tr><td><label for="q-A2-2">You prove who you are</label></td><td><select id="q-A2-2" data-ans="3"><option value="">choose…</option><option value="0">Confidentiality</option><option value="1">Integrity</option><option value="2">Availability</option><option value="3">Authentication</option><option value="4">Non-repudiation</option></select></td></tr><tr><td><label for="q-A2-3">Only the two of us can read it</label></td><td><select id="q-A2-3" data-ans="0"><option value="">choose…</option><option value="0">Confidentiality</option><option value="1">Integrity</option><option value="2">Availability</option><option value="3">Authentication</option><option value="4">Non-repudiation</option></select></td></tr><tr><td><label for="q-A2-4">The sender cannot deny having sent it</label></td><td><select id="q-A2-4" data-ans="4"><option value="">choose…</option><option value="0">Confidentiality</option><option value="1">Integrity</option><option value="2">Availability</option><option value="3">Authentication</option><option value="4">Non-repudiation</option></select></td></tr><tr><td><label for="q-A2-5">It arrives unchanged</label></td><td><select id="q-A2-5" data-ans="1"><option value="">choose…</option><option value="0">Confidentiality</option><option value="1">Integrity</option><option value="2">Availability</option><option value="3">Authentication</option><option value="4">Non-repudiation</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>The server answers when needed: <b>Availability</b></li><li>You prove who you are: <b>Authentication</b></li><li>Only the two of us can read it: <b>Confidentiality</b></li><li>The sender cannot deny having sent it: <b>Non-repudiation</b></li><li>It arrives unchanged: <b>Integrity</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-A3">
+  <div class="ph"><span class="pid">A3</span><span class="pt">Malware</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A3"><span>done</span></label></div>
+  <div class="pq"><p>Name the malware.</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A3-1">Spreads alone across the network</label></td><td><select id="q-A3-1" data-ans="1"><option value="">choose…</option><option value="0">Virus</option><option value="1">Worm</option><option value="2">Trojan</option><option value="3">Ransomware</option><option value="4">Rootkit</option></select></td></tr><tr><td><label for="q-A3-2">Encrypts files and asks for money</label></td><td><select id="q-A3-2" data-ans="3"><option value="">choose…</option><option value="0">Virus</option><option value="1">Worm</option><option value="2">Trojan</option><option value="3">Ransomware</option><option value="4">Rootkit</option></select></td></tr><tr><td><label for="q-A3-3">Pretends to be a useful program</label></td><td><select id="q-A3-3" data-ans="2"><option value="">choose…</option><option value="0">Virus</option><option value="1">Worm</option><option value="2">Trojan</option><option value="3">Ransomware</option><option value="4">Rootkit</option></select></td></tr><tr><td><label for="q-A3-4">Infects files and travels when people move them</label></td><td><select id="q-A3-4" data-ans="0"><option value="">choose…</option><option value="0">Virus</option><option value="1">Worm</option><option value="2">Trojan</option><option value="3">Ransomware</option><option value="4">Rootkit</option></select></td></tr><tr><td><label for="q-A3-5">Hides and gives remote control</label></td><td><select id="q-A3-5" data-ans="4"><option value="">choose…</option><option value="0">Virus</option><option value="1">Worm</option><option value="2">Trojan</option><option value="3">Ransomware</option><option value="4">Rootkit</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Spreads alone across the network: <b>Worm</b></li><li>Encrypts files and asks for money: <b>Ransomware</b></li><li>Pretends to be a useful program: <b>Trojan</b></li><li>Infects files and travels when people move them: <b>Virus</b></li><li>Hides and gives remote control: <b>Rootkit</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-A4">
+  <div class="ph"><span class="pid">A4</span><span class="pt">Passive or active</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-A4"><span>done</span></label></div>
+  <div class="pq"><p>Passive or active?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-A4-1">Recording who talks to whom</label></td><td><select id="q-A4-1" data-ans="0"><option value="">choose…</option><option value="0">Passive</option><option value="1">Active</option></select></td></tr><tr><td><label for="q-A4-2">Sending a captured payment order again</label></td><td><select id="q-A4-2" data-ans="1"><option value="">choose…</option><option value="0">Passive</option><option value="1">Active</option></select></td></tr><tr><td><label for="q-A4-3">Pretending to be another user</label></td><td><select id="q-A4-3" data-ans="1"><option value="">choose…</option><option value="0">Passive</option><option value="1">Active</option></select></td></tr><tr><td><label for="q-A4-4">Reading a message on the line</label></td><td><select id="q-A4-4" data-ans="0"><option value="">choose…</option><option value="0">Passive</option><option value="1">Active</option></select></td></tr><tr><td><label for="q-A4-5">Flooding a server</label></td><td><select id="q-A4-5" data-ans="1"><option value="">choose…</option><option value="0">Passive</option><option value="1">Active</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Recording who talks to whom: <b>Passive</b></li><li>Sending a captured payment order again: <b>Active</b></li><li>Pretending to be another user: <b>Active</b></li><li>Reading a message on the line: <b>Passive</b></li><li>Flooding a server: <b>Active</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-A5">
+  <div class="ph"><span class="pid">A5</span><span class="pt">Chapter 1 traps</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-A5"><span>done</span></label></div>
+  <div class="pq"><p>True or false?</p><div class="vt-row"><span>Security protects against intentional actions.</span><div class="mc vt-tf" data-ans="0"><label class="opt"><input type="radio" name="q-A5-1" id="q-A5-1a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-A5-1" id="q-A5-1b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>Encryption alone guarantees integrity.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-A5-2" id="q-A5-2a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-A5-2" id="q-A5-2b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>A resource to protect is an active entity.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-A5-3" id="q-A5-3a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-A5-3" id="q-A5-3b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>A firewall stops an attacker who is already inside the network.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-A5-4" id="q-A5-4a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-A5-4" id="q-A5-4b" value="1"><span>False</span></label></div></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>True.</b> Safety covers unintentional ones.</li><li><b>False.</b> It hides, it does not prevent changes.</li><li><b>False.</b> It is passive; the one asking access is active.</li><li><b>False.</b> It filters traffic crossing it.</li></ul></div></details>
+</article>
+</section>
+
+<section class="sec" id="b">
+  <div class="sec-h"><span class="num">B</span><h2>Chapter 2: classical ciphers <span class="fr">(chiffrement classique)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Compute by hand, then check.</p>
+<article class="prob" id="p-B1">
+  <div class="ph"><span class="pid">B1</span><span class="pt">Caesar</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-B1"><span>done</span></label></div>
+  <div class="pq"><p>Key k = 3. Letters A = 0. Type capital or small letters, no spaces.</p><div class="scalars"><label class="sc"><span>Encrypt SECRET</span><input type="text" id="q-B1-1" data-ans="VHFUHW" autocomplete="off"></label><label class="sc"><span>Decrypt EUDYR</span><input type="text" id="q-B1-2" data-ans="BRAVO" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Encrypt SECRET = <b>VHFUHW</b></li><li>Decrypt EUDYR = <b>BRAVO</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-B2">
+  <div class="ph"><span class="pid">B2</span><span class="pt">Affine</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B2"><span>done</span></label></div>
+  <div class="pq"><p>Key (a, b) = (7, 4): C = (7L + 4) mod 26.</p><div class="scalars"><label class="sc"><span>Encrypt DATA</span><input type="text" id="q-B2-1" data-ans="ZEHE" autocomplete="off"></label><label class="sc"><span>Inverse of 7 modulo 26</span><input type="text" id="q-B2-2" data-ans="15" autocomplete="off"></label><label class="sc"><span>Decrypt TAE</span><input type="text" id="q-B2-3" data-ans="RSA" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Encrypt DATA = <b>ZEHE</b></li><li>Inverse of 7 modulo 26 = <b>15</b></li><li>Decrypt TAE = <b>RSA</b></li></ul><p>L = 15 × (C − 4) mod 26.</p></div></details>
+</article>
+<article class="prob" id="p-B3">
+  <div class="ph"><span class="pid">B3</span><span class="pt">Vigenère</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B3"><span>done</span></label></div>
+  <div class="pq"><p>Key word CLE (shifts 2, 11, 4).</p><div class="scalars"><label class="sc"><span>Encrypt SALUT</span><input type="text" id="q-B3-1" data-ans="ULPWE" autocomplete="off"></label><label class="sc"><span>Decrypt GIEOPR</span><input type="text" id="q-B3-2" data-ans="EXAMEN" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Encrypt SALUT = <b>ULPWE</b></li><li>Decrypt GIEOPR = <b>EXAMEN</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-B4">
+  <div class="ph"><span class="pid">B4</span><span class="pt">Playfair</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-B4"><span>done</span></label></div>
+  <div class="pq"><p>Playfair, key SECURITE (grid below, W left out).</p><div class="scroll"><table class="t"><tbody><tr><td>S</td><td>E</td><td>C</td><td>U</td><td>R</td></tr><tr><td>I</td><td>T</td><td>A</td><td>B</td><td>D</td></tr><tr><td>F</td><td>G</td><td>H</td><td>J</td><td>K</td></tr><tr><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td></tr><tr><td>Q</td><td>V</td><td>X</td><td>Y</td><td>Z</td></tr></tbody></table></div><div class="scalars"><label class="sc"><span>Encrypt the pair DA</span><input type="text" id="q-B4-1" data-ans="IB" autocomplete="off"></label><label class="sc"><span>Encrypt the pair TA</span><input type="text" id="q-B4-2" data-ans="AB" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Encrypt the pair DA = <b>IB</b></li><li>Encrypt the pair TA = <b>AB</b></li></ul><p>Same row: take the right neighbour; same column: the one below; otherwise swap columns.</p></div></details>
+</article>
+<article class="prob" id="p-B5">
+  <div class="ph"><span class="pid">B5</span><span class="pt">Hill</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-B5"><span>done</span></label></div>
+  <div class="pq"><p>K = [[9, 4], [5, 7]] (rows), pairs in columns, mod 26.</p><div class="scalars"><label class="sc"><span>Encrypt HILL</span><input type="text" id="q-B5-1" data-ans="RNNC" autocomplete="off"></label><label class="sc"><span>det(K) mod 26</span><input type="text" id="q-B5-2" data-ans="17" autocomplete="off"></label><label class="sc"><span>Inverse of det modulo 26</span><input type="text" id="q-B5-3" data-ans="23" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Encrypt HILL = <b>RNNC</b></li><li>det(K) mod 26 = <b>17</b></li><li>Inverse of det modulo 26 = <b>23</b></li></ul><p>HI = (7, 8): 9·7 + 4·8 = 95 = 17 (R), 5·7 + 7·8 = 91 = 13 (N).</p></div></details>
+</article>
+<article class="prob" id="p-B6">
+  <div class="ph"><span class="pid">B6</span><span class="pt">Column transposition</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-B6"><span>done</span></label></div>
+  <div class="pq"><p>Message SECURITEDESDONNEES.</p><div class="scalars"><label class="sc"><span>Simple, 4 columns</span><input type="text" id="q-B6-1" data-ans="SRDOEEIENSCTSNUEDE" autocomplete="off"></label><label class="sc"><span>With key LUNE</span><input type="text" id="q-B6-2" data-ans="UEDESRDOECTSNEIENS" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Simple, 4 columns = <b>SRDOEEIENSCTSNUEDE</b></li><li>With key LUNE = <b>UEDESRDOECTSNEIENS</b></li></ul><p>Write rows of 4; LUNE reads columns E, L, N, U (4th, 1st, 3rd, 2nd).</p></div></details>
+</article>
+</section>
+
+<section class="sec" id="c">
+  <div class="sec-h"><span class="num">C</span><h2>Chapter 3: symmetric ciphers <span class="fr">(chiffrement symétrique)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Modes, S-boxes, key sizes.</p>
+<article class="prob" id="p-C1">
+  <div class="ph"><span class="pid">C1</span><span class="pt">Modes of operation</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-C1"><span>done</span></label></div>
+  <div class="pq"><p>Encrypt the two blocks in each mode.</p><p>Toy cipher: E<sub>K</sub>(x) = S[x ⊕ K], K = 0101, S (inputs 0…F) = 3 E 1 A 4 9 5 6 8 B F 2 D C 0 7. Message M1 = 0011, M2 = 0011. IV = 1000.</p><div class="scalars"><label class="sc"><span>ECB: C1 (4 bits)</span><input type="text" id="q-C1-1" data-ans="0101" autocomplete="off"></label><label class="sc"><span>CBC: C1</span><input type="text" id="q-C1-2" data-ans="0000" autocomplete="off"></label><label class="sc"><span>CBC: C2</span><input type="text" id="q-C1-3" data-ans="0101" autocomplete="off"></label><label class="sc"><span>OFB: C1</span><input type="text" id="q-C1-4" data-ans="1111" autocomplete="off"></label><label class="sc"><span>OFB: C2</span><input type="text" id="q-C1-5" data-ans="1000" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>ECB: C1 (4 bits) = <b>0101</b></li><li>CBC: C1 = <b>0000</b></li><li>CBC: C2 = <b>0101</b></li><li>OFB: C1 = <b>1111</b></li><li>OFB: C2 = <b>1000</b></li></ul><p>OFB: z1 = E(IV) = 1100, z2 = E(z1) = 1011.</p></div></details>
+</article>
+<article class="prob" id="p-C2">
+  <div class="ph"><span class="pid">C2</span><span class="pt">S-box</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-C2"><span>done</span></label></div>
+  <div class="pq"><p>DES box S1: row = first and last bit, column = the middle four.</p><div class="scroll"><table class="t"><thead><tr><th>row</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th></tr></thead><tbody><tr><td>0</td><td>14</td><td>4</td><td>13</td><td>1</td><td>2</td><td>15</td><td>11</td><td>8</td><td>3</td><td>10</td><td>6</td><td>12</td><td>5</td><td>9</td><td>0</td><td>7</td></tr><tr><td>1</td><td>0</td><td>15</td><td>7</td><td>4</td><td>14</td><td>2</td><td>13</td><td>1</td><td>10</td><td>6</td><td>12</td><td>11</td><td>9</td><td>5</td><td>3</td><td>8</td></tr><tr><td>2</td><td>4</td><td>1</td><td>14</td><td>8</td><td>13</td><td>6</td><td>2</td><td>11</td><td>15</td><td>12</td><td>9</td><td>7</td><td>3</td><td>10</td><td>5</td><td>0</td></tr><tr><td>3</td><td>15</td><td>12</td><td>8</td><td>2</td><td>4</td><td>9</td><td>1</td><td>7</td><td>5</td><td>11</td><td>3</td><td>14</td><td>10</td><td>0</td><td>6</td><td>13</td></tr></tbody></table></div><div class="scalars"><label class="sc"><span>Output for 110010 (4 bits)</span><input type="text" id="q-C2-1" data-ans="1100" autocomplete="off"></label><label class="sc"><span>Output for 001101</span><input type="text" id="q-C2-2" data-ans="1101" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Output for 110010 (4 bits) = <b>1100</b></li><li>Output for 001101 = <b>1101</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-C3">
+  <div class="ph"><span class="pid">C3</span><span class="pt">Key lengths</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-C3"><span>done</span></label></div>
+  <div class="pq"><p>Key length?</p><div class="scroll"><table class="t inp"><tbody><tr><td><label for="q-C3-1">DES</label></td><td><select id="q-C3-1" data-ans="0"><option value="">choose…</option><option value="0">56 bits</option><option value="1">128 bits</option><option value="2">168 bits</option><option value="3">192 bits</option><option value="4">256 bits</option><option value="5">448 bits</option></select></td></tr><tr><td><label for="q-C3-2">3DES with three keys</label></td><td><select id="q-C3-2" data-ans="2"><option value="">choose…</option><option value="0">56 bits</option><option value="1">128 bits</option><option value="2">168 bits</option><option value="3">192 bits</option><option value="4">256 bits</option><option value="5">448 bits</option></select></td></tr><tr><td><label for="q-C3-3">AES, largest key</label></td><td><select id="q-C3-3" data-ans="4"><option value="">choose…</option><option value="0">56 bits</option><option value="1">128 bits</option><option value="2">168 bits</option><option value="3">192 bits</option><option value="4">256 bits</option><option value="5">448 bits</option></select></td></tr><tr><td><label for="q-C3-4">IDEA</label></td><td><select id="q-C3-4" data-ans="1"><option value="">choose…</option><option value="0">56 bits</option><option value="1">128 bits</option><option value="2">168 bits</option><option value="3">192 bits</option><option value="4">256 bits</option><option value="5">448 bits</option></select></td></tr><tr><td><label for="q-C3-5">Blowfish, maximum</label></td><td><select id="q-C3-5" data-ans="5"><option value="">choose…</option><option value="0">56 bits</option><option value="1">128 bits</option><option value="2">168 bits</option><option value="3">192 bits</option><option value="4">256 bits</option><option value="5">448 bits</option></select></td></tr><tr><td><label for="q-C3-6">AES, smallest key</label></td><td><select id="q-C3-6" data-ans="1"><option value="">choose…</option><option value="0">56 bits</option><option value="1">128 bits</option><option value="2">168 bits</option><option value="3">192 bits</option><option value="4">256 bits</option><option value="5">448 bits</option></select></td></tr></tbody></table></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>DES: <b>56 bits</b></li><li>3DES with three keys: <b>168 bits</b></li><li>AES, largest key: <b>256 bits</b></li><li>IDEA: <b>128 bits</b></li><li>Blowfish, maximum: <b>448 bits</b></li><li>AES, smallest key: <b>128 bits</b></li></ul></div></details>
+</article>
+</section>
+
+<section class="sec" id="d">
+  <div class="sec-h"><span class="num">D</span><h2>Chapter 4: public-key cryptography <span class="fr">(clé publique)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Every number here was checked by program.</p>
+<article class="prob" id="p-D1">
+  <div class="ph"><span class="pid">D1</span><span class="pt">Fast exponentiation</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D1"><span>done</span></label></div>
+  <div class="pq"><p>Use square and multiply.</p><div class="scalars"><label class="sc"><span>5^13 mod 23</span><input type="text" id="q-D1-1" data-ans="21" autocomplete="off"></label><label class="sc"><span>7^22 mod 33</span><input type="text" id="q-D1-2" data-ans="16" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>5^13 mod 23 = <b>21</b></li><li>7^22 mod 33 = <b>16</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-D2">
+  <div class="ph"><span class="pid">D2</span><span class="pt">Diffie–Hellman</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D2"><span>done</span></label></div>
+  <div class="pq"><p>g = 5, n = 23, A's secret x = 6, B's secret y = 15.</p><div class="scalars"><label class="sc"><span>X</span><input type="text" id="q-D2-1" data-ans="8" autocomplete="off"></label><label class="sc"><span>Y</span><input type="text" id="q-D2-2" data-ans="19" autocomplete="off"></label><label class="sc"><span>Shared key K</span><input type="text" id="q-D2-3" data-ans="2" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>X = <b>8</b></li><li>Y = <b>19</b></li><li>Shared key K = <b>2</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-D3">
+  <div class="ph"><span class="pid">D3</span><span class="pt">RSA keys and use</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D3"><span>done</span></label></div>
+  <div class="pq"><p>p = 7, q = 11, e = 7.</p><div class="scalars"><label class="sc"><span>n</span><input type="text" id="q-D3-1" data-ans="77" autocomplete="off"></label><label class="sc"><span>φ(n)</span><input type="text" id="q-D3-2" data-ans="60" autocomplete="off"></label><label class="sc"><span>d</span><input type="text" id="q-D3-3" data-ans="43" autocomplete="off"></label><label class="sc"><span>Encrypt M = 3</span><input type="text" id="q-D3-4" data-ans="31" autocomplete="off"></label><label class="sc"><span>Sign M = 3</span><input type="text" id="q-D3-5" data-ans="38" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>n = <b>77</b></li><li>φ(n) = <b>60</b></li><li>d = <b>43</b></li><li>Encrypt M = 3 = <b>31</b></li><li>Sign M = 3 = <b>38</b></li></ul></div></details>
+</article>
+<article class="prob" id="p-D4">
+  <div class="ph"><span class="pid">D4</span><span class="pt">Rabin</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-D4"><span>done</span></label></div>
+  <div class="pq"><p>p = 7, q = 11 (both 3 mod 4), M = 20.</p><div class="scalars"><label class="sc"><span>Cipher C = M² mod 77</span><input type="text" id="q-D4-1" data-ans="15" autocomplete="off"></label><label class="sc"><span>How many square roots can C have at most</span><input type="text" id="q-D4-2" data-ans="4" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Cipher C = M² mod 77 = <b>15</b></li><li>How many square roots can C have at most = <b>4</b></li></ul><p>Here the roots of 15 are 13, 20, 57, 64; the message 20 is one of them.</p></div></details>
+</article>
+<article class="prob" id="p-D5">
+  <div class="ph"><span class="pid">D5</span><span class="pt">Merkle–Hellman</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-D5"><span>done</span></label></div>
+  <div class="pq"><p>A = {1, 3, 5, 11, 21}, n = 17, m = 50.</p><div class="scalars"><label class="sc"><span>Public key, first number</span><input type="text" id="q-D5-1" data-ans="17" autocomplete="off"></label><label class="sc"><span>Public key, last number</span><input type="text" id="q-D5-2" data-ans="7" autocomplete="off"></label><label class="sc"><span>Cipher of bits 10110</span><input type="text" id="q-D5-3" data-ans="89" autocomplete="off"></label><label class="sc"><span>n⁻¹ mod m</span><input type="text" id="q-D5-4" data-ans="3" autocomplete="off"></label><label class="sc"><span>T before the greedy step</span><input type="text" id="q-D5-5" data-ans="17" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Public key, first number = <b>17</b></li><li>Public key, last number = <b>7</b></li><li>Cipher of bits 10110 = <b>89</b></li><li>n⁻¹ mod m = <b>3</b></li><li>T before the greedy step = <b>17</b></li></ul><p>Public key {17, 1, 35, 37, 7}. Greedy on A with T = 17 gives 10110.</p></div></details>
+</article>
+<article class="prob" id="p-D6">
+  <div class="ph"><span class="pid">D6</span><span class="pt">ElGamal</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-D6"><span>done</span></label></div>
+  <div class="pq"><p>p = 23, g = 5, private a = 6, random b = 3, message M = 10.</p><div class="scalars"><label class="sc"><span>Public A</span><input type="text" id="q-D6-1" data-ans="8" autocomplete="off"></label><label class="sc"><span>B</span><input type="text" id="q-D6-2" data-ans="10" autocomplete="off"></label><label class="sc"><span>C</span><input type="text" id="q-D6-3" data-ans="14" autocomplete="off"></label><label class="sc"><span>Decrypted value</span><input type="text" id="q-D6-4" data-ans="10" autocomplete="off"></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li>Public A = <b>8</b></li><li>B = <b>10</b></li><li>C = <b>14</b></li><li>Decrypted value = <b>10</b></li></ul><p>M = C × B<sup>p−a−1</sup> mod p = C × B<sup>16</sup>.</p></div></details>
+</article>
+<article class="prob" id="p-D7">
+  <div class="ph"><span class="pid">D7</span><span class="pt">Public-key traps</span><span class="lvl ls">Standard</span><label class="done"><input type="checkbox" id="done-D7"><span>done</span></label></div>
+  <div class="pq"><p>True or false?</p><div class="vt-row"><span>A hash function uses a secret key.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-D7-1" id="q-D7-1a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D7-1" id="q-D7-1b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>To send a secret to Bob you encrypt with Bob's public key.</span><div class="mc vt-tf" data-ans="0"><label class="opt"><input type="radio" name="q-D7-2" id="q-D7-2a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D7-2" id="q-D7-2b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>A signature is made with the signer's public key.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-D7-3" id="q-D7-3a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D7-3" id="q-D7-3b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>Diffie–Hellman alone resists a man-in-the-middle.</span><div class="mc vt-tf" data-ans="1"><label class="opt"><input type="radio" name="q-D7-4" id="q-D7-4a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D7-4" id="q-D7-4b" value="1"><span>False</span></label></div></div><div class="vt-row"><span>Asymmetric encryption is slower than symmetric.</span><div class="mc vt-tf" data-ans="0"><label class="opt"><input type="radio" name="q-D7-5" id="q-D7-5a" value="0"><span>True</span></label><label class="opt"><input type="radio" name="q-D7-5" id="q-D7-5b" value="1"><span>False</span></label></div></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><ul class="ln"><li><b>False.</b> It has no key.</li><li><b>True.</b> Only Bob's private key opens it.</li><li><b>False.</b> With the private key.</li><li><b>False.</b> Nothing authenticates X and Y.</li><li><b>True.</b> It needs far more computation.</li></ul></div></details>
+</article>
+</section>
+
+<section class="sec" id="e">
+  <div class="sec-h"><span class="num">E</span><h2>Exam-style quiz <span class="fr">(QCM)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">One correct answer each, shaped on past papers.</p>
+<article class="prob" id="p-E1">
+  <div class="ph"><span class="pid">E1</span><span class="pt">Quiz 1</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E1"><span>done</span></label></div>
+  <div class="pq"><p>Which science breaks ciphers without knowing the key? <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-E1" id="q-E1-1" value="0"><span>a) cryptography</span></label><label class="opt"><input type="radio" name="q-E1" id="q-E1-2" value="1"><span>b) steganography in images</span></label><label class="opt"><input type="radio" name="q-E1" id="q-E1-3" value="2"><span>c) cryptanalysis</span></label><label class="opt"><input type="radio" name="q-E1" id="q-E1-4" value="3"><span>d) cryptosystem</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Cryptanalysis</b>. Cryptography protects; cryptanalysis attacks.</p></div></details>
+</article>
+<article class="prob" id="p-E2">
+  <div class="ph"><span class="pid">E2</span><span class="pt">Quiz 2</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E2"><span>done</span></label></div>
+  <div class="pq"><p>Playfair is which kind of cipher? <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-E2" id="q-E2-1" value="0"><span>a) a substitution on pairs</span></label><label class="opt"><input type="radio" name="q-E2" id="q-E2-2" value="1"><span>b) a column transposition of text</span></label><label class="opt"><input type="radio" name="q-E2" id="q-E2-3" value="2"><span>c) a one-letter alphabet shift</span></label><label class="opt"><input type="radio" name="q-E2" id="q-E2-4" value="3"><span>d) a public-key block scheme</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>A substitution on pairs</b>. It replaces bigrams, so it is polygraphic substitution.</p></div></details>
+</article>
+<article class="prob" id="p-E3">
+  <div class="ph"><span class="pid">E3</span><span class="pt">Quiz 3</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E3"><span>done</span></label></div>
+  <div class="pq"><p>In a substitution cipher… <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-E3" id="q-E3-1" value="0"><span>a) letters change place</span></label><label class="opt"><input type="radio" name="q-E3" id="q-E3-2" value="1"><span>b) letters are deleted</span></label><label class="opt"><input type="radio" name="q-E3" id="q-E3-3" value="2"><span>c) letters stay the same</span></label><label class="opt"><input type="radio" name="q-E3" id="q-E3-4" value="3"><span>d) letters are replaced</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Letters are replaced</b>. Positions are kept.</p></div></details>
+</article>
+<article class="prob" id="p-E4">
+  <div class="ph"><span class="pid">E4</span><span class="pt">Quiz 4</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E4"><span>done</span></label></div>
+  <div class="pq"><p>For N users with a symmetric cipher, how many keys? <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-E4" id="q-E4-1" value="0"><span>a) 2N(N−1)+1</span></label><label class="opt"><input type="radio" name="q-E4" id="q-E4-2" value="1"><span>b) 2N−1</span></label><label class="opt"><input type="radio" name="q-E4" id="q-E4-3" value="2"><span>c) (N+1)(N−1)</span></label><label class="opt"><input type="radio" name="q-E4" id="q-E4-4" value="3"><span>d) N(N−1)/2</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>N(N−1)/2</b>. One per pair of users.</p></div></details>
+</article>
+<article class="prob" id="p-E5">
+  <div class="ph"><span class="pid">E5</span><span class="pt">Quiz 5</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E5"><span>done</span></label></div>
+  <div class="pq"><p>For N users with RSA, how many keys? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-E5" id="q-E5-1" value="0"><span>a) N(N−1)/2</span></label><label class="opt"><input type="radio" name="q-E5" id="q-E5-2" value="1"><span>b) 2N</span></label><label class="opt"><input type="radio" name="q-E5" id="q-E5-3" value="2"><span>c) N(N−1)</span></label><label class="opt"><input type="radio" name="q-E5" id="q-E5-4" value="3"><span>d) N²</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>2N</b>. One public and one private each.</p></div></details>
+</article>
+<article class="prob" id="p-E6">
+  <div class="ph"><span class="pid">E6</span><span class="pt">Quiz 6</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E6"><span>done</span></label></div>
+  <div class="pq"><p>Which assures confidentiality? <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-E6" id="q-E6-1" value="0"><span>a) encryption</span></label><label class="opt"><input type="radio" name="q-E6" id="q-E6-2" value="1"><span>b) hashing the data</span></label><label class="opt"><input type="radio" name="q-E6" id="q-E6-3" value="2"><span>c) a signature</span></label><label class="opt"><input type="radio" name="q-E6" id="q-E6-4" value="3"><span>d) a server log</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Encryption</b>. Encryption hides content.</p></div></details>
+</article>
+<article class="prob" id="p-E7">
+  <div class="ph"><span class="pid">E7</span><span class="pt">Quiz 7</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E7"><span>done</span></label></div>
+  <div class="pq"><p>Which problem protects RSA? <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-E7" id="q-E7-1" value="0"><span>a) discrete logarithm</span></label><label class="opt"><input type="radio" name="q-E7" id="q-E7-2" value="1"><span>b) subset sum</span></label><label class="opt"><input type="radio" name="q-E7" id="q-E7-3" value="2"><span>c) factorisation</span></label><label class="opt"><input type="radio" name="q-E7" id="q-E7-4" value="3"><span>d) frequency count</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Factorisation</b>. Find p and q from n = p·q.</p></div></details>
+</article>
+<article class="prob" id="p-E8">
+  <div class="ph"><span class="pid">E8</span><span class="pt">Quiz 8</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E8"><span>done</span></label></div>
+  <div class="pq"><p>Which problem protects Diffie–Hellman? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-E8" id="q-E8-1" value="0"><span>a) factoring a modulus</span></label><label class="opt"><input type="radio" name="q-E8" id="q-E8-2" value="1"><span>b) discrete logarithm</span></label><label class="opt"><input type="radio" name="q-E8" id="q-E8-3" value="2"><span>c) packing a knapsack</span></label><label class="opt"><input type="radio" name="q-E8" id="q-E8-4" value="3"><span>d) finding collisions</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>Discrete logarithm</b>. Recover x from g^x mod n.</p></div></details>
+</article>
+<article class="prob" id="p-E9">
+  <div class="ph"><span class="pid">E9</span><span class="pt">Quiz 9</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E9"><span>done</span></label></div>
+  <div class="pq"><p>Must a modern encryption algorithm be kept secret? <span class="tag">one answer</span></p><div class="mc" data-ans="3"><label class="opt"><input type="radio" name="q-E9" id="q-E9-1" value="0"><span>a) yes, keep it hidden</span></label><label class="opt"><input type="radio" name="q-E9" id="q-E9-2" value="1"><span>b) yes, and the key too</span></label><label class="opt"><input type="radio" name="q-E9" id="q-E9-3" value="2"><span>c) only on open networks</span></label><label class="opt"><input type="radio" name="q-E9" id="q-E9-4" value="3"><span>d) no, only the key</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>No, only the key</b>. Modern algorithms are public.</p></div></details>
+</article>
+<article class="prob" id="p-E10">
+  <div class="ph"><span class="pid">E10</span><span class="pt">Quiz 10</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E10"><span>done</span></label></div>
+  <div class="pq"><p>Modern security rests on… <span class="tag">one answer</span></p><div class="mc" data-ans="0"><label class="opt"><input type="radio" name="q-E10" id="q-E10-1" value="0"><span>a) the secrecy of the key</span></label><label class="opt"><input type="radio" name="q-E10" id="q-E10-2" value="1"><span>b) a secret algorithm kept in-house</span></label><label class="opt"><input type="radio" name="q-E10" id="q-E10-3" value="2"><span>c) a message that is very long</span></label><label class="opt"><input type="radio" name="q-E10" id="q-E10-4" value="3"><span>d) an alphabet that is rarely used</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>The secrecy of the key</b>. Algorithms are known to all.</p></div></details>
+</article>
+<article class="prob" id="p-E11">
+  <div class="ph"><span class="pid">E11</span><span class="pt">Quiz 11</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E11"><span>done</span></label></div>
+  <div class="pq"><p>Which mode shows equal blocks? <span class="tag">one answer</span></p><div class="mc" data-ans="1"><label class="opt"><input type="radio" name="q-E11" id="q-E11-1" value="0"><span>a) CBC</span></label><label class="opt"><input type="radio" name="q-E11" id="q-E11-2" value="1"><span>b) ECB</span></label><label class="opt"><input type="radio" name="q-E11" id="q-E11-3" value="2"><span>c) CFB</span></label><label class="opt"><input type="radio" name="q-E11" id="q-E11-4" value="3"><span>d) OFB</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>ECB</b>. Each block is encrypted alone.</p></div></details>
+</article>
+<article class="prob" id="p-E12">
+  <div class="ph"><span class="pid">E12</span><span class="pt">Quiz 12</span><span class="lvl lw">Warm-up</span><label class="done"><input type="checkbox" id="done-E12"><span>done</span></label></div>
+  <div class="pq"><p>How many rounds does DES run? <span class="tag">one answer</span></p><div class="mc" data-ans="2"><label class="opt"><input type="radio" name="q-E12" id="q-E12-1" value="0"><span>a) 10</span></label><label class="opt"><input type="radio" name="q-E12" id="q-E12-2" value="1"><span>b) 12</span></label><label class="opt"><input type="radio" name="q-E12" id="q-E12-3" value="2"><span>c) 16</span></label><label class="opt"><input type="radio" name="q-E12" id="q-E12-4" value="3"><span>d) 14</span></label></div></div>
+  <div class="actions" data-no-save><button class="b chk" type="button" data-act="check">Check</button><button class="b" type="button" data-act="reset">Reset</button><span class="fb" aria-live="polite"></span></div>
+  <details><summary>Show solution</summary><div class="sol"><p><b>16</b>. 10, 12 and 14 are the AES round counts.</p></div></details>
+</article>
+</section>
+
+<section class="sec" id="f">
+  <div class="sec-h"><span class="num">F</span><h2>Open questions <span class="fr">(questions ouvertes)</span></h2><a class="back" href="#top">&uarr; contents</a></div>
+  <p class="setmeta">Write first, then open the solution.</p>
+<article class="prob" id="p-F1">
+  <div class="ph"><span class="pid">F1</span><span class="pt">Objectives</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-F1"><span>done</span></label></div>
+  <div class="pq"><p>Give the security objectives and how each is reached.</p><textarea id="q-F1-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>Main: confidentiality (encryption), integrity (hash function), availability (working, redundant resources). Also authentication (password, challenge), non-repudiation (digital signature), access control (rights).</p></div></details>
+</article>
+<article class="prob" id="p-F2">
+  <div class="ph"><span class="pid">F2</span><span class="pt">Six ciphers in order</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-F2"><span>done</span></label></div>
+  <div class="pq"><p>Give 3 classical and 3 modern ciphers in order of appearance, the mathematical problem of each modern one, and keys needed for n users.</p><textarea id="q-F2-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>Classical: Caesar (about 50 BC), Vigenère (16th century), Playfair (1854). Modern: DES (1975), Diffie–Hellman (1976), RSA (1977). DES: key secrecy, confusion and diffusion, n(n−1)/2 keys. DH: discrete logarithm. RSA: factorisation, 2n keys. (DH is a key exchange, not a cipher; the corrigé counts it anyway.)</p></div></details>
+</article>
+<article class="prob" id="p-F3">
+  <div class="ph"><span class="pid">F3</span><span class="pt">Affine from two letters</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-F3"><span>done</span></label></div>
+  <div class="pq"><p>A text was encrypted with an affine cipher. R → J and A → U. Write the two equations and find the key.</p><textarea id="q-F3-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>17a + b = 9 and b = 20 (mod 26). So 17a = −11 = 15, inverse of 17 is 23, a = 15·23 = 345 = 7. Key (7, 20). Decryption: a⁻¹ = 15.</p></div></details>
+</article>
+<article class="prob" id="p-F4">
+  <div class="ph"><span class="pid">F4</span><span class="pt">A new cipher</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-F4"><span>done</span></label></div>
+  <div class="pq"><p>C_i = (L_i + i) mod 26 with i the position from 0. Encrypt « securite », say what it is inspired by, give one strength and one weakness, and how to break it.</p><textarea id="q-F4-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>s f e x v n z l. Inspired by Caesar with a shift that changes at each position. Strength: equal letters can give different cipher letters. Weakness: the shifts are fully predictable, so anyone who knows the method decrypts it (no real secret).</p></div></details>
+</article>
+<article class="prob" id="p-F5">
+  <div class="ph"><span class="pid">F5</span><span class="pt">Symmetric or asymmetric</span><span class="lvl lc">Challenge</span><label class="done"><input type="checkbox" id="done-F5"><span>done</span></label></div>
+  <div class="pq"><p>Compare them: keys, speed, services, weak point.</p><textarea id="q-F5-1" rows="5" aria-label="your answer"></textarea></div>
+  
+  <details><summary>Show solution</summary><div class="sol"><p>Symmetric: one shared key, fast, confidentiality only, weak point is key exchange. Asymmetric: pair of keys, slow, confidentiality, authenticity and non-repudiation.</p></div></details>
+</article>
+</section>
+
+<footer class="foot">Based on Prof. H. Nacer's SSAD course, USTHB, and past exams.</footer>
+</div>
+<script>
+/* auto-check for selects, text fields and multiple choice; Reset fires input/change so the site forgets the answers */
+(function(){
+  function fields(p){return p.querySelectorAll('select[data-ans], input[type=text][data-ans], .mc[data-ans] input');}
+  function norm(v){return String(v).trim().toLowerCase();}
+  function check(p,quiet){
+    var tot=0,ok=0;
+    p.querySelectorAll('select[data-ans]').forEach(function(s){
+      tot++;s.classList.remove('ok','bad');
+      if(s.value===s.dataset.ans){ok++;s.classList.add('ok');}else if(s.value||!quiet)s.classList.add('bad');
+    });
+    p.querySelectorAll('input[type=text][data-ans]').forEach(function(s){
+      tot++;s.classList.remove('ok','bad');
+      if(norm(s.value)===norm(s.dataset.ans)){ok++;s.classList.add('ok');}else if(s.value||!quiet)s.classList.add('bad');
+    });
+    p.querySelectorAll('.mc[data-ans]').forEach(function(g){
+      tot++;var ans=g.dataset.ans.split(','),good=true;
+      g.querySelectorAll('input').forEach(function(i){
+        var l=i.closest('label');l.classList.remove('ok','bad');
+        var want=ans.indexOf(i.value)>=0;
+        if(i.checked){l.classList.add(want?'ok':'bad');if(!want)good=false;}else if(want)good=false;
+      });
+      if(good)ok++;
+    });
+    var fb=p.querySelector('.fb');
+    p.classList.remove('ok','bad');
+    if(ok===tot){fb.textContent='All correct';fb.className='fb ok';p.classList.add('ok');
+      var d=p.querySelector('.done input');if(d&&!d.checked&&!quiet){d.checked=true;d.dispatchEvent(new Event('change',{bubbles:true}));}}
+    else{fb.textContent=ok+' / '+tot+' correct';fb.className='fb bad';p.classList.add('bad');}
+  }
+  function reset(p){
+    p.querySelectorAll('select[data-ans]').forEach(function(s){s.value='';s.classList.remove('ok','bad');s.dispatchEvent(new Event('change',{bubbles:true}));});
+    p.querySelectorAll('input[type=text][data-ans]').forEach(function(s){s.value='';s.classList.remove('ok','bad');s.dispatchEvent(new Event('input',{bubbles:true}));});
+    p.querySelectorAll('.mc[data-ans] input').forEach(function(i){i.closest('label').classList.remove('ok','bad');if(i.checked){i.checked=false;i.dispatchEvent(new Event('change',{bubbles:true}));}});
+    var fb=p.querySelector('.fb');fb.textContent='';fb.className='fb';p.classList.remove('ok','bad');
+  }
+  document.querySelectorAll('.prob').forEach(function(p){
+    p.querySelectorAll('[data-act]').forEach(function(b){
+      b.addEventListener('click',function(){if(b.dataset.act==='check')check(p,false);else reset(p);});
+    });
+  });
+  document.addEventListener('studyhub:restored',function(){
+    document.querySelectorAll('.prob').forEach(function(p){
+      if(!p.querySelector('[data-act]'))return;
+      var any=false;fields(p).forEach(function(f){if(f.tagName==='SELECT'||f.type==='text'?f.value:f.checked)any=true;});
+      if(any)check(p,true);
+    });
+    var boxes=document.querySelectorAll('.done input'),n=0;boxes.forEach(function(b){if(b.checked)n++;});
+    var txt=document.getElementById('prog-txt'),bar=document.getElementById('prog-bar');
+    if(txt){txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  });
+})();
+</script>
+<script>
+/* study-hub:progress — practice pages: counts ticked .done boxes */
+(function(){
+  var boxes=document.querySelectorAll('.done input'), txt=document.getElementById('prog-txt'), bar=document.getElementById('prog-bar');
+  if(!boxes.length||!txt) return;
+  function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++;});txt.textContent=n+' / '+boxes.length+' done';bar.style.width=(100*n/boxes.length)+'%';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+</body>
+</html>

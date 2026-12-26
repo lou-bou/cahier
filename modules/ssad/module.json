@@ -7,6 +7,7 @@
     "ch1": "Introduction",
     "ch2": "Classical Cryptography",
     "ch3": "Modern Cryptography (Symmetric)",
-    "tp2": "OpenSSL"
+    "tp2": "OpenSSL",
+    "exam-prep": "Exam Prep"
   }
 }
